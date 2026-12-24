@@ -799,12 +799,21 @@
           </button>
         </div>
 
-        <div class="ctrl-row">
-          <div class="ctrl-label">
-            <span data-i18n="lblReact">Belayer Reaction Time (t_react)</span>
-            <span class="ctrl-val" id="valReact">0.22 s</span>
+        <div class="param-grid" style="margin-bottom:8px;">
+          <div class="ctrl-row" style="margin-bottom:0;">
+            <div class="ctrl-label">
+              <span data-i18n="lblReact">Reaction Time (t_react)</span>
+              <span class="ctrl-val" id="valReact">0.22 s</span>
+            </div>
+            <input type="range" id="slReact" min="0.08" max="0.85" step="0.02" value="0.22" />
           </div>
-          <input type="range" id="slReact" min="0.08" max="0.85" step="0.02" value="0.22" />
+          <div class="ctrl-row" id="maxTakeRow" style="margin-bottom:0;">
+            <div class="ctrl-label">
+              <span data-i18n="lblMaxTake">Max Take-In Before Lift</span>
+              <span class="ctrl-val" id="valMaxTake">1.25 m</span>
+            </div>
+            <input type="range" id="slMaxTake" min="0.30" max="2.40" step="0.05" value="1.25" />
+          </div>
         </div>
 
         <div class="window-indicator ok" id="windowBox">
@@ -822,7 +831,45 @@
       </div>
     </section>
 
-    <!-- 2. LIVE FORCES & TENSION TELEMETRY -->
+    <!-- 2. SYSTEM SLACKS & CONTROLS -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">📏 <span data-i18n="secSlack">System Slacks &amp; Total Fall Breakdown</span></div>
+        <span style="font-size:11px;color:#7dd3fc;font-weight:700" id="totalRopeTag">Slack: 1.5 m · Rope: 6.8 m</span>
+      </div>
+      <div class="card-body">
+        <div class="param-grid" style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+          <div class="ctrl-row" style="margin-bottom:0;">
+            <div class="ctrl-label"><span data-i18n="lblLoop">Belayer Belly Slack</span><span class="ctrl-val" id="valLoop">1.1 m</span></div>
+            <input type="range" id="slLoop" min="0.0" max="3.5" step="0.1" value="1.1" />
+          </div>
+          <div class="ctrl-row" style="margin-bottom:0;">
+            <div class="ctrl-label"><span data-i18n="lblStand">Belayer Standoff</span><span class="ctrl-val" id="valStand">1.6 m (+0.45m)</span></div>
+            <input type="range" id="slStand" min="0.4" max="3.5" step="0.1" value="1.6" />
+          </div>
+          <div class="ctrl-row" style="margin-bottom:0;">
+            <div class="ctrl-label"><span data-i18n="lblAbove">Climber Above Top Draw</span><span class="ctrl-val" id="valAbove">1.2 m (2×=2.4m)</span></div>
+            <input type="range" id="slAbove" min="0.0" max="3.0" step="0.1" value="1.2" />
+          </div>
+          <div class="ctrl-row" style="margin-bottom:0;">
+            <div class="ctrl-label"><span data-i18n="lblClipBight">Clipping Bight Pulled</span><span class="ctrl-val" id="valClipBight">0.0 m (+0.0m)</span></div>
+            <input type="range" id="slClipBight" min="0.0" max="1.6" step="0.1" value="0.0" />
+          </div>
+        </div>
+
+        <div class="slack-bar" id="slackBar"></div>
+        <div class="slack-list" id="slackList"></div>
+        <div class="slack-summary">
+          <div>
+            <span style="color:var(--text-2)" data-i18n="lblTotalDrop">Total Drop / Lowest Feet:</span>
+            <strong style="margin-left:6px;font-family:ui-monospace,monospace;" id="sumDropVal">3.20 m · 1.45 m</strong>
+          </div>
+          <span class="outcome-badge safe" id="outcomeBadge">CLEAR</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. LIVE FORCES & TENSION TELEMETRY -->
     <section class="card">
       <div class="card-head">
         <div class="card-title">⚡ <span data-i18n="secForces">Forces &amp; Rope Tension (Live / Peak)</span></div>
@@ -864,30 +911,11 @@
       </div>
     </section>
 
-    <!-- 3. SYSTEM SLACKS & DROP BREAKDOWN -->
-    <section class="card">
-      <div class="card-head">
-        <div class="card-title">📏 <span data-i18n="secSlack">System Slacks &amp; Total Fall Breakdown</span></div>
-        <span style="font-size:11px;color:var(--text-2)" id="totalRopeTag">Rope out: 6.8 m</span>
-      </div>
-      <div class="card-body">
-        <div class="slack-bar" id="slackBar"></div>
-        <div class="slack-list" id="slackList"></div>
-        <div class="slack-summary">
-          <div>
-            <span style="color:var(--text-2)" data-i18n="lblTotalDrop">Total Drop / Lowest Feet:</span>
-            <strong style="margin-left:6px;font-family:ui-monospace,monospace;" id="sumDropVal">3.20 m · 1.45 m</strong>
-          </div>
-          <span class="outcome-badge safe" id="outcomeBadge">CLEAR</span>
-        </div>
-      </div>
-    </section>
-
     <!-- 4. SETUP PARAMETERS -->
     <section class="card">
       <details class="param-details" open>
         <summary class="card-head">
-          <div class="card-title"><span class="chev">▸</span> ⚙️ <span data-i18n="secParams">Climb Geometry, Slack &amp; Ledge Setup</span></div>
+          <div class="card-title"><span class="chev">▸</span> ⚙️ <span data-i18n="secParams">Wall Height, Ledge, Weights &amp; Rope</span></div>
           <span style="font-size:11px;color:var(--text-2)" data-i18n="liveUpdate">Updates instantly</span>
         </summary>
         <div class="card-body">
@@ -901,32 +929,16 @@
 
           <div class="param-grid">
             <div class="ctrl-row">
-              <div class="ctrl-label"><span data-i18n="lblClips">Top Clip # (Height)</span><span class="ctrl-val" id="valClips">Clip 2 (4.6 m)</span></div>
+              <div class="ctrl-label"><span data-i18n="lblClips">Top Clip # (Height)</span><span class="ctrl-val" id="valClips">Clip 2 (4.8 m)</span></div>
               <input type="range" id="slClips" min="1" max="6" step="1" value="2" />
             </div>
-            <div class="ctrl-row">
-              <div class="ctrl-label"><span data-i18n="lblAbove">Climber Above Top Draw</span><span class="ctrl-val" id="valAbove">1.0 m</span></div>
-              <input type="range" id="slAbove" min="0.0" max="2.8" step="0.1" value="1.0" />
-            </div>
-            <div class="ctrl-row">
-              <div class="ctrl-label"><span data-i18n="lblLoop">Belayer Belly Slack</span><span class="ctrl-val" id="valLoop">0.9 m</span></div>
-              <input type="range" id="slLoop" min="0.0" max="2.5" step="0.1" value="0.9" />
-            </div>
-            <div class="ctrl-row">
-              <div class="ctrl-label"><span data-i18n="lblStand">Belayer Standoff from Wall</span><span class="ctrl-val" id="valStand">1.5 m</span></div>
-              <input type="range" id="slStand" min="0.4" max="3.5" step="0.1" value="1.5" />
-            </div>
-            <div class="ctrl-row">
-              <div class="ctrl-label"><span data-i18n="lblClipBight">Clipping Bight Pulled</span><span class="ctrl-val" id="valClipBight">0.0 m</span></div>
-              <input type="range" id="slClipBight" min="0.0" max="1.6" step="0.1" value="0.0" />
-            </div>
             <div class="ctrl-row" id="ledgeHeightRow">
-              <div class="ctrl-label"><span data-i18n="lblLedgeH">Platform / Ledge Height</span><span class="ctrl-val" id="valLedgeH">4.2 m</span></div>
-              <input type="range" id="slLedgeH" min="1.2" max="11.5" step="0.2" value="4.2" />
+              <div class="ctrl-label"><span data-i18n="lblLedgeH">Platform / Ledge Height</span><span class="ctrl-val" id="valLedgeH">3.2 m</span></div>
+              <input type="range" id="slLedgeH" min="1.2" max="11.5" step="0.2" value="3.2" />
             </div>
             <div class="ctrl-row">
-              <div class="ctrl-label"><span data-i18n="lblMc">Climber Mass</span><span class="ctrl-val" id="valMc">72 kg</span></div>
-              <input type="range" id="slMc" min="45" max="110" step="1" value="72" />
+              <div class="ctrl-label"><span data-i18n="lblMc">Climber Mass</span><span class="ctrl-val" id="valMc">74 kg</span></div>
+              <input type="range" id="slMc" min="45" max="110" step="1" value="74" />
             </div>
             <div class="ctrl-row">
               <div class="ctrl-label"><span data-i18n="lblMb">Belayer Mass</span><span class="ctrl-val" id="valMb">65 kg</span></div>
@@ -1019,7 +1031,8 @@
       tagBestLow: 'Low/Ledge',
       tagBestHigh: 'Clean Wall',
       tagStiff: 'High G',
-      lblReact: 'Belayer Reaction Time (t_react)',
+      lblReact: 'Reaction Time (t_react)',
+      lblMaxTake: 'Max Take-In Before Lift',
       compareTitle: 'A/B Run Comparison (Ghost A vs Current)',
       clear: 'Clear',
       secForces: 'Forces & Rope Tension (Live / Peak)',
@@ -1031,7 +1044,7 @@
       kStretch: 'Rope Stretch / Wall Hit',
       secSlack: 'System Slacks & Total Fall Breakdown',
       lblTotalDrop: 'Total Drop / Lowest Feet:',
-      secParams: 'Climb Geometry, Slack & Ledge Setup',
+      secParams: 'Wall Height, Ledge, Weights & Rope',
       liveUpdate: 'Updates instantly',
       lblLedgeEnable: 'Protruding Ledge / Platform',
       off: 'Off',
@@ -1123,6 +1136,7 @@
       tagBestHigh: '干净岩壁',
       tagStiff: '高冲击',
       lblReact: '保护员反应时间 (t_react)',
+      lblMaxTake: '拉起前最大收绳量',
       compareTitle: 'A/B 方案对比 (基准 A vs 当前)',
       clear: '清除',
       secForces: '实时受力与绳索张力 (当前 / 峰值)',
@@ -1134,7 +1148,7 @@
       kStretch: '绳索延展 / 撞墙速度',
       secSlack: '系统松弛量与总落差构成',
       lblTotalDrop: '总落差 / 脚底最低高度:',
-      secParams: '路线几何、余绳与平台参数',
+      secParams: '岩壁高度、平台、体重与绳索',
       liveUpdate: '实时更新',
       lblLedgeEnable: '凸出平台 / 岩台障碍',
       off: '关闭',
@@ -1202,27 +1216,27 @@
     lowClip: {
       clips: 2, above: 1.2, loop: 1.1, standoff: 1.6, clipBight: 0.0,
       ledgeOn: false, ledgeH: 3.6, mc: 74, mb: 65, ea: 28000,
-      tech: 'takeSquat', react: 0.22
+      tech: 'takeSquat', react: 0.22, maxTake: 1.25
     },
     ledge: {
       clips: 3, above: 1.3, loop: 0.9, standoff: 1.4, clipBight: 0.0,
       ledgeOn: true, ledgeH: 3.2, mc: 74, mb: 66, ea: 28000,
-      tech: 'takeSquat', react: 0.22
+      tech: 'takeSquat', react: 0.22, maxTake: 1.25
     },
     highClean: {
       clips: 5, above: 1.6, loop: 0.7, standoff: 1.1, clipBight: 0.0,
       ledgeOn: false, ledgeH: 4.0, mc: 72, mb: 68, ea: 28000,
-      tech: 'soft', react: 0.24
+      tech: 'soft', react: 0.24, maxTake: 1.25
     },
     midClip: {
       clips: 4, above: 1.4, loop: 0.6, standoff: 1.2, clipBight: 1.2,
       ledgeOn: false, ledgeH: 4.0, mc: 72, mb: 66, ea: 28000,
-      tech: 'takeSquat', react: 0.20
+      tech: 'takeSquat', react: 0.20, maxTake: 1.40
     },
     weightDiff: {
       clips: 4, above: 1.5, loop: 0.7, standoff: 1.3, clipBight: 0.0,
       ledgeOn: false, ledgeH: 4.0, mc: 84, mb: 52, ea: 28000,
-      tech: 'passive', react: 0.25
+      tech: 'passive', react: 0.25, maxTake: 1.25
     }
   };
 
@@ -1310,7 +1324,7 @@
 
     const squatDuration = 0.24; // fast knee bend
     const takeSpeed = 3.0;      // m/s rapid hand-over-hand take-in
-    const maxTake = 1.25;       // m max arm pull before pull-up
+    const maxTake = cfg.maxTake !== undefined ? cfg.maxTake : 1.25; // m max arm pull before pull-up
 
     let L_taken = 0;
     let L_slip = 0;
@@ -1376,12 +1390,14 @@
       const belayerGrounded = (yFeetB <= 0.008 && vyb <= 0.08);
 
       // 2. Belayer active take-in (ONLY possible during free fall before tension locks device!)
+      let isTaking = false;
       if (canTake && time >= cfg.react && !lockedOutTake) {
         if (elong <= 0.015 && L_taken < maxTake) {
           const dTake = Math.min(takeSpeed * dt, maxTake - L_taken);
           L_taken += dTake;
           takeWindowDuration += dt;
           L_rope = L_rope_0 - L_taken + L_slip;
+          if (dTake > 0) isTaking = true;
         }
       }
 
@@ -1614,6 +1630,9 @@
       else phase = 'loading';
 
       if (step % sampleEvery === 0) {
+        const slackNow = Math.max(0, -e);
+        // Visible belayer-side belly loop shrinks immediately as belayer takes in or squats!
+        const bellySlackNow = Math.max(0, Math.min(slackNow, cfg.loop - L_taken - squatRemovedEst));
         frames.push({
           t: time,
           xc, yc, vxc, vyc, acx, acy,
@@ -1621,8 +1640,11 @@
           Tc, Tb, Fbolt, FboltX, FboltY,
           Nb, fgB, FwallX,
           e: Math.max(0, e),
-          slackNow: Math.max(0, -e),
+          slackNow,
+          bellySlackNow,
           L_taken,
+          isTaking,
+          squatRemoved: squatRemovedEst,
           climberFeelG,
           capstanRatio,
           phase,
@@ -1922,14 +1944,19 @@
     ctx.lineTo(shX, shY);
     ctx.stroke();
 
-    // Arms (brake hand + guide hand on rope)
-    ctx.strokeStyle = isGhost ? '#fde68a' : '#e2e8f0';
+    // Arms (brake hand + guide hand on rope — animate hand-over-hand pull while taking in slack!)
+    ctx.strokeStyle = isGhost ? '#fde68a' : (f.isTaking ? '#86efac' : '#e2e8f0');
     ctx.lineWidth = 3.0 * scale;
+    const pullCycle = f.isTaking ? Math.sin(f.t * 32) : 0;
+    const guideX = (-10 - pullCycle * 4.5) * scale;
+    const guideY = (-6 - pullCycle * 6.0) * scale;
+    const brakeX = (8 + Math.max(0, pullCycle) * 7.0) * scale;
+    const brakeY = (5 + Math.max(0, pullCycle) * 5.0) * scale;
     ctx.beginPath();
     ctx.moveTo(shX, shY);
-    ctx.lineTo(-10 * scale, -6 * scale); // guide hand up toward rope
+    ctx.lineTo(guideX, guideY); // guide hand pulling rope down from Draw 1
     ctx.moveTo(shX, shY);
-    ctx.lineTo(8 * scale, 5 * scale);   // brake hand at hip
+    ctx.lineTo(brakeX, brakeY); // brake hand pulling slack out through device
     ctx.stroke();
 
     // Head
@@ -1943,10 +1970,10 @@
     ctx.arc(shX + Math.sin(leanBack) * headR * 1.3, shY - Math.cos(leanBack) * headR * 1.3 - 1, headR * 1.05, Math.PI, Math.PI * 2);
     ctx.fill();
 
-    // Belay device at waist
-    ctx.fillStyle = '#2dd4bf';
+    // Belay device at waist (glows green while taking in)
+    ctx.fillStyle = f.isTaking ? '#4ade80' : '#2dd4bf';
     ctx.beginPath();
-    ctx.arc(-2 * scale, 0, 4.2 * scale, 0, Math.PI * 2);
+    ctx.arc(-2 * scale, 0, (f.isTaking ? 5.2 : 4.2) * scale, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();
@@ -2190,22 +2217,144 @@
       ctx.shadowBlur = Math.min(18, (f.Tc / 1000) * 3);
     }
 
-    // Segment 1: Belayer -> Draw 1 (curved belly if slack!)
-    ctx.strokeStyle = isTaut ? ropeColB : '#38bdf8';
-    ctx.lineWidth = isTaut ? 3.4 : 2.8;
+    // Helper to compute quadratic bezier control point for belayer belly loop
+    const bellyCtrl = (slackAmt, bx, by) => {
+      const sagPx = Math.min(155, Math.sqrt(Math.max(0, slackAmt)) * pxPerM * 0.85);
+      return {
+        x: (bx + d1SX) * 0.5 + sagPx * 0.16,
+        y: Math.min(groundScreenY - 5, Math.max(by, (by + d1SY) * 0.5) + sagPx * 0.82),
+      };
+    };
+
+    // Original t=0 belly loop ghost (shown when belayer takes in or squats so user sees slack being sucked out!)
+    if ((f.L_taken > 0.03 || f.squatRemoved > 0.03) && sim.cfg.loop > 0.05 && (!isTaut || (sim.tTaut !== null && f.t < sim.tTaut + 0.35))) {
+      const bx0 = toSX(sim.cfg.standoff);
+      const by0 = toSY(BELAYER_STAND_H);
+      const gc = bellyCtrl(sim.cfg.loop, bx0, by0);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.36)';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(bx0, by0);
+      ctx.quadraticCurveTo(gc.x, gc.y, d1SX, d1SY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Brake-strand rope tail behind belayer (grows bright green as slack is taken out!)
+    {
+      const tailAnchorX = Math.min(w - 22, bSX + 24);
+      const groundCoilY = groundScreenY - 3;
+      ctx.save();
+      // Base resting brake strand (always present)
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(bSX + 3, bSY + 2);
+      ctx.quadraticCurveTo(bSX + 16, Math.min(groundCoilY, bSY + 26), tailAnchorX, groundCoilY);
+      ctx.stroke();
+
+      // Highlighted GREEN rope taken out through the belay device!
+      if (f.L_taken > 0.02) {
+        const takenPx = f.L_taken * pxPerM;
+        ctx.strokeStyle = '#4ade80';
+        ctx.lineWidth = 3.4;
+        ctx.shadowColor = 'rgba(74, 222, 128, 0.55)';
+        ctx.shadowBlur = f.isTaking ? 10 : 4;
+
+        // Pulled brake-strand arc trailing behind belayer
+        const hangLen = Math.min(groundCoilY - bSY, Math.max(18, takenPx * 0.55));
+        const endX = Math.min(w - 28, bSX + 14 + Math.min(48, takenPx * 0.25));
+        const endY = Math.min(groundCoilY, bSY + hangLen);
+        ctx.beginPath();
+        ctx.moveTo(bSX + 3, bSY + 2);
+        ctx.quadraticCurveTo(bSX + 18, Math.min(groundCoilY, bSY + hangLen * 0.55), endX, endY);
+        ctx.stroke();
+
+        // Growing green slack coil loop proportional to L_taken!
+        const loopR = Math.min(26, 6 + Math.sqrt(f.L_taken) * 14);
+        const loops = Math.min(3, Math.max(1, Math.ceil(f.L_taken / 0.55)));
+        for (let k = 0; k < loops; k++) {
+          const rx = loopR * (1 - k * 0.16);
+          const ry = Math.min(12, rx * 0.48);
+          const cy = Math.min(groundCoilY - ry * 0.6, endY);
+          ctx.beginPath();
+          ctx.ellipse(endX + k * 4, cy, rx, ry, 0.12, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Crisp label showing exact meters of slack pulled out
+        ctx.shadowBlur = 0;
+        const lbl = lang === 'zh'
+          ? `已收绳: ${f.L_taken.toFixed(2)}m`
+          : `Taken out: ${f.L_taken.toFixed(2)}m`;
+        ctx.font = '700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const tw = ctx.measureText(lbl).width;
+        const lx = Math.min(w - tw - 14, endX - tw * 0.25);
+        const ly = Math.min(groundScreenY - 14, endY - 12);
+        ctx.fillStyle = 'rgba(8, 22, 16, 0.88)';
+        ctx.fillRect(lx - 5, ly - 9, tw + 10, 17);
+        ctx.strokeStyle = '#4ade80';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(lx - 5, ly - 9, tw + 10, 17);
+        ctx.fillStyle = '#86efac';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(lbl, lx, ly);
+      }
+      ctx.restore();
+    }
+
+    // Segment 1: Belayer -> Draw 1 (curved belly shrinks immediately as belayer takes in or squats!)
+    ctx.strokeStyle = isTaut ? ropeColB : (f.isTaking ? '#4ade80' : '#38bdf8');
+    ctx.lineWidth = isTaut ? 3.4 : (f.isTaking ? 3.2 : 2.8);
+    let seg1Ctrl = null;
     ctx.beginPath();
     ctx.moveTo(bSX, bSY);
-    if (!isTaut && f.slackNow > 0.02) {
-      // Visual slack loop proportional to current slack
-      const bellySlack = Math.min(f.slackNow, sim.cfg.loop + 0.8);
-      const sagPx = Math.min(140, Math.sqrt(bellySlack) * pxPerM * 0.65);
-      const midX = (bSX + d1SX) * 0.5 + sagPx * 0.22;
-      const midY = Math.min(groundScreenY - 6, Math.max(bSY, (bSY + d1SY) * 0.5) + sagPx * 0.72);
-      ctx.quadraticCurveTo(midX, midY, d1SX, d1SY);
+    if (!isTaut && f.bellySlackNow > 0.015) {
+      seg1Ctrl = bellyCtrl(f.bellySlackNow, bSX, bSY);
+      ctx.quadraticCurveTo(seg1Ctrl.x, seg1Ctrl.y, d1SX, d1SY);
     } else {
       ctx.lineTo(d1SX, d1SY);
     }
     ctx.stroke();
+
+    // Animated green downward flow chevrons along Draw 1 -> Belayer while actively taking in!
+    if (f.isTaking) {
+      ctx.save();
+      ctx.strokeStyle = '#86efac';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const phaseShift = (f.t * 3.8) % 1;
+      for (let i = 0; i < 3; i++) {
+        // u goes from 0 (Draw 1) -> 1 (Belayer)
+        const u = (i / 3 + phaseShift) % 1;
+        if (u < 0.08 || u > 0.92) continue;
+        let px, py, tx, ty;
+        if (seg1Ctrl) {
+          const omt = 1 - u;
+          px = omt * omt * d1SX + 2 * omt * u * seg1Ctrl.x + u * u * bSX;
+          py = omt * omt * d1SY + 2 * omt * u * seg1Ctrl.y + u * u * bSY;
+          tx = 2 * omt * (seg1Ctrl.x - d1SX) + 2 * u * (bSX - seg1Ctrl.x);
+          ty = 2 * omt * (seg1Ctrl.y - d1SY) + 2 * u * (bSY - seg1Ctrl.y);
+        } else {
+          px = d1SX + (bSX - d1SX) * u;
+          py = d1SY + (bSY - d1SY) * u;
+          tx = bSX - d1SX;
+          ty = bSY - d1SY;
+        }
+        const ang = Math.atan2(ty, tx);
+        const sz = 6.5;
+        ctx.beginPath();
+        ctx.moveTo(px - sz * Math.cos(ang - 0.55), py - sz * Math.sin(ang - 0.55));
+        ctx.lineTo(px, py);
+        ctx.lineTo(px - sz * Math.cos(ang + 0.55), py - sz * Math.sin(ang + 0.55));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     // Segment 2: Draw 1 -> ... -> Top Draw
     if (sim.draws.length > 1) {
@@ -2666,8 +2815,10 @@
   function updateSlackBreakdownUI() {
     const sim = state.sim;
     const sb = sim.slackBreakdown;
-    document.getElementById('totalRopeTag').textContent =
-      (lang === 'zh' ? '系统出绳: ' : 'Rope out: ') + sim.L_rope_0.toFixed(1) + ' m';
+    const extraSlack = sb.bellyLoop + sb.standoffGeom + sb.clipBight2x;
+    document.getElementById('totalRopeTag').textContent = lang === 'zh'
+      ? `额外余绳: ${extraSlack.toFixed(2)}m · 出绳: ${sim.L_rope_0.toFixed(1)}m`
+      : `Extra slack: ${extraSlack.toFixed(2)}m · Rope: ${sim.L_rope_0.toFixed(1)}m`;
 
     const items = [
       { name: t('sRunout'), val: sb.runout2x, col: '#fbbf24' },
@@ -2969,6 +3120,7 @@
       ea: state.ea,
       tech: state.tech,
       react: state.react,
+      maxTake: state.maxTake,
     });
     if (resetTime) {
       state.tNow = 0;
@@ -2993,16 +3145,18 @@
   }
 
   function syncControlsToState() {
+    const d1y = DRAW_HEIGHTS[0];
+    const standGeomNow = Math.max(0, Math.hypot(state.standoff - WALL_DRAW_X, d1y - BELAYER_STAND_H) - (d1y - BELAYER_STAND_H));
     document.getElementById('slClips').value = state.clips;
     document.getElementById('valClips').textContent = `${lang === 'zh' ? '第 ' + state.clips + ' 挂' : 'Clip ' + state.clips} (${DRAW_HEIGHTS[state.clips - 1].toFixed(1)} m)`;
     document.getElementById('slAbove').value = state.above;
-    document.getElementById('valAbove').textContent = `${state.above.toFixed(1)} m`;
+    document.getElementById('valAbove').textContent = `${state.above.toFixed(1)} m (2×=${(2 * state.above).toFixed(1)}m)`;
     document.getElementById('slLoop').value = state.loop;
     document.getElementById('valLoop').textContent = `${state.loop.toFixed(1)} m`;
     document.getElementById('slStand').value = state.standoff;
-    document.getElementById('valStand').textContent = `${state.standoff.toFixed(1)} m`;
+    document.getElementById('valStand').textContent = `${state.standoff.toFixed(1)} m (+${standGeomNow.toFixed(2)}m)`;
     document.getElementById('slClipBight').value = state.clipBight;
-    document.getElementById('valClipBight').textContent = `${state.clipBight.toFixed(1)} m`;
+    document.getElementById('valClipBight').textContent = `${state.clipBight.toFixed(1)} m (+${(2 * state.clipBight).toFixed(1)}m)`;
     document.getElementById('slLedgeH').value = state.ledgeH;
     document.getElementById('valLedgeH').textContent = `${state.ledgeH.toFixed(1)} m`;
     document.getElementById('ledgeHeightRow').style.opacity = state.ledgeOn ? '1' : '0.38';
@@ -3014,6 +3168,10 @@
     document.getElementById('valMb').textContent = `${state.mb} kg`;
     document.getElementById('slReact').value = state.react;
     document.getElementById('valReact').textContent = `${state.react.toFixed(2)} s`;
+    document.getElementById('slMaxTake').value = state.maxTake;
+    document.getElementById('valMaxTake').textContent = `${state.maxTake.toFixed(2)} m`;
+    const takeEnabled = (state.tech === 'take' || state.tech === 'takeSquat');
+    document.getElementById('maxTakeRow').style.opacity = takeEnabled ? '1' : '0.38';
 
     document.querySelectorAll('.tech-btn').forEach(b => b.classList.toggle('active', b.dataset.tech === state.tech));
     document.querySelectorAll('#ropeTypeBtns .seg-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.ea, 10) === state.ea));
@@ -3085,6 +3243,7 @@
   bindSlider('slMc', 'mc', v => parseInt(v, 10), false);
   bindSlider('slMb', 'mb', v => parseInt(v, 10), false);
   bindSlider('slReact', 'react', parseFloat, true);
+  bindSlider('slMaxTake', 'maxTake', parseFloat, true);
 
   document.getElementById('ledgeOn').addEventListener('click', () => { state.ledgeOn = true; syncControlsToState(); recompute(true); });
   document.getElementById('ledgeOff').addEventListener('click', () => { state.ledgeOn = false; syncControlsToState(); recompute(true); });
