@@ -1,0 +1,3233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LeadFall Lab — Lead Climbing Fall Physics & Belay Simulator</title>
+<style>
+  :root {
+    --bg-0: #08101c;
+    --bg-1: #0e192b;
+    --bg-2: #14233a;
+    --bg-3: #1c2f4d;
+    --border: rgba(148, 189, 236, 0.16);
+    --border-strong: rgba(148, 189, 236, 0.34);
+    --text-0: #f1f6fd;
+    --text-1: #b8cbe0;
+    --text-2: #7e97b5;
+    --accent: #38bdf8;
+    --teal: #2dd4bf;
+    --amber: #fbbf24;
+    --orange: #fb923c;
+    --red: #f87171;
+    --green: #4ade80;
+    --purple: #a78bfa;
+    --pink: #f472b6;
+    --radius: 12px;
+  }
+
+  html { scrollbar-gutter: stable; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #132541 0%, var(--bg-0) 58%);
+    color: var(--text-0);
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.45;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 10px 16px;
+    background: rgba(10, 18, 32, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #fb923c 0%, #f43f5e 100%);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 15px;
+    box-shadow: 0 4px 16px rgba(251, 146, 60, 0.35);
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .brand .sub {
+    font-size: 11.5px;
+    color: var(--text-2);
+  }
+
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .preset-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-1);
+    padding: 6px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .preset-btn:hover { background: rgba(255,255,255,0.06); color: var(--text-0); }
+  .preset-btn.active {
+    background: rgba(56, 189, 248, 0.18);
+    color: #7dd3fc;
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.48);
+  }
+  .preset-btn .dot { width: 7px; height: 7px; border-radius: 50%; }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .lang-toggle {
+    display: inline-flex;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+  }
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    padding: 5px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .lang-btn.active {
+    background: rgba(56, 189, 248, 0.22);
+    color: #e0f2fe;
+  }
+
+  /* Main Layout */
+  .app-grid {
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 14px 16px 28px;
+    display: grid;
+    grid-template-columns: minmax(460px, 1.15fr) minmax(380px, 0.85fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .bottom-grid {
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 0 16px 32px;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 1080px) {
+    .app-grid, .bottom-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: rgba(14, 25, 43, 0.86);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(20, 35, 58, 0.55);
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .card-body { padding: 12px 14px; }
+
+  /* Stage Canvas Area */
+  .stage-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(12, 22, 38, 0.72);
+  }
+  .chip-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip {
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    color: var(--text-1);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 99px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.14s ease;
+  }
+  .chip:hover { border-color: var(--border-strong); color: var(--text-0); }
+  .chip.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #bae6fd;
+  }
+  .chip.amber.active {
+    background: rgba(251, 191, 36, 0.16);
+    border-color: rgba(251, 191, 36, 0.55);
+    color: #fde68a;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 610px;
+    background: linear-gradient(180deg, #091322 0%, #0d1a2e 78%, #101f33 100%);
+  }
+  canvas#simCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .phase-banner {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .phase-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(9, 17, 30, 0.85);
+    border: 1px solid var(--border-strong);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+  }
+  .phase-pill .pulse {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .phase-pill.freefall { border-color: rgba(56,189,248,0.6); color: #7dd3fc; }
+  .phase-pill.freefall .pulse { background: #38bdf8; }
+  .phase-pill.loading { border-color: rgba(251,146,60,0.7); color: #fdba74; }
+  .phase-pill.loading .pulse { background: #fb923c; }
+  .phase-pill.lifted { border-color: rgba(248,113,113,0.75); color: #fca5a5; }
+  .phase-pill.lifted .pulse { background: #f87171; }
+  .phase-pill.settling { border-color: rgba(45,212,191,0.65); color: #5eead4; }
+  .phase-pill.settling .pulse { background: #2dd4bf; }
+  .phase-pill.danger { border-color: rgba(239,68,68,0.95); background: rgba(127,29,29,0.88); color: #fecaca; }
+  .phase-pill.danger .pulse { background: #ef4444; }
+
+  .time-badge {
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(9, 17, 30, 0.82);
+    border: 1px solid var(--border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: var(--text-0);
+  }
+
+  /* Playback Controls */
+  .playback-bar {
+    padding: 10px 14px 12px;
+    border-top: 1px solid var(--border);
+    background: rgba(10, 18, 32, 0.85);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .playback-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .btn-group { display: flex; align-items: center; gap: 6px; }
+  .btn {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-2);
+    color: var(--text-0);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.14s ease;
+  }
+  .btn:hover { background: var(--bg-3); border-color: rgba(148,189,236,0.55); }
+  .btn.primary {
+    background: linear-gradient(135deg, #0284c7, #0ea5e9);
+    border-color: rgba(56, 189, 248, 0.8);
+    color: #fff;
+  }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.sm { padding: 4px 8px; font-size: 11.5px; }
+  .btn.active-spd {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: rgba(56, 189, 248, 0.6);
+    color: #bae6fd;
+  }
+
+  .timeline-container {
+    position: relative;
+    padding-top: 6px;
+  }
+  .phase-strip {
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+    background: var(--bg-2);
+    position: relative;
+    margin-bottom: 4px;
+    border: 1px solid var(--border);
+  }
+  .phase-seg {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+  }
+  .timeline-slider {
+    width: 100%;
+    accent-color: #38bdf8;
+    cursor: pointer;
+    height: 6px;
+  }
+  .keyframe-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 4px;
+  }
+  .kf-pill {
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    color: var(--text-1);
+    font-size: 11px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .kf-pill:hover { background: rgba(56,189,248,0.14); color: #e0f2fe; border-color: rgba(56,189,248,0.4); }
+  .kf-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  /* Right Column Stack */
+  .right-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Technique Grid */
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .tech-btn {
+    border: 1px solid var(--border);
+    background: rgba(20, 35, 58, 0.55);
+    color: var(--text-1);
+    padding: 8px 10px;
+    border-radius: 9px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .tech-btn:hover { border-color: var(--border-strong); color: var(--text-0); }
+  .tech-btn.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.65);
+    color: #fff;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+  }
+  .tech-btn .t-name { font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .tech-btn .t-sub { font-size: 10.5px; color: var(--text-2); line-height: 1.3; }
+  .tech-btn.active .t-sub { color: #bae6fd; }
+  .tag {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .tag.good { background: rgba(74,222,128,0.18); color: #86efac; }
+  .tag.warn { background: rgba(251,191,36,0.18); color: #fde68a; }
+  .tag.soft { background: rgba(56,189,248,0.18); color: #7dd3fc; }
+
+  /* Sliders */
+  .ctrl-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 9px;
+  }
+  .ctrl-row:last-child { margin-bottom: 0; }
+  .ctrl-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-1);
+  }
+  .ctrl-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-0);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+
+  .window-indicator {
+    margin-top: 6px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    border: 1px solid var(--border);
+    background: rgba(15, 28, 48, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .window-indicator.ok { border-color: rgba(74, 222, 128, 0.45); background: rgba(20, 83, 45, 0.25); color: #bbf7d0; }
+  .window-indicator.late { border-color: rgba(248, 113, 113, 0.55); background: rgba(127, 29, 29, 0.3); color: #fecaca; }
+
+  /* Telemetry KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  .kpi {
+    background: rgba(18, 32, 54, 0.75);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 9px;
+  }
+  .kpi .k-lbl { font-size: 10.5px; color: var(--text-2); margin-bottom: 2px; }
+  .kpi .k-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .kpi .k-sub { font-size: 10.5px; color: var(--text-2); margin-top: 2px; }
+
+  /* Slack Breakdown */
+  .slack-bar {
+    height: 16px;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .slack-seg {
+    height: 100%;
+    transition: width 0.18s ease;
+  }
+  .slack-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 10px;
+    font-size: 11.5px;
+  }
+  .slack-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 3px 0;
+    border-bottom: 1px dashed rgba(148,189,236,0.1);
+  }
+  .slack-name { display: flex; align-items: center; gap: 6px; color: var(--text-1); }
+  .swatch { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+  .slack-m {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    color: var(--text-0);
+  }
+  .slack-summary {
+    margin-top: 9px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(15, 27, 46, 0.85);
+    border: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+  }
+  .outcome-badge {
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-size: 11.5px;
+  }
+  .outcome-badge.safe { background: rgba(74,222,128,0.18); color: #86efac; border: 1px solid rgba(74,222,128,0.45); }
+  .outcome-badge.warn { background: rgba(251,191,36,0.18); color: #fde68a; border: 1px solid rgba(251,191,36,0.45); }
+  .outcome-badge.danger { background: rgba(248,113,113,0.22); color: #fecaca; border: 1px solid rgba(248,113,113,0.6); }
+
+  /* A/B Comparison Strip */
+  .compare-box {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: rgba(251, 191, 36, 0.08);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    font-size: 11.5px;
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr 0.9fr;
+    gap: 4px 8px;
+    margin-top: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+  }
+  .compare-grid .hdr { color: var(--text-2); font-family: inherit; font-weight: 700; }
+
+  /* Parameter Tabs */
+  .param-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 14px;
+  }
+  @media (max-width: 600px) {
+    .param-grid, .tech-grid, .slack-list, .kpi-grid { grid-template-columns: 1fr; }
+  }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .seg-btns {
+    display: flex;
+    gap: 4px;
+  }
+  .seg-btn {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-2);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .seg-btn.active {
+    background: rgba(56,189,248,0.2);
+    border-color: rgba(56,189,248,0.55);
+    color: #e0f2fe;
+  }
+
+  /* Charts */
+  .chart-wrap {
+    width: 100%;
+    height: 270px;
+    position: relative;
+  }
+  canvas#chartCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+
+  /* Coach / Guide */
+  .coach-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .coach-item {
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: rgba(18, 32, 54, 0.65);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .coach-item.good { border-left: 3px solid var(--green); }
+  .coach-item.warn { border-left: 3px solid var(--amber); }
+  .coach-item.danger { border-left: 3px solid var(--red); background: rgba(127, 29, 29, 0.2); }
+  .coach-item.info { border-left: 3px solid var(--accent); }
+  .coach-item strong { color: #fff; }
+
+  .legend-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--text-1);
+  }
+  .legend-inline span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .l-line { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+
+  details.param-details summary {
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+  details.param-details summary::-webkit-details-marker { display: none; }
+  .chev { transition: transform 0.18s ease; display: inline-block; }
+  details[open] .chev { transform: rotate(90deg); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">LF</div>
+    <div>
+      <h1>
+        <span>LeadFall Lab</span>
+        <span style="font-weight:500;color:var(--text-2);font-size:13px;" data-i18n="brandSub">— Lead Climbing Fall &amp; Belay Physics</span>
+      </h1>
+      <div class="sub" data-i18n="brandDesc">Free fall → Rope tension → Belayer pull-up · Forces, Slacks, Ledge &amp; Low-Clip Belay Tactics</div>
+    </div>
+  </div>
+
+  <div class="preset-bar" id="presetBar">
+    <button class="preset-btn active" data-preset="lowClip">
+      <span class="dot" style="background:#f87171"></span>
+      <span data-i18n="pLowClip">Clips 1–2 (Low)</span>
+    </button>
+    <button class="preset-btn" data-preset="ledge">
+      <span class="dot" style="background:#fbbf24"></span>
+      <span data-i18n="pLedge">Ledge Hazard</span>
+    </button>
+    <button class="preset-btn" data-preset="highClean">
+      <span class="dot" style="background:#38bdf8"></span>
+      <span data-i18n="pHighClean">High Clean Fall</span>
+    </button>
+    <button class="preset-btn" data-preset="midClip">
+      <span class="dot" style="background:#a78bfa"></span>
+      <span data-i18n="pMidClip">Mid-Clip Fall</span>
+    </button>
+    <button class="preset-btn" data-preset="weightDiff">
+      <span class="dot" style="background:#2dd4bf"></span>
+      <span data-i18n="pWeightDiff">Light Belayer</span>
+    </button>
+  </div>
+
+  <div class="header-right">
+    <div class="lang-toggle">
+      <button class="lang-btn active" data-lang="en">EN</button>
+      <button class="lang-btn" data-lang="zh">中文</button>
+    </div>
+  </div>
+</header>
+
+<main class="app-grid">
+  <!-- LEFT: SIMULATION STAGE -->
+  <section class="card">
+    <div class="stage-toolbar">
+      <div class="chip-group">
+        <button class="chip active" id="optForces" data-i18n="optForces">Force Vectors</button>
+        <button class="chip active" id="optSlacks" data-i18n="optSlacks">Slack Callouts</button>
+        <button class="chip active" id="optTrail" data-i18n="optTrail">Motion Trail</button>
+        <button class="chip amber" id="optGhost" data-i18n="optGhost">Ghost A/B</button>
+      </div>
+      <div class="chip-group">
+        <button class="btn sm" id="btnPinBaseline" data-i18n="pinBaseline">Pin Run as A</button>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="simCanvas"></canvas>
+      <div class="phase-banner">
+        <div class="phase-pill freefall" id="phasePill">
+          <span class="pulse"></span>
+          <span id="phaseText">FREE FALL — Rope Unloaded (Slack)</span>
+        </div>
+        <div class="time-badge" id="timeBadge">t = 0.000 s</div>
+      </div>
+    </div>
+
+    <div class="playback-bar">
+      <div class="playback-row">
+        <div class="btn-group">
+          <button class="btn primary" id="btnPlay">▶ <span data-i18n="play">Play</span></button>
+          <button class="btn" id="btnReplay">↺ <span data-i18n="replay">Replay</span></button>
+          <button class="btn sm" id="btnStepBack">−10ms</button>
+          <button class="btn sm" id="btnStepFwd">+10ms</button>
+        </div>
+        <div class="btn-group">
+          <span style="font-size:11px;color:var(--text-2)" data-i18n="speed">Speed:</span>
+          <button class="btn sm spd-btn" data-spd="0.15">0.15×</button>
+          <button class="btn sm spd-btn active-spd" data-spd="0.35">0.35×</button>
+          <button class="btn sm spd-btn" data-spd="0.6">0.6×</button>
+          <button class="btn sm spd-btn" data-spd="1.0">1.0×</button>
+        </div>
+      </div>
+
+      <div class="timeline-container">
+        <div class="phase-strip" id="phaseStrip"></div>
+        <input type="range" class="timeline-slider" id="timelineSlider" min="0" max="1000" value="0" />
+        <div class="keyframe-pills" id="keyframePills"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: CONTROLS & TELEMETRY -->
+  <div class="right-stack">
+
+    <!-- 1. BELAYER TECHNIQUE & REACTION -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">🧗 <span data-i18n="secBelay">Belayer Technique &amp; Timing</span></div>
+        <span style="font-size:11px;color:var(--text-2)" id="techSummaryTag">Take before pull-up</span>
+      </div>
+      <div class="card-body">
+        <div class="tech-grid" id="techGrid">
+          <button class="tech-btn" data-tech="passive">
+            <span class="t-name"><span data-i18n="tPassive">Standing Still</span> <span class="tag warn" data-i18n="tagBaseline">Base</span></span>
+            <span class="t-sub" data-i18n="tPassiveSub">No take-in, no squat, pulled straight up</span>
+          </button>
+          <button class="tech-btn" data-tech="squat">
+            <span class="t-name"><span data-i18n="tSquat">Squat Down (蹲下)</span> <span class="tag warn">−0.5m</span></span>
+            <span class="t-sub" data-i18n="tSquatSub">Drops harness ~0.55m quickly; keeps brake hand locked</span>
+          </button>
+          <button class="tech-btn" data-tech="take">
+            <span class="t-name"><span data-i18n="tTake">Take-In Early</span> <span class="tag good">−1.0m</span></span>
+            <span class="t-sub" data-i18n="tTakeSub">Pulls slack through device before tension locks it</span>
+          </button>
+          <button class="tech-btn active" data-tech="takeSquat">
+            <span class="t-name"><span data-i18n="tTakeSquat">Take-In + Squat</span> <span class="tag good" data-i18n="tagBestLow">Low/Ledge</span></span>
+            <span class="t-sub" data-i18n="tTakeSquatSub">Pulls slack + drops hips before getting pulled up</span>
+          </button>
+          <button class="tech-btn" data-tech="soft">
+            <span class="t-name"><span data-i18n="tSoft">Soft Catch (Hop)</span> <span class="tag soft" data-i18n="tagBestHigh">Clean Wall</span></span>
+            <span class="t-sub" data-i18n="tSoftSub">Hops smoothly at catch; lowest peak G, longer drop</span>
+          </button>
+          <button class="tech-btn" data-tech="hard">
+            <span class="t-name"><span data-i18n="tHard">Hard Lock (Braced)</span> <span class="tag warn" data-i18n="tagStiff">High G</span></span>
+            <span class="t-sub" data-i18n="tHardSub">Braces hard on ground; shorter drop, harder wall swing</span>
+          </button>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-label">
+            <span data-i18n="lblReact">Belayer Reaction Time (t_react)</span>
+            <span class="ctrl-val" id="valReact">0.22 s</span>
+          </div>
+          <input type="range" id="slReact" min="0.08" max="0.85" step="0.02" value="0.22" />
+        </div>
+
+        <div class="window-indicator ok" id="windowBox">
+          <span id="windowText">Take-in window open: 0.34 s before rope locks</span>
+          <strong id="windowRemoved">−1.38 m removed</strong>
+        </div>
+
+        <div class="compare-box" id="compareBox" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong data-i18n="compareTitle">A/B Run Comparison (Ghost A vs Current)</strong>
+            <button class="btn sm" id="btnClearBaseline" style="padding:2px 7px;font-size:10.5px;" data-i18n="clear">Clear</button>
+          </div>
+          <div class="compare-grid" id="compareGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. LIVE FORCES & TENSION TELEMETRY -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">⚡ <span data-i18n="secForces">Forces &amp; Rope Tension (Live / Peak)</span></div>
+        <span style="font-size:11px;color:var(--text-2)" id="ffBadge">FF = 0.42</span>
+      </div>
+      <div class="card-body">
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="k-lbl" data-i18n="kTc">Climber Tension T_c</div>
+            <div class="k-val" style="color:#fb923c" id="kpiTc">0.00 kN</div>
+            <div class="k-sub" id="kpiTcPeak">Peak: 0.00 kN</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl" data-i18n="kTb">Belayer Tension T_b</div>
+            <div class="k-val" style="color:#38bdf8" id="kpiTb">0.00 kN</div>
+            <div class="k-sub" id="kpiTbPeak">Capstan: 1.55×</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl" data-i18n="kBolt">Top Bolt Load F_bolt</div>
+            <div class="k-val" style="color:#f87171" id="kpiBolt">0.00 kN</div>
+            <div class="k-sub" id="kpiBoltPeak">Peak: 0.00 kN</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl" data-i18n="kClimberG">Climber Load / Speed</div>
+            <div class="k-val" style="color:#fde047" id="kpiG">0.0 G</div>
+            <div class="k-sub" id="kpiVc">v = 0.0 m/s</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl" data-i18n="kBelayerN">Belayer Ground N / Rise</div>
+            <div class="k-val" style="color:#4ade80" id="kpiNb">0.64 kN</div>
+            <div class="k-sub" id="kpiRise">Rise: 0.00 m</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl" data-i18n="kStretch">Rope Stretch / Wall Hit</div>
+            <div class="k-val" style="color:#c084fc" id="kpiStretch">0.00 m</div>
+            <div class="k-sub" id="kpiWallHit">Wall v: 0.0 m/s</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SYSTEM SLACKS & DROP BREAKDOWN -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">📏 <span data-i18n="secSlack">System Slacks &amp; Total Fall Breakdown</span></div>
+        <span style="font-size:11px;color:var(--text-2)" id="totalRopeTag">Rope out: 6.8 m</span>
+      </div>
+      <div class="card-body">
+        <div class="slack-bar" id="slackBar"></div>
+        <div class="slack-list" id="slackList"></div>
+        <div class="slack-summary">
+          <div>
+            <span style="color:var(--text-2)" data-i18n="lblTotalDrop">Total Drop / Lowest Feet:</span>
+            <strong style="margin-left:6px;font-family:ui-monospace,monospace;" id="sumDropVal">3.20 m · 1.45 m</strong>
+          </div>
+          <span class="outcome-badge safe" id="outcomeBadge">CLEAR</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SETUP PARAMETERS -->
+    <section class="card">
+      <details class="param-details" open>
+        <summary class="card-head">
+          <div class="card-title"><span class="chev">▸</span> ⚙️ <span data-i18n="secParams">Climb Geometry, Slack &amp; Ledge Setup</span></div>
+          <span style="font-size:11px;color:var(--text-2)" data-i18n="liveUpdate">Updates instantly</span>
+        </summary>
+        <div class="card-body">
+          <div class="toggle-row">
+            <span data-i18n="lblLedgeEnable">Protruding Ledge / Platform</span>
+            <div class="seg-btns">
+              <button class="seg-btn" id="ledgeOff" data-i18n="off">Off</button>
+              <button class="seg-btn active" id="ledgeOn" data-i18n="on">On</button>
+            </div>
+          </div>
+
+          <div class="param-grid">
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span data-i18n="lblClips">Top Clip # (Height)</span><span class="ctrl-val" id="valClips">Clip 2 (4.6 m)</span></div>
+              <input type="range" id="slClips" min="1" max="6" step="1" value="2" />
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span data-i18n="lblAbove">Climber Above Top Draw</span><span class="ctrl-val" id="valAbove">1.0 m</span></div>
+              <input type="range" id="slAbove" min="0.0" max="2.8" step="0.1" value="1.0" />
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span data-i18n="lblLoop">Belayer Belly Slack</span><span class="ctrl-val" id="valLoop">0.9 m</span></div>
+              <input type="range" id="slLoop" min="0.0" max="2.5" step="0.1" value="0.9" />
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span data-i18n="lblStand">Belayer Standoff from Wall</span><span class="ctrl-val" id="valStand">1.5 m</span></div>
+              <input type="range" id="slStand" min="0.4" max="3.5" step="0.1" value="1.5" />
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span data-i18n="lblClipBight">Clipping Bight Pulled</span><span class="ctrl-val" id="valClipBight">0.0 m</span></div>
+              <input type="range" id="slClipBight" min="0.0" max="1.6" step="0.1" value="0.0" />
+            </div>
+            <div class="ctrl-row" id="ledgeHeightRow">
+              <div class="ctrl-label"><span data-i18n="lblLedgeH">Platform / Ledge Height</span><span class="ctrl-val" id="valLedgeH">4.2 m</span></div>
+              <input type="range" id="slLedgeH" min="1.2" max="11.5" step="0.2" value="4.2" />
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span data-i18n="lblMc">Climber Mass</span><span class="ctrl-val" id="valMc">72 kg</span></div>
+              <input type="range" id="slMc" min="45" max="110" step="1" value="72" />
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span data-i18n="lblMb">Belayer Mass</span><span class="ctrl-val" id="valMb">65 kg</span></div>
+              <input type="range" id="slMb" min="45" max="110" step="1" value="65" />
+            </div>
+          </div>
+
+          <div class="toggle-row" style="margin-top:8px;margin-bottom:0;">
+            <span data-i18n="lblRopeType">Dynamic Rope Elasticity</span>
+            <div class="seg-btns" id="ropeTypeBtns">
+              <button class="seg-btn" data-ea="22000" data-i18n="ropeSoft">Soft (22kN)</button>
+              <button class="seg-btn active" data-ea="28000" data-i18n="ropeStd">Standard (28kN)</button>
+              <button class="seg-btn" data-ea="38000" data-i18n="ropeStiff">Stiff (38kN)</button>
+            </div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+  </div>
+</main>
+
+<!-- BOTTOM: TIME-SERIES CHARTS + DYNAMIC COACHING -->
+<section class="bottom-grid">
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">📈 <span data-i18n="secCharts">Time-Series Telemetry (Click or Drag to Scrub)</span></div>
+      <div class="seg-btns" id="chartModeBtns">
+        <button class="seg-btn active" data-cmode="forces" data-i18n="cmForces">Tensions &amp; Bolt (kN)</button>
+        <button class="seg-btn" data-cmode="kinematics" data-i18n="cmKinematics">Heights &amp; Speed</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="legend-inline" id="chartLegend" style="margin-bottom:8px;"></div>
+      <div class="chart-wrap">
+        <canvas id="chartCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">🧠 <span data-i18n="secCoach">Physics Analysis &amp; Belay Coaching</span></div>
+      <span style="font-size:11px;color:var(--text-2)" data-i18n="liveDiag">Live Diagnostics</span>
+    </div>
+    <div class="card-body">
+      <div class="coach-list" id="coachList"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+  'use strict';
+
+  // ==================== I18N ====================
+  const I18N = {
+    en: {
+      brandSub: '— Lead Climbing Fall & Belay Physics',
+      brandDesc: 'Free fall → Rope tension → Belayer pull-up · Forces, Slacks, Ledge & Low-Clip Belay Tactics',
+      pLowClip: 'Clips 1–2 (Low)',
+      pLedge: 'Ledge Hazard',
+      pHighClean: 'High Clean Fall',
+      pMidClip: 'Mid-Clip Fall',
+      pWeightDiff: 'Light Belayer',
+      optForces: 'Force Vectors',
+      optSlacks: 'Slack Callouts',
+      optTrail: 'Motion Trail',
+      optGhost: 'Ghost A/B',
+      pinBaseline: 'Pin Run as A',
+      pinnedBaseline: 'Re-Pin A',
+      play: 'Play',
+      pause: 'Pause',
+      replay: 'Replay',
+      speed: 'Speed:',
+      secBelay: 'Belayer Technique & Timing',
+      tPassive: 'Standing Still',
+      tPassiveSub: 'No take-in, no squat, pulled straight up',
+      tSquat: 'Squat Down (蹲下)',
+      tSquatSub: 'Drops harness ~0.55m quickly; keeps brake hand locked',
+      tTake: 'Take-In Early',
+      tTakeSub: 'Pulls slack through device before tension locks it',
+      tTakeSquat: 'Take-In + Squat',
+      tTakeSquatSub: 'Pulls slack + drops hips before getting pulled up',
+      tSoft: 'Soft Catch (Hop)',
+      tSoftSub: 'Hops smoothly at catch; lowest peak G, longer drop',
+      tHard: 'Hard Lock (Braced)',
+      tHardSub: 'Braces hard on ground; shorter drop, harder wall swing',
+      tagBaseline: 'Base',
+      tagBestLow: 'Low/Ledge',
+      tagBestHigh: 'Clean Wall',
+      tagStiff: 'High G',
+      lblReact: 'Belayer Reaction Time (t_react)',
+      compareTitle: 'A/B Run Comparison (Ghost A vs Current)',
+      clear: 'Clear',
+      secForces: 'Forces & Rope Tension (Live / Peak)',
+      kTc: 'Climber Tension T_c',
+      kTb: 'Belayer Tension T_b',
+      kBolt: 'Top Bolt Load F_bolt',
+      kClimberG: 'Climber Load / Speed',
+      kBelayerN: 'Belayer Ground N / Rise',
+      kStretch: 'Rope Stretch / Wall Hit',
+      secSlack: 'System Slacks & Total Fall Breakdown',
+      lblTotalDrop: 'Total Drop / Lowest Feet:',
+      secParams: 'Climb Geometry, Slack & Ledge Setup',
+      liveUpdate: 'Updates instantly',
+      lblLedgeEnable: 'Protruding Ledge / Platform',
+      off: 'Off',
+      on: 'On',
+      lblClips: 'Top Clip # (Height)',
+      lblAbove: 'Climber Above Top Draw',
+      lblLoop: 'Belayer Belly Slack',
+      lblStand: 'Belayer Standoff from Wall',
+      lblClipBight: 'Clipping Bight Pulled',
+      lblLedgeH: 'Platform / Ledge Height',
+      lblMc: 'Climber Mass',
+      lblMb: 'Belayer Mass',
+      lblRopeType: 'Dynamic Rope Elasticity',
+      ropeSoft: 'Soft (22kN)',
+      ropeStd: 'Standard (28kN)',
+      ropeStiff: 'Stiff (38kN)',
+      secCharts: 'Time-Series Telemetry (Click or Drag to Scrub)',
+      cmForces: 'Tensions & Bolt (kN)',
+      cmKinematics: 'Heights & Speed',
+      secCoach: 'Physics Analysis & Belay Coaching',
+      liveDiag: 'Live Diagnostics',
+      phaseFree: 'PHASE 1: FREE FALL — Rope Slack (T = 0 kN) · Take-in Window Open',
+      phaseLoading: 'PHASE 2: ROPE TAUT — Dynamic Stretch & Arrest (Tension Rising)',
+      phaseLifted: 'PHASE 3: BELAYER LIFTED — Coupled Deceleration & Peak Load',
+      phaseSettling: 'PHASE 4: REBOUND & SETTLING — Damping to Static Hang',
+      phaseGround: 'GROUND FALL! Climber struck the ground',
+      phaseLedge: 'LEDGE IMPACT! Climber hit the platform',
+      kfStart: 'Slip (0s)',
+      kfReact: 'React',
+      kfTaut: 'Rope Taut',
+      kfLift: 'Belayer Lift',
+      kfPeak: 'Peak Tension',
+      kfLowest: 'Lowest Point',
+      kfImpact: 'Impact!',
+      sRunout: '2× Runout above draw',
+      sLoop: 'Belayer belly loop',
+      sStand: 'Standoff geometry',
+      sClip: '2× Clipping bight',
+      sRise: 'Belayer pull-up rise',
+      sStretch: 'Dynamic rope stretch',
+      sMitig: 'Belayer take/squat (−)',
+      outSafe: 'SAFE CLEARANCE',
+      outClose: 'CLOSE CALL (<0.6m)',
+      outLedge: 'LEDGE IMPACT',
+      outGround: 'GROUND FALL',
+      colMetric: 'Metric',
+      colA: 'Run A',
+      colB: 'Current',
+      colDelta: 'Delta',
+      mLowest: 'Lowest Feet',
+      mDrop: 'Total Drop',
+      mPeakTc: 'Peak T_c',
+      mPeakG: 'Peak G',
+      mWallV: 'Wall Swing',
+    },
+    zh: {
+      brandSub: '— 先锋攀岩冲坠与保护物理模拟器',
+      brandDesc: '自由落体 → 绳索吃力 → 保护员被拉起 · 受力分析、系统松弛量、平台与低挂点策略',
+      pLowClip: '前几把快挂(防冲底)',
+      pLedge: '下方平台(防撞台)',
+      pHighClean: '高空干净冲坠',
+      pMidClip: '挂快挂时冲坠',
+      pWeightDiff: '轻体重保护员',
+      optForces: '受力矢量',
+      optSlacks: '松弛量标注',
+      optTrail: '运动轨迹',
+      optGhost: 'A/B 幽灵对比',
+      pinBaseline: '锁定为基准 A',
+      pinnedBaseline: '更新基准 A',
+      play: '播放',
+      pause: '暂停',
+      replay: '重放',
+      speed: '倍速:',
+      secBelay: '保护员动作与时机',
+      tPassive: '原地站立不动',
+      tPassiveSub: '不收绳也不下蹲，绳绷紧后直接被拉起',
+      tSquat: '仅蹲下 (Squat)',
+      tSquatSub: '重心快速下降~0.55m吃掉余绳，制动端全程不松手',
+      tTake: '拉起前快速收绳',
+      tTakeSub: '趁绳索未受力时迅速拉回余绳，吃力锁死即停',
+      tTakeSquat: '收绳 + 下蹲',
+      tTakeSquatSub: '在被拉起前先收绳再下蹲，最大化缩短冲坠落差',
+      tSoft: '主动软接 (顺势起跳)',
+      tSoftSub: '绳吃力瞬间顺势起跳，峰值冲击最小但落差更大',
+      tHard: '原地硬接 (死锁)',
+      tHardSub: '双脚蹬地硬抗，落差较短但冲击大、易摆荡撞墙',
+      tagBaseline: '对照',
+      tagBestLow: '低挂/平台',
+      tagBestHigh: '干净岩壁',
+      tagStiff: '高冲击',
+      lblReact: '保护员反应时间 (t_react)',
+      compareTitle: 'A/B 方案对比 (基准 A vs 当前)',
+      clear: '清除',
+      secForces: '实时受力与绳索张力 (当前 / 峰值)',
+      kTc: '攀岩者侧张力 T_c',
+      kTb: '保护员侧张力 T_b',
+      kBolt: '顶挂点受力 F_bolt',
+      kClimberG: '攀岩者过载 / 速度',
+      kBelayerN: '保护员地面支反力/上升',
+      kStretch: '绳索延展 / 撞墙速度',
+      secSlack: '系统松弛量与总落差构成',
+      lblTotalDrop: '总落差 / 脚底最低高度:',
+      secParams: '路线几何、余绳与平台参数',
+      liveUpdate: '实时更新',
+      lblLedgeEnable: '凸出平台 / 岩台障碍',
+      off: '关闭',
+      on: '开启',
+      lblClips: '已挂最高快挂 (高度)',
+      lblAbove: '攀岩者高于顶挂点',
+      lblLoop: '保护员预留余绳 (肚子)',
+      lblStand: '保护员距岩壁站位',
+      lblClipBight: '挂快挂拉出的余绳',
+      lblLedgeH: '平台 / 岩台高度',
+      lblMc: '攀岩者体重',
+      lblMb: '保护员体重',
+      lblRopeType: '动力绳弹性模量',
+      ropeSoft: '偏软 (22kN)',
+      ropeStd: '标准 (28kN)',
+      ropeStiff: '偏硬 (38kN)',
+      secCharts: '时间序列遥测曲线 (点击或拖动进度)',
+      cmForces: '张力与挂点力 (kN)',
+      cmKinematics: '高度与速度',
+      secCoach: '物理原理解析与保护策略指导',
+      liveDiag: '实时诊断',
+      phaseFree: '阶段 1: 自由落体 — 绳索松弛未受力 (T = 0) · 有效收绳窗口！',
+      phaseLoading: '阶段 2: 绳索绷紧 — 动力绳拉伸制动，张力快速攀升',
+      phaseLifted: '阶段 3: 保护员被拉离地面 — 双向耦合减速与峰值载荷',
+      phaseSettling: '阶段 4: 回弹衰减 — 趋于静悬挂平衡',
+      phaseGround: '危险：冲底！攀岩者撞击地面',
+      phaseLedge: '危险：撞台！攀岩者撞击下方平台',
+      kfStart: '脱落 (0s)',
+      kfReact: '开始反应',
+      kfTaut: '绳索绷紧',
+      kfLift: '保护员离地',
+      kfPeak: '张力峰值',
+      kfLowest: '最低点',
+      kfImpact: '撞击瞬间!',
+      sRunout: '2× 超过顶挂落差',
+      sLoop: '保护员预留余绳',
+      sStand: '站位几何余绳',
+      sClip: '2× 挂绳拉出余绳',
+      sRise: '保护员被拉起位移',
+      sStretch: '动力绳弹性延展',
+      sMitig: '收绳/下蹲消除 (−)',
+      outSafe: '安全余量充足',
+      outClose: '惊险擦边 (<0.6m)',
+      outLedge: '撞击平台',
+      outGround: '发生冲底',
+      colMetric: '指标',
+      colA: '基准 A',
+      colB: '当前',
+      colDelta: '差值',
+      mLowest: '最低脚高',
+      mDrop: '总落差',
+      mPeakTc: '峰值 T_c',
+      mPeakG: '峰值过载',
+      mWallV: '撞墙速度',
+    }
+  };
+
+  let lang = 'en';
+  const t = (k) => (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
+
+  // ==================== STATE & PRESETS ====================
+  const DRAW_HEIGHTS = [3.1, 4.8, 7.4, 10.0, 12.6, 15.2];
+
+  const PRESETS = {
+    lowClip: {
+      clips: 2, above: 1.2, loop: 1.1, standoff: 1.6, clipBight: 0.0,
+      ledgeOn: false, ledgeH: 3.6, mc: 74, mb: 65, ea: 28000,
+      tech: 'takeSquat', react: 0.22
+    },
+    ledge: {
+      clips: 3, above: 1.3, loop: 0.9, standoff: 1.4, clipBight: 0.0,
+      ledgeOn: true, ledgeH: 3.2, mc: 74, mb: 66, ea: 28000,
+      tech: 'takeSquat', react: 0.22
+    },
+    highClean: {
+      clips: 5, above: 1.6, loop: 0.7, standoff: 1.1, clipBight: 0.0,
+      ledgeOn: false, ledgeH: 4.0, mc: 72, mb: 68, ea: 28000,
+      tech: 'soft', react: 0.24
+    },
+    midClip: {
+      clips: 4, above: 1.4, loop: 0.6, standoff: 1.2, clipBight: 1.2,
+      ledgeOn: false, ledgeH: 4.0, mc: 72, mb: 66, ea: 28000,
+      tech: 'takeSquat', react: 0.20
+    },
+    weightDiff: {
+      clips: 4, above: 1.5, loop: 0.7, standoff: 1.3, clipBight: 0.0,
+      ledgeOn: false, ledgeH: 4.0, mc: 84, mb: 52, ea: 28000,
+      tech: 'passive', react: 0.25
+    }
+  };
+
+  const state = {
+    preset: 'lowClip',
+    ...PRESETS.lowClip,
+    showForces: true,
+    showSlacks: true,
+    showTrail: true,
+    showGhost: false,
+    chartMode: 'forces',
+    speed: 0.35,
+    playing: true,
+    tNow: 0,
+    sim: null,
+    baseline: null,
+  };
+
+  // ==================== PHYSICS ENGINE ====================
+  const G = 9.81;
+  const WALL_DRAW_X = 0.14;     // quickdraw carabiner distance from wall
+  const CLIMBER_FOOT_OFF = 0.92;// harness-to-feet distance for climber
+  const CLIMBER_WALL_MIN = 0.26;// climber COM min x from wall
+  const BELAYER_STAND_H = 1.05; // standing harness height
+  const BELAYER_SQUAT_H = 0.50; // deep squat harness height
+  const BELAYER_WALL_MIN = 0.34;
+  const LEDGE_WIDTH = 1.35;     // protruding ledge width from wall
+
+  function simulateFall(cfg) {
+    const dt = 0.001;
+    const totalTime = 4.2;
+    const steps = Math.round(totalTime / dt);
+    const sampleEvery = 5; // 200 Hz stored frames (840 frames)
+
+    // Build quickdraw coordinates
+    const draws = [];
+    for (let i = 0; i < cfg.clips; i++) {
+      draws.push({ x: WALL_DRAW_X, y: DRAW_HEIGHTS[i] });
+    }
+    const d1 = draws[0];
+    const dTop = draws[draws.length - 1];
+
+    let L_draws = 0;
+    for (let i = 0; i < draws.length - 1; i++) {
+      L_draws += Math.hypot(draws[i + 1].x - draws[i].x, draws[i + 1].y - draws[i].y);
+    }
+
+    // Initial positions
+    let xc = 0.48;
+    let yc = dTop.y + cfg.above;
+    let vxc = 0.32; // slight outward drift on slip
+    let vyc = 0.0;
+
+    let xb = cfg.standoff;
+    let yb = BELAYER_STAND_H;
+    let vxb = 0.0;
+    let vyb = 0.0;
+    let hLeg = BELAYER_STAND_H;
+
+    const L_b1_0 = Math.hypot(xb - d1.x, d1.y - yb);
+    const L_cN_0 = Math.hypot(xc - dTop.x, yc - dTop.y);
+    const standoffSlack = Math.max(0, L_b1_0 - Math.max(0, d1.y - yb));
+
+    // Clipping bight: when climber pulls a bight of length B up toward the next bolt,
+    // extra rope out in the system is 2 * B (Wait: pulling a bight up from waist to next clip adds ~1.0-1.5x B of loop;
+    // specifically holding a loop of length B adds 2*B to drop if they fall holding it, meaning extra rope length = 2*B if bight is measured as reach,
+    // or extra rope length = 1.6 * clipBight if clipBight is the arm pull distance. Let's make clipBight = extra rope pulled out for clipping, so it adds directly to L_rope,0 AND since it's above/at climber, it drops 1:1 with L_rope! Wait: if climber pulls 1.0 m of rope up to clip, that pulls 2.0 m of rope? No: to reach 1.0 m above your tie-in, you pull 1.0 m of rope from below -> total rope length in system increases by 1.0 m, which drops you 2.0 m? Let's check!
+    // Suppose top draw is at 10m, climber at 11.4m (L_cN = 1.4m). To pull a bight 1.0m above their harness to clip a draw at 12.4m, rope goes from top draw (10m) -> up to hand (12.4m, length 2.4m) -> down to harness (11.4m, length 1.0m) => total rope between top draw and harness = 3.4m instead of 1.4m! That's +2.0 m of extra rope!
+    // Yes!! Pulling a bight of reach B = 1.0 m adds 2*B = 2.0 m of rope! Let's use `clipRopeExtra = 2 * cfg.clipBight` so the label "Clipping Bight (reach B → +2B rope)" is 100% physically exact!
+    const clipRopeExtra = 2.0 * cfg.clipBight;
+
+    const L_rope_0 = L_b1_0 + L_draws + L_cN_0 + cfg.loop + clipRopeExtra;
+    const L_effective_rope = Math.max(L_rope_0, 2.2);
+
+    // Fall factor estimate (classical: fall_without_stretch / rope_out)
+    const nominalFreeDrop = 2 * cfg.above + cfg.loop + clipRopeExtra + standoffSlack;
+    const fallFactor = Math.min(2.0, nominalFreeDrop / Math.max(L_rope_0, 1.0));
+
+    // Belay technique settings
+    const tech = cfg.tech;
+    const canSquat = (tech === 'squat' || tech === 'takeSquat');
+    const canTake = (tech === 'take' || tech === 'takeSquat');
+    const isSoft = (tech === 'soft');
+    const isHard = (tech === 'hard');
+
+    const squatDuration = 0.24; // fast knee bend
+    const takeSpeed = 3.0;      // m/s rapid hand-over-hand take-in
+    const maxTake = 1.25;       // m max arm pull before pull-up
+
+    let L_taken = 0;
+    let L_slip = 0;
+    let squatProgress = 0;
+    let squatRemovedEst = 0;
+    let softHopTriggered = false;
+    let softHopTimer = 0;
+
+    // Metrics tracking
+    let tTaut = null;
+    let tLift = null;
+    let tPeak = 0;
+    let tLowest = 0;
+    let tImpact = null;
+    let impactType = null; // 'ground' | 'ledge'
+    let impactSpeed = 0;
+
+    let peakTc = 0;
+    let peakTb = 0;
+    let peakBolt = 0;
+    let peakG = 0;
+    let peakStretch = 0;
+    let maxBelayerRise = 0;
+    let maxWallHitSpeed = 0;
+    let lowestYc = yc;
+    let hitDraw1 = false;
+    let lockedOutTake = false;
+    let takeWindowDuration = 0;
+
+    // Capstan friction coefficient (top draw + minor drag on lower draws)
+    const muCarabiner = 0.145 + (cfg.clips - 1) * 0.012;
+    const muShoe = isHard ? 0.95 : 0.72;
+
+    const frames = [];
+    const yc0 = yc;
+    const yb0 = yb;
+
+    // Helper for ledge collision check
+    const startedAboveLedge = cfg.ledgeOn && ((yc - CLIMBER_FOOT_OFF) > cfg.ledgeH + 0.05);
+
+    for (let step = 0; step <= steps; step++) {
+      const time = step * dt;
+
+      // 1. Vectors from draws to climber & belayer
+      const dcx = xc - dTop.x;
+      const dcy = yc - dTop.y;
+      const L_cN = Math.max(0.02, Math.hypot(dcx, dcy));
+      const ucx = dcx / L_cN; // unit vector TopDraw -> Climber
+      const ucy = dcy / L_cN;
+
+      const dbx = xb - d1.x;
+      const dby = yb - d1.y; // negative (belayer below draw 1)
+      const L_b1 = Math.max(0.05, Math.hypot(dbx, dby));
+      const ubx = dbx / L_b1; // unit vector Draw1 -> Belayer
+      const uby = dby / L_b1;
+
+      const L_path = L_b1 + L_draws + L_cN;
+      let L_rope = L_rope_0 - L_taken + L_slip;
+      const elong = L_path - L_rope;
+
+      // Current grounded check for belayer
+      const yFeetB = yb - hLeg;
+      const belayerGrounded = (yFeetB <= 0.008 && vyb <= 0.08);
+
+      // 2. Belayer active take-in (ONLY possible during free fall before tension locks device!)
+      if (canTake && time >= cfg.react && !lockedOutTake) {
+        if (elong <= 0.015 && L_taken < maxTake) {
+          const dTake = Math.min(takeSpeed * dt, maxTake - L_taken);
+          L_taken += dTake;
+          takeWindowDuration += dt;
+          L_rope = L_rope_0 - L_taken + L_slip;
+        }
+      }
+
+      // 3. Belayer squat (蹲下): only works while grounded before getting yanked up
+      if (canSquat && time >= cfg.react && squatProgress < 1.0) {
+        if (belayerGrounded && elong <= 0.03) {
+          const prevH = hLeg;
+          squatProgress = Math.min(1.0, squatProgress + dt / squatDuration);
+          // smoothstep
+          const s = squatProgress * squatProgress * (3 - 2 * squatProgress);
+          hLeg = BELAYER_STAND_H - (BELAYER_STAND_H - BELAYER_SQUAT_H) * s;
+          // Drop belayer COM with squat (smoothly, bounded by gravity)
+          const targetY = hLeg;
+          if (yb > targetY) {
+            const oldDist = Math.hypot(xb - d1.x, d1.y - yb);
+            yb = Math.max(targetY, yb - 2.6 * dt);
+            const newDist = Math.hypot(xb - d1.x, d1.y - yb);
+            squatRemovedEst += Math.max(0, newDist - oldDist);
+          }
+          if (prevH !== hLeg) vyb = Math.min(vyb, -0.4);
+        }
+      }
+
+      // Recompute elong after active take-in/squat
+      const L_b1_now = Math.max(0.05, Math.hypot(xb - d1.x, yb - d1.y));
+      const L_path_now = L_b1_now + L_draws + L_cN;
+      const e = L_path_now - L_rope;
+
+      // 4. Rope Tension + Capstan Friction
+      let Tc = 0, Tb = 0, FboltX = 0, FboltY = 0, Fbolt = 0;
+      let capstanRatio = 1.0;
+
+      if (e > 0) {
+        if (tTaut === null) tTaut = time;
+
+        // Elongation rate
+        const eDot = (ucx * vxc + ucy * vyc) + (ubx * vxb + uby * vyb);
+        const kRope = cfg.ea / L_effective_rope;
+        const mEff = (cfg.mc * cfg.mb) / (cfg.mc + cfg.mb);
+        const zeta = 0.34; // viscoelastic rope hysteresis
+        const cRope = 2 * zeta * Math.sqrt(kRope * mEff);
+
+        // Mild nonlinear stiffening at high strain (>12%)
+        const strain = e / L_effective_rope;
+        const stiffFactor = 1.0 + 1.8 * Math.max(0, strain - 0.12);
+        const Tavg = Math.max(0, kRope * stiffFactor * e + cRope * eDot);
+
+        // Bend angle at top quickdraw (between incoming rope from below and outgoing to climber)
+        // Incoming rope from below points straight down (0, -1) if clips>1, or toward belayer if clips==1
+        let inX = 0, inY = -1;
+        if (cfg.clips === 1) {
+          inX = ubx;
+          inY = uby;
+        }
+        const cosAng = Math.max(-1, Math.min(1, inX * ucx + inY * ucy));
+        const thetaBend = Math.PI - Math.acos(cosAng); // 180 deg when climber directly below draw
+
+        // Relative rope slide speed across top carabiner (>0 means paying out toward climber)
+        const vSlide = (ucx * vxc + ucy * vyc) - (ubx * vxb + uby * vyb);
+        const slipDir = Math.tanh(vSlide / 0.25);
+        const fCap = Math.exp(muCarabiner * Math.max(0.4, thetaBend) * slipDir);
+        capstanRatio = fCap;
+
+        Tc = Tavg * (2 * fCap) / (1 + fCap);
+        Tb = Tavg * 2 / (1 + fCap);
+
+        // Lock out take-in once belayer feels >220 N tension
+        if (Tb > 220) lockedOutTake = true;
+
+        // Realistic minor belay device slip under high load (>2.2 kN, max 0.08m)
+        if (Tb > 2200 && L_slip < 0.08 && eDot > 0) {
+          L_slip += Math.min(0.08 - L_slip, 0.25 * dt);
+        }
+
+        // Top bolt resultant force = vector sum of climber pull + downward rope pull
+        FboltX = Tc * ucx + Tb * inX;
+        FboltY = Tc * ucy + Tb * inY;
+        Fbolt = Math.hypot(FboltX, FboltY);
+      }
+
+      // 5. Soft Catch Active Hop (triggered right as rope catches!)
+      if (isSoft && !softHopTriggered && time >= cfg.react && belayerGrounded) {
+        if (e > -0.25 && vyc < -1.0) {
+          softHopTriggered = true;
+          softHopTimer = 0.20;
+        }
+      }
+
+      // 6. Climber Forces
+      let Fcx = -Tc * ucx - 0.35 * vxc;
+      let Fcy = -cfg.mc * G - Tc * ucy - 0.35 * vyc;
+
+      // Wall contact for climber (swing into wall)
+      let FwallX = 0;
+      if (xc < CLIMBER_WALL_MIN) {
+        if (vxc < -0.2) {
+          maxWallHitSpeed = Math.max(maxWallHitSpeed, -vxc);
+        }
+        const pen = CLIMBER_WALL_MIN - xc;
+        FwallX = 18000 * pen - 650 * Math.min(0, vxc);
+        Fcx += FwallX;
+        // Feet friction against wall when pressed in
+        Fcy += -0.25 * FwallX * Math.tanh(vyc / 0.4);
+      }
+
+      // Ledge / Platform contact
+      let onLedge = false;
+      const yFeetC = yc - CLIMBER_FOOT_OFF;
+      if (startedAboveLedge && xc < LEDGE_WIDTH && yFeetC <= cfg.ledgeH) {
+        onLedge = true;
+        if (impactType === null && vyc < -0.25) {
+          impactType = 'ledge';
+          tImpact = time;
+          impactSpeed = -vyc;
+        }
+        const pen = cfg.ledgeH - yFeetC;
+        const Fledge = 32000 * pen - 1600 * Math.min(0, vyc);
+        Fcy += Math.max(0, Fledge);
+        Fcx += -0.6 * Math.max(0, Fledge) * Math.tanh(vxc / 0.2);
+      }
+
+      // Ground contact for climber
+      if (yFeetC <= 0) {
+        if (impactType === null && vyc < -0.25) {
+          impactType = 'ground';
+          tImpact = time;
+          impactSpeed = -vyc;
+        }
+        const pen = -yFeetC;
+        const Fgnd = 35000 * pen - 1800 * Math.min(0, vyc);
+        Fcy += Math.max(0, Fgnd);
+        Fcx += -0.7 * Math.max(0, Fgnd) * Math.tanh(vxc / 0.2);
+      }
+
+      // 7. Belayer Forces
+      // Tension pulls belayer toward Draw 1 => direction (-ubx, -uby)
+      const FtbX = -Tb * ubx;
+      const FtbY = -Tb * uby;
+      let Fbx = FtbX - 0.4 * vxb;
+      let Fby = -cfg.mb * G + FtbY - 0.4 * vyb;
+
+      // Hard Lock / Braced Sit-Back: belayer sits back & braces feet hard (simulates anchored / heavy sit-back catch)
+      if (isHard && time >= cfg.react) {
+        // Leaning/sitting back resists upward lift & inward pull strongly (like sitting back + wedging / ground anchor)
+        const braceResistY = Math.min(cfg.mb * 10.5, Math.max(0, FtbY - cfg.mb * G * 0.65));
+        if (yb < BELAYER_STAND_H + 0.35) {
+          Fby -= braceResistY;
+          Fbx += Math.min(450, Math.abs(FtbX) * 0.45);
+        }
+      }
+
+      // Soft catch leg push impulse
+      let FhopY = 0;
+      if (softHopTimer > 0 && (yb - hLeg) <= 0.25) {
+        FhopY = cfg.mb * 17.5; // smooth ~0.20s upward jump impulse matching fall catch
+        Fby += FhopY;
+        // also step inward toward wall for smooth swing reduction
+        Fbx -= cfg.mb * 3.0;
+        softHopTimer = Math.max(0, softHopTimer - dt);
+      }
+
+      // Ground normal & shoe friction for belayer
+      let Nb = 0;
+      let fgB = 0;
+      const penB = hLeg - yb;
+      if (penB > 0) {
+        // Ground pushes upward
+        Nb = Math.max(0, 28000 * penB - 1300 * Math.min(0, vyb) + (Fby < 0 ? -Fby * 0.2 : 0));
+        // If standing still/hard braced, compute clean static normal
+        if (Fby < 0 && vyb <= 0.02 && softHopTimer <= 0) {
+          Nb = Math.max(Nb, -Fby);
+        }
+        Fby += Nb;
+
+        // Horizontal shoe friction opposing slip toward wall
+        const maxFric = muShoe * Nb;
+        if (Math.abs(vxb) < 0.04) {
+          fgB = -Math.max(-maxFric, Math.min(maxFric, Fbx));
+        } else {
+          fgB = -Math.sign(vxb) * maxFric;
+        }
+        Fbx += fgB;
+      }
+
+      // Belayer wall bracing (feet against wall)
+      if (xb < BELAYER_WALL_MIN) {
+        const penW = BELAYER_WALL_MIN - xb;
+        Fbx += 14000 * penW - 600 * Math.min(0, vxb);
+      }
+
+      // Cap belayer below Draw 1
+      const maxYb = d1.y - 0.35;
+      if (yb > maxYb) {
+        hitDraw1 = true;
+        const penTop = yb - maxYb;
+        Fby -= 25000 * penTop + 1200 * Math.max(0, vyb);
+      }
+
+      // Climber acceleration (total G felt by climber = |(F_total - F_gravity)| / (m g) = contact+rope load in G)
+      const acx = Fcx / cfg.mc;
+      const acy = Fcy / cfg.mc;
+      const climberFeelG = Math.hypot(Fcx, Fcy + cfg.mc * G) / (cfg.mc * G);
+
+      // Belayer acceleration
+      const abx = Fbx / cfg.mb;
+      const aby = Fby / cfg.mb;
+
+      // Track lift-off time
+      const belayerAirH = Math.max(0, yb - hLeg);
+      if (tLift === null && belayerAirH > 0.04 && Tb > 200) {
+        tLift = time;
+      }
+      const belayerRise = Math.max(0, yb - yb0);
+      if (belayerRise > maxBelayerRise) maxBelayerRise = belayerRise;
+
+      if (Tc > peakTc) { peakTc = Tc; tPeak = time; }
+      if (Tb > peakTb) peakTb = Tb;
+      if (Fbolt > peakBolt) peakBolt = Fbolt;
+      if (climberFeelG > peakG && !onLedge && yFeetC > 0.05) peakG = climberFeelG;
+      if (e > peakStretch) peakStretch = e;
+      if (yc < lowestYc) { lowestYc = yc; tLowest = time; }
+
+      // Determine phase for this sample
+      let phase = 'freefall';
+      if (impactType === 'ground' && time >= tImpact) phase = 'ground';
+      else if (impactType === 'ledge' && time >= tImpact) phase = 'ledge';
+      else if (e <= 0 && tTaut === null) phase = 'freefall';
+      else if (tLowest > 0 && time > tLowest + 0.12 && Tc < peakTc * 0.65) phase = 'settling';
+      else if (belayerAirH > 0.04 || tLift !== null) phase = 'lifted';
+      else phase = 'loading';
+
+      if (step % sampleEvery === 0) {
+        frames.push({
+          t: time,
+          xc, yc, vxc, vyc, acx, acy,
+          xb, yb, vxb, vyb, hLeg, belayerAirH,
+          Tc, Tb, Fbolt, FboltX, FboltY,
+          Nb, fgB, FwallX,
+          e: Math.max(0, e),
+          slackNow: Math.max(0, -e),
+          L_taken,
+          climberFeelG,
+          capstanRatio,
+          phase,
+          squatProgress,
+          softHopActive: softHopTimer > 0,
+        });
+      }
+
+      // Semi-implicit Euler update
+      vxc += acx * dt;
+      vyc += acy * dt;
+      xc += vxc * dt;
+      yc += vyc * dt;
+
+      vxb += abx * dt;
+      vyb += aby * dt;
+      xb += vxb * dt;
+      yb += vyb * dt;
+
+      // Hard floor clamps + impact detection right on crossing!
+      if (yc - CLIMBER_FOOT_OFF <= 0) {
+        if (impactType === null && vyc < -0.25) {
+          impactType = 'ground';
+          tImpact = time + dt;
+          impactSpeed = -vyc;
+        }
+        yc = CLIMBER_FOOT_OFF;
+        if (vyc < 0) vyc = 0;
+      }
+      if (startedAboveLedge && xc < LEDGE_WIDTH && (yc - CLIMBER_FOOT_OFF) <= cfg.ledgeH) {
+        if (impactType === null && vyc < -0.25) {
+          impactType = 'ledge';
+          tImpact = time + dt;
+          impactSpeed = -vyc;
+        }
+        yc = cfg.ledgeH + CLIMBER_FOOT_OFF;
+        if (vyc < 0) vyc = 0;
+      }
+      if (yb < hLeg) {
+        yb = hLeg;
+        if (vyb < 0) vyb = 0;
+      }
+      if (xb < BELAYER_WALL_MIN - 0.04) {
+        xb = BELAYER_WALL_MIN - 0.04;
+        if (vxb < 0) vxb = 0;
+      }
+    }
+
+    // Re-tag settling cleanly using final tLowest
+    for (const f of frames) {
+      if (f.phase !== 'ground' && f.phase !== 'ledge') {
+        if (tTaut !== null && f.t > tLowest + 0.12) {
+          f.phase = 'settling';
+        }
+      }
+    }
+
+    const totalDrop = Math.max(0, yc0 - lowestYc);
+    const lowestFeet = Math.max(0, lowestYc - CLIMBER_FOOT_OFF);
+    const clearance = cfg.ledgeOn && startedAboveLedge
+      ? (lowestFeet - cfg.ledgeH)
+      : lowestFeet;
+
+    // Slack breakdown components (meters)
+    const slackBreakdown = {
+      runout2x: 2 * cfg.above,
+      bellyLoop: cfg.loop,
+      standoffGeom: standoffSlack,
+      clipBight2x: clipRopeExtra,
+      belayerRise: maxBelayerRise,
+      ropeStretch: peakStretch,
+      mitigation: L_taken + squatRemovedEst,
+      takenOnly: L_taken,
+      squatOnly: squatRemovedEst,
+    };
+
+    return {
+      cfg: { ...cfg },
+      draws,
+      L_rope_0,
+      fallFactor,
+      frames,
+      totalTime,
+      tTaut,
+      tLift,
+      tPeak,
+      tLowest,
+      tImpact,
+      impactType,
+      impactSpeed,
+      peakTc,
+      peakTb,
+      peakBolt,
+      peakG,
+      peakStretch,
+      maxBelayerRise,
+      maxWallHitSpeed,
+      lowestYc,
+      lowestFeet,
+      totalDrop,
+      clearance,
+      hitDraw1,
+      startedAboveLedge,
+      takeWindowAvailable: tTaut !== null ? Math.max(0, tTaut - cfg.react) : 0,
+      slackBreakdown,
+    };
+  }
+
+  // ==================== CANVAS RENDERING ====================
+  const simCanvas = document.getElementById('simCanvas');
+  const simCtx = simCanvas.getContext('2d');
+  const chartCanvas = document.getElementById('chartCanvas');
+  const chartCtx = chartCanvas.getContext('2d');
+
+  function resizeCanvas(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width * dpr));
+    const h = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    return { w: rect.width, h: rect.height, dpr };
+  }
+
+  function getFrameAt(sim, time) {
+    if (!sim || !sim.frames.length) return null;
+    const idx = Math.min(
+      sim.frames.length - 1,
+      Math.max(0, Math.round((time / sim.totalTime) * (sim.frames.length - 1)))
+    );
+    return sim.frames[idx];
+  }
+
+  function tensionColor(tN) {
+    const kN = tN / 1000;
+    if (kN < 0.15) return '#38bdf8';
+    if (kN < 1.5) return '#fbbf24';
+    if (kN < 3.5) return '#fb923c';
+    if (kN < 5.5) return '#f87171';
+    return '#ef4444';
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.4, label = '', labelSide = 1) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 6) return;
+    const ang = Math.atan2(dy, dx);
+    const head = Math.min(10, Math.max(6, len * 0.28));
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2 - Math.cos(ang) * head * 0.7, y2 - Math.sin(ang) * head * 0.7);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(ang - 0.42), y2 - head * Math.sin(ang - 0.42));
+    ctx.lineTo(x2 - head * Math.cos(ang + 0.42), y2 - head * Math.sin(ang + 0.42));
+    ctx.closePath();
+    ctx.fill();
+
+    if (label) {
+      ctx.font = '700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      const nx = -Math.sin(ang) * 11 * labelSide;
+      const ny = Math.cos(ang) * 11 * labelSide;
+      const lx = x2 + Math.cos(ang) * 8 + nx * 0.5;
+      const ly = y2 + Math.sin(ang) * 8 + ny * 0.5;
+      const tw = ctx.measureText(label).width;
+      ctx.fillStyle = 'rgba(8, 16, 28, 0.82)';
+      ctx.fillRect(lx - tw / 2 - 4, ly - 8, tw + 8, 14);
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, lx, ly - 1);
+    }
+    ctx.restore();
+  }
+
+  function drawClimberFigure(ctx, sx, sy, pxPerM, f, isGhost = false) {
+    const scale = Math.max(0.55, Math.min(1.15, pxPerM / 42));
+    ctx.save();
+    ctx.translate(sx, sy);
+    if (isGhost) ctx.globalAlpha = 0.28;
+
+    const falling = f.vyc < -1.5;
+    const bracing = f.FwallX > 80 || (f.Tc > 1000 && f.xc < 0.7);
+
+    // Legs (extending down ~0.92m in world coords)
+    const legH = CLIMBER_FOOT_OFF * pxPerM;
+    const kneeBend = bracing ? -10 * scale : (falling ? 6 * scale : 2 * scale);
+
+    ctx.strokeStyle = isGhost ? '#fde68a' : '#e2e8f0';
+    ctx.lineWidth = 3.6 * scale;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Left & right legs
+    ctx.beginPath();
+    ctx.moveTo(-2 * scale, 0);
+    ctx.lineTo(-8 * scale + kneeBend, legH * 0.48);
+    ctx.lineTo(-6 * scale + (bracing ? -12 * scale : 0), legH);
+    ctx.moveTo(2 * scale, 0);
+    ctx.lineTo(7 * scale + kneeBend * 0.5, legH * 0.52);
+    ctx.lineTo(5 * scale + (bracing ? -8 * scale : 3 * scale), legH * 0.96);
+    ctx.stroke();
+
+    // Torso (waist/harness at 0,0 -> shoulders upward)
+    const torsoH = 0.52 * pxPerM;
+    const tilt = bracing ? 0.18 : (falling ? -0.15 : 0.05);
+    const shX = Math.sin(tilt) * torsoH;
+    const shY = -Math.cos(tilt) * torsoH;
+
+    ctx.strokeStyle = isGhost ? '#fde68a' : '#fb923c';
+    ctx.lineWidth = 5 * scale;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(shX, shY);
+    ctx.stroke();
+
+    // Arms
+    ctx.strokeStyle = isGhost ? '#fde68a' : '#cbd5e1';
+    ctx.lineWidth = 3.0 * scale;
+    const armUp = falling ? -14 * scale : -4 * scale;
+    ctx.beginPath();
+    ctx.moveTo(shX, shY);
+    ctx.lineTo(shX - 12 * scale, shY + armUp);
+    ctx.moveTo(shX, shY);
+    ctx.lineTo(shX + 13 * scale, shY + armUp * 0.7);
+    ctx.stroke();
+
+    // Head + Helmet
+    const headR = 7.5 * scale;
+    ctx.fillStyle = isGhost ? '#fde68a' : '#f8fafc';
+    ctx.beginPath();
+    ctx.arc(shX + Math.sin(tilt) * headR * 1.4, shY - Math.cos(tilt) * headR * 1.4, headR, 0, Math.PI * 2);
+    ctx.fill();
+    // Helmet dome
+    ctx.fillStyle = isGhost ? '#fbbf24' : '#ef4444';
+    ctx.beginPath();
+    ctx.arc(shX + Math.sin(tilt) * headR * 1.4, shY - Math.cos(tilt) * headR * 1.4 - 1, headR * 1.05, Math.PI, Math.PI * 2);
+    ctx.fill();
+
+    // Harness tie-in point
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.arc(0, 0, 4 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawBelayerFigure(ctx, sx, sy, pxPerM, f, isGhost = false) {
+    const scale = Math.max(0.55, Math.min(1.15, pxPerM / 42));
+    ctx.save();
+    ctx.translate(sx, sy);
+    if (isGhost) ctx.globalAlpha = 0.28;
+
+    const legPx = f.hLeg * pxPerM;
+    const squatAmt = Math.max(0, (BELAYER_STAND_H - f.hLeg) / (BELAYER_STAND_H - BELAYER_SQUAT_H));
+    const inAir = f.belayerAirH > 0.04;
+
+    // Legs (bend knees visibly during squat!)
+    const kneeForward = (squatAmt * 18 + (inAir ? 7 : 3)) * scale;
+    ctx.strokeStyle = isGhost ? '#fde68a' : '#cbd5e1';
+    ctx.lineWidth = 3.8 * scale;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    ctx.beginPath();
+    ctx.moveTo(-2 * scale, 0);
+    ctx.lineTo(-kneeForward, legPx * 0.52);
+    ctx.lineTo(-5 * scale, legPx);
+    ctx.moveTo(2 * scale, 0);
+    ctx.lineTo(-kneeForward * 0.55 + 5 * scale, legPx * 0.54);
+    ctx.lineTo(6 * scale, legPx);
+    ctx.stroke();
+
+    // Torso
+    const torsoH = 0.50 * pxPerM;
+    const leanBack = (inAir ? 0.22 : (squatAmt * 0.16 + 0.05));
+    const shX = Math.sin(leanBack) * torsoH;
+    const shY = -Math.cos(leanBack) * torsoH;
+
+    ctx.strokeStyle = isGhost ? '#fde68a' : '#38bdf8';
+    ctx.lineWidth = 5.2 * scale;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(shX, shY);
+    ctx.stroke();
+
+    // Arms (brake hand + guide hand on rope)
+    ctx.strokeStyle = isGhost ? '#fde68a' : '#e2e8f0';
+    ctx.lineWidth = 3.0 * scale;
+    ctx.beginPath();
+    ctx.moveTo(shX, shY);
+    ctx.lineTo(-10 * scale, -6 * scale); // guide hand up toward rope
+    ctx.moveTo(shX, shY);
+    ctx.lineTo(8 * scale, 5 * scale);   // brake hand at hip
+    ctx.stroke();
+
+    // Head
+    const headR = 7.2 * scale;
+    ctx.fillStyle = isGhost ? '#fde68a' : '#f1f5f9';
+    ctx.beginPath();
+    ctx.arc(shX + Math.sin(leanBack) * headR * 1.3, shY - Math.cos(leanBack) * headR * 1.3, headR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = isGhost ? '#fbbf24' : '#0ea5e9';
+    ctx.beginPath();
+    ctx.arc(shX + Math.sin(leanBack) * headR * 1.3, shY - Math.cos(leanBack) * headR * 1.3 - 1, headR * 1.05, Math.PI, Math.PI * 2);
+    ctx.fill();
+
+    // Belay device at waist
+    ctx.fillStyle = '#2dd4bf';
+    ctx.beginPath();
+    ctx.arc(-2 * scale, 0, 4.2 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function renderStage() {
+    const sim = state.sim;
+    if (!sim) return;
+    const { w, h, dpr } = resizeCanvas(simCanvas);
+    simCtx.save();
+    simCtx.scale(dpr, dpr);
+    const ctx = simCtx;
+
+    // Background sky/gym wall gradient
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, '#07101d');
+    bgGrad.addColorStop(0.75, '#0c192c');
+    bgGrad.addColorStop(1, '#102036');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // World-to-screen mapping
+    const topYWorld = Math.max(7.2, sim.draws[sim.draws.length - 1].y + sim.cfg.above + 1.8);
+    const padTop = 50;
+    const padBottom = 46;
+    const padLeft = 64;
+    const padRight = 32;
+
+    const pxPerM = (h - padTop - padBottom) / topYWorld;
+    const wallScreenX = padLeft + 26;
+    const groundScreenY = h - padBottom;
+
+    const toSX = (wx) => wallScreenX + wx * pxPerM;
+    const toSY = (wy) => groundScreenY - wy * pxPerM;
+
+    // Height grid lines (every 1m or 2m)
+    const stepM = topYWorld > 11 ? 2 : 1;
+    ctx.strokeStyle = 'rgba(148, 189, 236, 0.08)';
+    ctx.lineWidth = 1;
+    ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = 'rgba(148, 189, 236, 0.48)';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+
+    for (let ym = 0; ym <= Math.ceil(topYWorld); ym += stepM) {
+      const sy = toSY(ym);
+      if (sy < 24 || sy > groundScreenY + 2) continue;
+      ctx.beginPath();
+      ctx.moveTo(wallScreenX, sy);
+      ctx.lineTo(w - padRight, sy);
+      ctx.stroke();
+      ctx.fillText(ym + 'm', wallScreenX - 36, sy);
+    }
+
+    // Rock Wall Slab (left side x <= 0)
+    const wallGrad = ctx.createLinearGradient(0, 0, wallScreenX, 0);
+    wallGrad.addColorStop(0, '#162133');
+    wallGrad.addColorStop(0.75, '#1e2e47');
+    wallGrad.addColorStop(1, '#2d4160');
+    ctx.fillStyle = wallGrad;
+    ctx.fillRect(0, 0, wallScreenX, groundScreenY);
+
+    // Rock crag facet edge line
+    ctx.strokeStyle = '#5b769e';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(wallScreenX, 0);
+    ctx.lineTo(wallScreenX, groundScreenY);
+    ctx.stroke();
+
+    // Ground & Crash Pad
+    ctx.fillStyle = '#14263d';
+    ctx.fillRect(0, groundScreenY, w, h - groundScreenY);
+    ctx.strokeStyle = '#47658c';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, groundScreenY);
+    ctx.lineTo(w, groundScreenY);
+    ctx.stroke();
+
+    // Ground distance ticks (belayer standoff scale)
+    ctx.fillStyle = 'rgba(148, 189, 236, 0.5)';
+    ctx.textAlign = 'center';
+    for (let xm = 1; xm <= 5; xm++) {
+      const sx = toSX(xm);
+      if (sx > w - padRight) break;
+      ctx.fillRect(sx - 0.5, groundScreenY, 1, 6);
+      ctx.fillText(xm + 'm', sx, groundScreenY + 17);
+    }
+
+    // Protruding Ledge / Platform (if enabled)
+    if (sim.cfg.ledgeOn) {
+      const ly = toSY(sim.cfg.ledgeH);
+      const lw = LEDGE_WIDTH * pxPerM;
+      const ledgeGrad = ctx.createLinearGradient(wallScreenX, ly, wallScreenX, ly + 26);
+      ledgeGrad.addColorStop(0, '#7c4a2d');
+      ledgeGrad.addColorStop(1, '#3b2419');
+      ctx.fillStyle = ledgeGrad;
+      ctx.beginPath();
+      ctx.moveTo(wallScreenX, ly);
+      ctx.lineTo(wallScreenX + lw, ly);
+      ctx.lineTo(wallScreenX + lw - 10, ly + 18);
+      ctx.lineTo(wallScreenX, ly + 32);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(wallScreenX, ly);
+      ctx.lineTo(wallScreenX + lw, ly);
+      ctx.stroke();
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '700 11px -apple-system, sans-serif';
+      ctx.textAlign = 'left';
+      const lblLedge = lang === 'zh'
+        ? `岩台 / 平台 (${sim.cfg.ledgeH.toFixed(1)}m)`
+        : `LEDGE / PLATFORM (${sim.cfg.ledgeH.toFixed(1)}m)`;
+      ctx.fillText(lblLedge, wallScreenX + 8, ly + 11);
+    }
+
+    // Quickdraws along the wall
+    sim.draws.forEach((d, idx) => {
+      const dx = toSX(d.x);
+      const dy = toSY(d.y);
+      const isTop = idx === sim.draws.length - 1;
+      // Bolt hanger
+      ctx.strokeStyle = isTop ? '#fbbf24' : '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(wallScreenX, dy);
+      ctx.lineTo(dx, dy);
+      ctx.stroke();
+      // Carabiner ring
+      ctx.fillStyle = isTop ? '#fbbf24' : '#64748b';
+      ctx.beginPath();
+      ctx.arc(dx, dy, isTop ? 5.5 : 4, 0, Math.PI * 2);
+      ctx.fill();
+      // Label
+      ctx.fillStyle = isTop ? '#fde68a' : 'rgba(148,189,236,0.7)';
+      ctx.font = '700 10px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`D${idx + 1}`, wallScreenX - 6, dy);
+    });
+
+    const f = getFrameAt(sim, state.tNow);
+    if (!f) { simCtx.restore(); return; }
+
+    // Ghost Baseline A overlay
+    if (state.showGhost && state.baseline) {
+      const gSim = state.baseline;
+      const gf = getFrameAt(gSim, state.tNow);
+      // Ghost lowest feet dashed line
+      const gLowY = toSY(gSim.lowestFeet);
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(wallScreenX, gLowY);
+      ctx.lineTo(toSX(2.4), gLowY);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.85)';
+      ctx.font = '700 10.5px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`A ${lang === 'zh' ? '最低脚高' : 'lowest'}: ${gSim.lowestFeet.toFixed(2)}m`, toSX(1.4), gLowY - 7);
+      ctx.restore();
+
+      if (gf) {
+        drawClimberFigure(ctx, toSX(gf.xc), toSY(gf.yc), pxPerM, gf, true);
+        drawBelayerFigure(ctx, toSX(gf.xb), toSY(gf.yb), pxPerM, gf, true);
+      }
+    }
+
+    // Current Lowest-Point horizontal marker line
+    const lowFeetY = toSY(sim.lowestFeet);
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    const lowCol = sim.impactType ? '#ef4444' : (sim.clearance < 0.6 ? '#fbbf24' : '#2dd4bf');
+    ctx.strokeStyle = lowCol;
+    ctx.globalAlpha = 0.6;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(wallScreenX, lowFeetY);
+    ctx.lineTo(toSX(2.2), lowFeetY);
+    ctx.stroke();
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = lowCol;
+    ctx.font = '700 10.5px ui-monospace, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${lang === 'zh' ? '最低脚高' : 'Lowest feet'}: ${sim.lowestFeet.toFixed(2)}m`, toSX(1.25), lowFeetY + 11);
+    ctx.restore();
+
+    // Motion Trails
+    if (state.showTrail) {
+      ctx.save();
+      ctx.lineWidth = 2.2;
+      for (let i = 1; i < sim.frames.length; i++) {
+        const p0 = sim.frames[i - 1];
+        const p1 = sim.frames[i];
+        if (p1.t > state.tNow) break;
+        ctx.strokeStyle = p1.e > 0 ? 'rgba(251, 146, 60, 0.7)' : 'rgba(56, 189, 248, 0.55)';
+        ctx.beginPath();
+        ctx.moveTo(toSX(p0.xc), toSY(p0.yc));
+        ctx.lineTo(toSX(p1.xc), toSY(p1.yc));
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(45, 212, 191, 0.55)';
+        ctx.beginPath();
+        ctx.moveTo(toSX(p0.xb), toSY(p0.yb));
+        ctx.lineTo(toSX(p1.xb), toSY(p1.yb));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // ==================== ROPE RENDERING ====================
+    const d1 = sim.draws[0];
+    const dTop = sim.draws[sim.draws.length - 1];
+    const bSX = toSX(f.xb);
+    const bSY = toSY(f.yb);
+    const cSX = toSX(f.xc);
+    const cSY = toSY(f.yc);
+    const d1SX = toSX(d1.x);
+    const d1SY = toSY(d1.y);
+    const dTopSX = toSX(dTop.x);
+    const dTopSY = toSY(dTop.y);
+
+    const isTaut = f.e > 0;
+    const ropeColC = tensionColor(f.Tc);
+    const ropeColB = tensionColor(f.Tb);
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Glow when under high tension
+    if (isTaut && f.Tc > 800) {
+      ctx.shadowColor = ropeColC;
+      ctx.shadowBlur = Math.min(18, (f.Tc / 1000) * 3);
+    }
+
+    // Segment 1: Belayer -> Draw 1 (curved belly if slack!)
+    ctx.strokeStyle = isTaut ? ropeColB : '#38bdf8';
+    ctx.lineWidth = isTaut ? 3.4 : 2.8;
+    ctx.beginPath();
+    ctx.moveTo(bSX, bSY);
+    if (!isTaut && f.slackNow > 0.02) {
+      // Visual slack loop proportional to current slack
+      const bellySlack = Math.min(f.slackNow, sim.cfg.loop + 0.8);
+      const sagPx = Math.min(140, Math.sqrt(bellySlack) * pxPerM * 0.65);
+      const midX = (bSX + d1SX) * 0.5 + sagPx * 0.22;
+      const midY = Math.min(groundScreenY - 6, Math.max(bSY, (bSY + d1SY) * 0.5) + sagPx * 0.72);
+      ctx.quadraticCurveTo(midX, midY, d1SX, d1SY);
+    } else {
+      ctx.lineTo(d1SX, d1SY);
+    }
+    ctx.stroke();
+
+    // Segment 2: Draw 1 -> ... -> Top Draw
+    if (sim.draws.length > 1) {
+      ctx.strokeStyle = isTaut ? ropeColB : '#60a5fa';
+      ctx.lineWidth = isTaut ? 3.2 : 2.6;
+      ctx.beginPath();
+      ctx.moveTo(d1SX, d1SY);
+      for (let i = 1; i < sim.draws.length; i++) {
+        ctx.lineTo(toSX(sim.draws[i].x), toSY(sim.draws[i].y));
+      }
+      ctx.stroke();
+    }
+
+    // Segment 3: Top Draw -> Climber (curves loosely when climber above draw & slack!)
+    ctx.strokeStyle = isTaut ? ropeColC : '#7dd3fc';
+    ctx.lineWidth = isTaut ? 3.8 : 2.8;
+    ctx.beginPath();
+    ctx.moveTo(dTopSX, dTopSY);
+    if (!isTaut) {
+      const remClip = Math.max(0, Math.min(f.slackNow, 2 * sim.cfg.clipBight));
+      const droopy = Math.min(95, (f.slackNow * 0.25 + remClip * 0.4) * pxPerM);
+      const ctrlX = (dTopSX + cSX) * 0.5 + droopy * 0.45 + 10;
+      const ctrlY = Math.max(dTopSY, cSY) + droopy * 0.55;
+      ctx.quadraticCurveTo(ctrlX, ctrlY, cSX, cSY);
+    } else {
+      ctx.lineTo(cSX, cSY);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // ==================== SLACK VISUAL CALLOUTS ====================
+    if (state.showSlacks) {
+      ctx.save();
+      const sb = sim.slackBreakdown;
+      // 1. Standoff geometric triangle at Draw 1 -> Wall base -> Belayer start
+      if (sim.cfg.standoff > 0.45) {
+        const bx0 = toSX(sim.cfg.standoff);
+        const by0 = toSY(BELAYER_STAND_H);
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = 'rgba(45, 212, 191, 0.55)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(d1SX, d1SY);
+        ctx.lineTo(d1SX, by0);
+        ctx.lineTo(bx0, by0);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#5eead4';
+        ctx.font = '700 10px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          `${lang === 'zh' ? '站位余绳' : 'Standoff'}: +${sb.standoffGeom.toFixed(2)}m`,
+          (d1SX + bx0) * 0.5 + 12,
+          by0 + 14
+        );
+      }
+
+      // 2. Runout bracket on right side of wall (2x above top draw)
+      const bracketX = w - padRight - 14;
+      const topStartY = toSY(sim.draws[sim.draws.length - 1].y + sim.cfg.above);
+      const drawTopY = dTopSY;
+      const mirrorY = toSY(Math.max(0, sim.draws[sim.draws.length - 1].y - sim.cfg.above));
+
+      if (sim.cfg.above > 0.1) {
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(bracketX - 6, topStartY);
+        ctx.lineTo(bracketX, topStartY);
+        ctx.lineTo(bracketX, mirrorY);
+        ctx.lineTo(bracketX - 6, mirrorY);
+        ctx.moveTo(bracketX - 5, drawTopY);
+        ctx.lineTo(bracketX, drawTopY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '700 10.5px ui-monospace, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(
+          `2× ${lang === 'zh' ? '顶挂落差' : 'Runout'} = ${(2 * sim.cfg.above).toFixed(1)}m`,
+          bracketX - 10,
+          (topStartY + mirrorY) * 0.5
+        );
+      }
+
+      // 3. Live remaining slack badge near rope when still unloaded
+      if (f.slackNow > 0.03) {
+        ctx.fillStyle = 'rgba(8, 16, 28, 0.85)';
+        const msg = lang === 'zh'
+          ? `未受力余绳: ${f.slackNow.toFixed(2)} m`
+          : `Unloaded Slack: ${f.slackNow.toFixed(2)} m`;
+        ctx.font = '700 11px ui-monospace, monospace';
+        const tw = ctx.measureText(msg).width;
+        const bx = Math.min(w - tw - 28, Math.max(wallScreenX + 20, (bSX + d1SX) * 0.5 + 18));
+        const by = (bSY + d1SY) * 0.5;
+        ctx.fillRect(bx - 6, by - 11, tw + 12, 20);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.6)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(bx - 6, by - 11, tw + 12, 20);
+        ctx.fillStyle = '#7dd3fc';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(msg, bx, by - 1);
+      } else if (f.e > 0.02) {
+        ctx.fillStyle = 'rgba(8, 16, 28, 0.85)';
+        const pct = ((f.e / sim.L_rope_0) * 100).toFixed(1);
+        const msg = lang === 'zh'
+          ? `动力延展: +${f.e.toFixed(2)}m (${pct}%)`
+          : `Rope Stretch: +${f.e.toFixed(2)}m (${pct}%)`;
+        ctx.font = '700 11px ui-monospace, monospace';
+        const tw = ctx.measureText(msg).width;
+        const bx = Math.min(w - tw - 28, Math.max(wallScreenX + 24, cSX + 26));
+        const by = (cSY + dTopSY) * 0.5;
+        ctx.fillRect(bx - 6, by - 11, tw + 12, 20);
+        ctx.strokeStyle = 'rgba(192, 132, 252, 0.65)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(bx - 6, by - 11, tw + 12, 20);
+        ctx.fillStyle = '#d8b4fe';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(msg, bx, by - 1);
+      }
+      ctx.restore();
+    }
+
+    // ==================== DRAW FIGURES ====================
+    drawClimberFigure(ctx, cSX, cSY, pxPerM, f, false);
+    drawBelayerFigure(ctx, bSX, bSY, pxPerM, f, false);
+
+    // Action badge near belayer (Squatting / Taking In / Soft Hop / Lifted!)
+    ctx.save();
+    let bAction = '';
+    let bCol = '#5eead4';
+    if (f.belayerAirH > 0.06) {
+      bAction = lang === 'zh' ? `被拉起 +${(f.yb - BELAYER_STAND_H).toFixed(2)}m` : `LIFTED +${Math.max(0, f.yb - BELAYER_STAND_H).toFixed(2)}m`;
+      bCol = '#fca5a5';
+    } else if (f.softHopActive) {
+      bAction = lang === 'zh' ? '顺势起跳 (软接)!' : 'SOFT CATCH HOP!';
+      bCol = '#7dd3fc';
+    } else if (f.squatProgress > 0.05 && f.t >= sim.cfg.react && f.e <= 0.02) {
+      bAction = f.L_taken > 0.05
+        ? (lang === 'zh' ? `收绳 ${f.L_taken.toFixed(2)}m + 蹲下!` : `TAKE ${f.L_taken.toFixed(2)}m + SQUAT!`)
+        : (lang === 'zh' ? '正在蹲下消除余绳!' : 'SQUATTING (蹲下)!');
+      bCol = '#86efac';
+    } else if (f.L_taken > 0.05 && f.e <= 0.02) {
+      bAction = lang === 'zh' ? `收绳中: −${f.L_taken.toFixed(2)}m` : `TAKING IN: −${f.L_taken.toFixed(2)}m`;
+      bCol = '#86efac';
+    }
+    if (bAction) {
+      ctx.font = '700 10.5px -apple-system, sans-serif';
+      const tw = ctx.measureText(bAction).width;
+      const lx = Math.min(w - tw - 16, bSX + 16);
+      const ly = bSY - 24;
+      ctx.fillStyle = 'rgba(8, 16, 28, 0.86)';
+      ctx.fillRect(lx - 5, ly - 9, tw + 10, 17);
+      ctx.strokeStyle = bCol;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(lx - 5, ly - 9, tw + 10, 17);
+      ctx.fillStyle = bCol;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(bAction, lx, ly);
+    }
+    ctx.restore();
+
+    // ==================== FORCE VECTORS ====================
+    if (state.showForces) {
+      const fScale = 22; // px per kN (clamped smoothly)
+      const scaleLen = (N) => Math.min(115, (N / 1000) * fScale);
+
+      // Climber Gravity W_c
+      const Wc = sim.cfg.mc * G;
+      drawArrow(ctx, cSX, cSY, cSX, cSY + scaleLen(Wc) * 1.4, '#f87171', 2.4, `W ${(Wc / 1000).toFixed(2)}kN`, 1);
+
+      // Climber Rope Tension T_c
+      if (f.Tc > 80) {
+        const dx = dTopSX - cSX;
+        const dy = dTopSY - cSY;
+        const dLen = Math.max(1, Math.hypot(dx, dy));
+        const len = scaleLen(f.Tc);
+        drawArrow(
+          ctx, cSX, cSY,
+          cSX + (dx / dLen) * len,
+          cSY + (dy / dLen) * len,
+          '#fb923c', 3.0, `Tc ${(f.Tc / 1000).toFixed(2)}kN`, -1
+        );
+      }
+
+      // Belayer Gravity W_b
+      const Wb = sim.cfg.mb * G;
+      drawArrow(ctx, bSX, bSY, bSX, bSY + scaleLen(Wb) * 1.4, '#f87171', 2.2, `Wb ${(Wb / 1000).toFixed(2)}kN`, 1);
+
+      // Belayer Ground Normal N_b
+      if (f.Nb > 60) {
+        drawArrow(ctx, bSX + 8, toSY(0), bSX + 8, toSY(0) - scaleLen(f.Nb) * 1.4, '#4ade80', 2.4, `N ${(f.Nb / 1000).toFixed(2)}kN`, 1);
+      }
+
+      // Belayer Rope Tension T_b
+      if (f.Tb > 80) {
+        const dx = d1SX - bSX;
+        const dy = d1SY - bSY;
+        const dLen = Math.max(1, Math.hypot(dx, dy));
+        const len = scaleLen(f.Tb);
+        drawArrow(
+          ctx, bSX, bSY,
+          bSX + (dx / dLen) * len,
+          bSY + (dy / dLen) * len,
+          '#38bdf8', 2.8, `Tb ${(f.Tb / 1000).toFixed(2)}kN`, -1
+        );
+      }
+
+      // Top Bolt Resultant Load F_bolt
+      if (f.Fbolt > 120) {
+        const len = scaleLen(f.Fbolt);
+        const ux = f.FboltX / f.Fbolt;
+        const uy = f.FboltY / f.Fbolt;
+        // Note: canvas Y is inverted relative to world Y
+        drawArrow(
+          ctx, dTopSX, dTopSY,
+          dTopSX + ux * len,
+          dTopSY - uy * len,
+          '#f43f5e', 3.0, `Bolt ${(f.Fbolt / 1000).toFixed(2)}kN`, 1
+        );
+      }
+    }
+
+    // Impact burst ring if struck ground or ledge
+    if (sim.impactType && state.tNow >= sim.tImpact && state.tNow < sim.tImpact + 0.65) {
+      const p = (state.tNow - sim.tImpact) / 0.65;
+      const iy = sim.impactType === 'ledge' ? toSY(sim.cfg.ledgeH) : groundScreenY;
+      ctx.save();
+      ctx.strokeStyle = `rgba(239, 68, 68, ${1 - p})`;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(cSX, iy, 12 + p * 46, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    simCtx.restore();
+  }
+
+  // ==================== TIME-SERIES CHART ====================
+  function renderChart() {
+    const sim = state.sim;
+    if (!sim) return;
+    const { w, h, dpr } = resizeCanvas(chartCanvas);
+    chartCtx.save();
+    chartCtx.scale(dpr, dpr);
+    const ctx = chartCtx;
+
+    ctx.fillStyle = '#0a1424';
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 46, padR = 16, padT = 16, padB = 28;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const maxT = Math.min(sim.totalTime, Math.max(2.6, (sim.tLowest || 1.5) + 1.4));
+
+    const toX = (tm) => padL + (tm / maxT) * plotW;
+
+    // Phase background shading
+    if (sim.tTaut !== null) {
+      // Free fall band
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.fillRect(padL, padT, Math.max(0, toX(sim.tTaut) - padL), plotH);
+      // Actionable take-in window (react -> taut)
+      if (sim.cfg.react < sim.tTaut) {
+        ctx.fillStyle = 'rgba(74, 222, 128, 0.12)';
+        ctx.fillRect(toX(sim.cfg.react), padT, toX(sim.tTaut) - toX(sim.cfg.react), plotH);
+      }
+      // Arrest/Tension band
+      const arrestEnd = Math.min(maxT, sim.tLowest + 0.15);
+      ctx.fillStyle = 'rgba(251, 146, 60, 0.09)';
+      ctx.fillRect(toX(sim.tTaut), padT, Math.max(0, toX(arrestEnd) - toX(sim.tTaut)), plotH);
+    }
+
+    // Grid
+    ctx.strokeStyle = 'rgba(148, 189, 236, 0.11)';
+    ctx.lineWidth = 1;
+    ctx.font = '600 10px ui-monospace, monospace';
+    ctx.fillStyle = 'rgba(148, 189, 236, 0.6)';
+
+    const isForces = state.chartMode === 'forces';
+    const maxY = isForces
+      ? Math.max(4, Math.ceil((sim.peakBolt / 1000) * 1.18))
+      : Math.max(6, Math.ceil((sim.draws[sim.draws.length - 1].y + sim.cfg.above + 1) * 1.05));
+    const minY = isForces ? 0 : 0;
+
+    const toY = (val) => padT + plotH - ((val - minY) / (maxY - minY)) * plotH;
+
+    for (let i = 0; i <= 4; i++) {
+      const v = minY + (i / 4) * (maxY - minY);
+      const y = toY(v);
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(w - padR, y);
+      ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(v.toFixed(1) + (isForces ? '' : 'm'), padL - 6, y);
+    }
+
+    // Time ticks
+    for (let tm = 0; tm <= maxT + 0.01; tm += 0.5) {
+      const x = toX(tm);
+      if (x > w - padR + 2) break;
+      ctx.beginPath();
+      ctx.moveTo(x, padT);
+      ctx.lineTo(x, padT + plotH);
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(tm.toFixed(1) + 's', x, padT + plotH + 7);
+    }
+
+    function drawSeries(fn, color, width = 2.1, dashed = false) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      if (dashed) ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      let started = false;
+      for (const fr of sim.frames) {
+        if (fr.t > maxT) break;
+        const x = toX(fr.t);
+        const y = toY(Math.max(minY, Math.min(maxY, fn(fr))));
+        if (!started) { ctx.moveTo(x, y); started = true; }
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (isForces) {
+      drawSeries(fr => fr.Fbolt / 1000, '#f43f5e', 2.2);
+      drawSeries(fr => fr.Tc / 1000, '#fb923c', 2.4);
+      drawSeries(fr => fr.Tb / 1000, '#38bdf8', 2.0);
+      drawSeries(fr => fr.Nb / 1000, '#4ade80', 1.6, true);
+    } else {
+      if (sim.cfg.ledgeOn) {
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.6;
+        const ly = toY(sim.cfg.ledgeH);
+        ctx.beginPath();
+        ctx.moveTo(padL, ly);
+        ctx.lineTo(w - padR, ly);
+        ctx.stroke();
+        ctx.restore();
+      }
+      drawSeries(fr => Math.max(0, fr.yc - CLIMBER_FOOT_OFF), '#fb923c', 2.4);
+      drawSeries(fr => fr.yb, '#38bdf8', 2.1);
+      drawSeries(fr => Math.abs(fr.vyc), '#a78bfa', 1.7, true);
+    }
+
+    // Playhead cursor
+    const cx = toX(Math.min(maxT, state.tNow));
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx, padT);
+    ctx.lineTo(cx, padT + plotH);
+    ctx.stroke();
+
+    // Vertical marker for tTaut
+    if (sim.tTaut !== null && sim.tTaut <= maxT) {
+      ctx.save();
+      ctx.setLineDash([2, 3]);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+      ctx.beginPath();
+      ctx.moveTo(toX(sim.tTaut), padT);
+      ctx.lineTo(toX(sim.tTaut), padT + plotH);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    chartCtx.restore();
+    chartCanvas._maxT = maxT;
+    chartCanvas._padL = padL;
+    chartCanvas._plotW = plotW;
+  }
+
+  // ==================== UI UPDATES ====================
+  function updateChartLegend() {
+    const el = document.getElementById('chartLegend');
+    if (state.chartMode === 'forces') {
+      el.innerHTML = lang === 'zh'
+        ? `<span><i class="l-line" style="background:#f43f5e"></i>顶挂点合力 F_bolt (kN)</span>
+           <span><i class="l-line" style="background:#fb923c"></i>攀岩者侧张力 T_c (kN)</span>
+           <span><i class="l-line" style="background:#38bdf8"></i>保护员侧张力 T_b (kN)</span>
+           <span><i class="l-line" style="background:#4ade80"></i>保护员地面支反力 N (kN)</span>`
+        : `<span><i class="l-line" style="background:#f43f5e"></i>Top Bolt F_bolt (kN)</span>
+           <span><i class="l-line" style="background:#fb923c"></i>Climber Tension T_c (kN)</span>
+           <span><i class="l-line" style="background:#38bdf8"></i>Belayer Tension T_b (kN)</span>
+           <span><i class="l-line" style="background:#4ade80"></i>Belayer Normal N (kN)</span>`;
+    } else {
+      el.innerHTML = lang === 'zh'
+        ? `<span><i class="l-line" style="background:#fb923c"></i>攀岩者脚底高度 (m)</span>
+           <span><i class="l-line" style="background:#38bdf8"></i>保护员安全带高度 (m)</span>
+           <span><i class="l-line" style="background:#a78bfa"></i>攀岩者速率 |v_y| (m/s)</span>
+           ${state.ledgeOn ? '<span><i class="l-line" style="background:#fbbf24"></i>平台高度 (m)</span>' : ''}`
+        : `<span><i class="l-line" style="background:#fb923c"></i>Climber Feet Height (m)</span>
+           <span><i class="l-line" style="background:#38bdf8"></i>Belayer Harness Height (m)</span>
+           <span><i class="l-line" style="background:#a78bfa"></i>Climber Speed |v_y| (m/s)</span>
+           ${state.ledgeOn ? '<span><i class="l-line" style="background:#fbbf24"></i>Ledge Height (m)</span>' : ''}`;
+    }
+  }
+
+  function updateTimelineUI() {
+    const sim = state.sim;
+    if (!sim) return;
+
+    // Phase strip
+    const strip = document.getElementById('phaseStrip');
+    const maxT = sim.totalTime;
+    const pct = (tm) => Math.max(0, Math.min(100, (tm / maxT) * 100));
+    let html = '';
+
+    if (sim.tTaut !== null) {
+      html += `<div class="phase-seg" style="left:0%;width:${pct(sim.tTaut)}%;background:rgba(56,189,248,0.45)"></div>`;
+      if (sim.cfg.react < sim.tTaut) {
+        html += `<div class="phase-seg" style="left:${pct(sim.cfg.react)}%;width:${pct(sim.tTaut) - pct(sim.cfg.react)}%;background:rgba(74,222,128,0.65)"></div>`;
+      }
+      const endArrest = Math.min(maxT, sim.tLowest + 0.14);
+      html += `<div class="phase-seg" style="left:${pct(sim.tTaut)}%;width:${Math.max(1, pct(endArrest) - pct(sim.tTaut))}%;background:rgba(251,146,60,0.72)"></div>`;
+      html += `<div class="phase-seg" style="left:${pct(endArrest)}%;width:${100 - pct(endArrest)}%;background:rgba(45,212,191,0.35)"></div>`;
+    } else {
+      html += `<div class="phase-seg" style="left:0%;width:100%;background:rgba(248,113,113,0.55)"></div>`;
+    }
+    strip.innerHTML = html;
+
+    // Keyframe jump pills
+    const kfs = [{ lbl: t('kfStart'), tm: 0, col: '#94a3b8' }];
+    kfs.push({ lbl: `${t('kfReact')} (${sim.cfg.react.toFixed(2)}s)`, tm: sim.cfg.react, col: '#4ade80' });
+    if (sim.tTaut !== null) kfs.push({ lbl: `${t('kfTaut')} (${sim.tTaut.toFixed(2)}s)`, tm: sim.tTaut, col: '#fbbf24' });
+    if (sim.tLift !== null) kfs.push({ lbl: `${t('kfLift')} (${sim.tLift.toFixed(2)}s)`, tm: sim.tLift, col: '#38bdf8' });
+    if (sim.peakTc > 100) kfs.push({ lbl: `${t('kfPeak')} (${sim.tPeak.toFixed(2)}s)`, tm: sim.tPeak, col: '#fb923c' });
+    kfs.push({ lbl: `${t('kfLowest')} (${sim.tLowest.toFixed(2)}s)`, tm: sim.tLowest, col: '#c084fc' });
+    if (sim.tImpact !== null) kfs.push({ lbl: `${t('kfImpact')} (${sim.tImpact.toFixed(2)}s)`, tm: sim.tImpact, col: '#ef4444' });
+
+    const pills = document.getElementById('keyframePills');
+    pills.innerHTML = kfs.map(k =>
+      `<button class="kf-pill" data-t="${k.tm}"><span class="kf-dot" style="background:${k.col}"></span>${k.lbl}</button>`
+    ).join('');
+    pills.querySelectorAll('.kf-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.playing = false;
+        syncPlayBtn();
+        state.tNow = parseFloat(btn.dataset.t);
+        renderAllDynamic();
+      });
+    });
+  }
+
+  function updateSlackBreakdownUI() {
+    const sim = state.sim;
+    const sb = sim.slackBreakdown;
+    document.getElementById('totalRopeTag').textContent =
+      (lang === 'zh' ? '系统出绳: ' : 'Rope out: ') + sim.L_rope_0.toFixed(1) + ' m';
+
+    const items = [
+      { name: t('sRunout'), val: sb.runout2x, col: '#fbbf24' },
+      { name: t('sLoop'), val: sb.bellyLoop, col: '#38bdf8' },
+      { name: t('sStand'), val: sb.standoffGeom, col: '#2dd4bf' },
+      { name: t('sClip'), val: sb.clipBight2x, col: '#f472b6' },
+      { name: t('sRise'), val: sb.belayerRise, col: '#fb923c' },
+      { name: t('sStretch'), val: sb.ropeStretch, col: '#a78bfa' },
+    ];
+
+    const sumPos = items.reduce((a, b) => a + b.val, 0) || 1;
+    document.getElementById('slackBar').innerHTML = items
+      .filter(it => it.val > 0.01)
+      .map(it => `<div class="slack-seg" title="${it.name}: ${it.val.toFixed(2)}m" style="width:${(it.val / sumPos) * 100}%;background:${it.col}"></div>`)
+      .join('');
+
+    let listHtml = items.map(it =>
+      `<div class="slack-item">
+        <span class="slack-name"><span class="swatch" style="background:${it.col}"></span>${it.name}</span>
+        <span class="slack-m">${it.val.toFixed(2)} m</span>
+      </div>`
+    ).join('');
+
+    listHtml += `<div class="slack-item" style="grid-column:1 / -1;border-bottom:none;padding-top:4px;">
+      <span class="slack-name" style="color:#86efac"><span class="swatch" style="background:#4ade80"></span>${t('sMitig')}</span>
+      <span class="slack-m" style="color:#86efac">−${sb.mitigation.toFixed(2)} m ${sb.takenOnly > 0.02 || sb.squatOnly > 0.02 ? `(${lang === 'zh' ? '收绳' : 'take'} ${sb.takenOnly.toFixed(2)} + ${lang === 'zh' ? '蹲下' : 'squat'} ${sb.squatOnly.toFixed(2)})` : ''}</span>
+    </div>`;
+
+    document.getElementById('slackList').innerHTML = listHtml;
+    document.getElementById('sumDropVal').textContent = `${sim.totalDrop.toFixed(2)} m · ${sim.lowestFeet.toFixed(2)} m`;
+
+    const badge = document.getElementById('outcomeBadge');
+    badge.className = 'outcome-badge';
+    if (sim.impactType === 'ground') {
+      badge.classList.add('danger');
+      badge.textContent = `${t('outGround')} (${sim.impactSpeed.toFixed(1)} m/s)`;
+    } else if (sim.impactType === 'ledge') {
+      badge.classList.add('danger');
+      badge.textContent = `${t('outLedge')} (${sim.impactSpeed.toFixed(1)} m/s)`;
+    } else if (sim.clearance < 0.6) {
+      badge.classList.add('warn');
+      badge.textContent = `${t('outClose')} (+${sim.clearance.toFixed(2)}m)`;
+    } else {
+      badge.classList.add('safe');
+      badge.textContent = `${t('outSafe')} (+${sim.clearance.toFixed(2)}m)`;
+    }
+  }
+
+  function updateWindowAndCompareUI() {
+    const sim = state.sim;
+    const wBox = document.getElementById('windowBox');
+    const wTxt = document.getElementById('windowText');
+    const wRem = document.getElementById('windowRemoved');
+
+    const activeTech = (sim.cfg.tech === 'squat' || sim.cfg.tech === 'take' || sim.cfg.tech === 'takeSquat');
+    const winSec = sim.tTaut !== null ? (sim.tTaut - sim.cfg.react) : 0;
+
+    if (sim.tTaut === null) {
+      wBox.className = 'window-indicator late';
+      wTxt.textContent = lang === 'zh'
+        ? '绳索甚至没来得及绷紧就已经撞击！余绳过多。'
+        : 'Rope never even tensioned before impact! Too much slack.';
+      wRem.textContent = '0.00 m';
+    } else if (winSec <= 0.02) {
+      wBox.className = 'window-indicator late';
+      wTxt.textContent = lang === 'zh'
+        ? `反应太慢 (${sim.cfg.react.toFixed(2)}s ≥ 绷紧 ${sim.tTaut.toFixed(2)}s)：已被拉起，无法再收绳！`
+        : `Too late (${sim.cfg.react.toFixed(2)}s ≥ taut ${sim.tTaut.toFixed(2)}s): already pulled up, take-in locked out!`;
+      wRem.textContent = '0.00 m';
+    } else if (activeTech) {
+      wBox.className = 'window-indicator ok';
+      wTxt.textContent = lang === 'zh'
+        ? `有效操作窗口 ${winSec.toFixed(2)}s（绳绷紧前）：成功在被拉起前消除余绳`
+        : `Actionable window: ${winSec.toFixed(2)}s before pull-up (rope unloaded)`;
+      wRem.textContent = `−${sim.slackBreakdown.mitigation.toFixed(2)} m`;
+    } else {
+      wBox.className = 'window-indicator';
+      wTxt.textContent = lang === 'zh'
+        ? `绷紧前空闲窗口 ${winSec.toFixed(2)}s（当前策略未主动收绳）`
+        : `Pre-tension window: ${winSec.toFixed(2)}s (no take-in with current technique)`;
+      wRem.textContent = sim.cfg.tech === 'soft'
+        ? (lang === 'zh' ? '软接起跳' : 'Soft hop')
+        : '0.00 m';
+    }
+
+    // A/B compare table
+    const cBox = document.getElementById('compareBox');
+    if (state.baseline) {
+      cBox.style.display = 'block';
+      const A = state.baseline;
+      const B = sim;
+      const rows = [
+        [t('mLowest'), A.lowestFeet, B.lowestFeet, 'm', true],
+        [t('mDrop'), A.totalDrop, B.totalDrop, 'm', false],
+        [t('mPeakTc'), A.peakTc / 1000, B.peakTc / 1000, 'kN', false],
+        [t('mPeakG'), A.peakG, B.peakG, 'G', false],
+        [t('mWallV'), A.maxWallHitSpeed, B.maxWallHitSpeed, 'm/s', false],
+      ];
+      let html = `<div class="hdr">${t('colMetric')}</div><div class="hdr">${t('colA')}</div><div class="hdr">${t('colB')}</div><div class="hdr">${t('colDelta')}</div>`;
+      for (const [name, va, vb, unit, higherBetter] of rows) {
+        const diff = vb - va;
+        const sign = diff >= 0 ? '+' : '';
+        const good = higherBetter ? diff > 0.02 : diff < -0.02;
+        const bad = higherBetter ? diff < -0.02 : diff > 0.02;
+        const col = good ? '#86efac' : (bad ? '#fca5a5' : '#cbd5e1');
+        html += `<div>${name}</div><div>${va.toFixed(2)}${unit}</div><div>${vb.toFixed(2)}${unit}</div><div style="color:${col};font-weight:700">${sign}${diff.toFixed(2)}</div>`;
+      }
+      document.getElementById('compareGrid').innerHTML = html;
+    } else {
+      cBox.style.display = 'none';
+    }
+  }
+
+  function updateCoachUI() {
+    const sim = state.sim;
+    const sb = sim.slackBreakdown;
+    const items = [];
+
+    if (lang === 'zh') {
+      // 1. Outcome diagnosis
+      if (sim.impactType === 'ground') {
+        items.push({
+          cls: 'danger',
+          html: `<strong>冲底警告（撞击速度 ${sim.impactSpeed.toFixed(1)} m/s ≈ ${(sim.impactSpeed * 3.6).toFixed(0)} km/h）：</strong>在低挂点（第 ${sim.cfg.clips} 把快挂）时，总落差达 <strong>${sim.totalDrop.toFixed(2)} m</strong>。建议立刻尝试 <strong>「收绳 + 下蹲」</strong>，并缩小保护员站位（目前站位隐藏了 ${sb.standoffGeom.toFixed(2)} m 几何余绳）和预留余绳！`
+        });
+      } else if (sim.impactType === 'ledge') {
+        items.push({
+          cls: 'danger',
+          html: `<strong>平台撞击警告（撞台速度 ${sim.impactSpeed.toFixed(1)} m/s）：</strong>下方 ${sim.cfg.ledgeH.toFixed(1)} m 处有凸出岩台！此时<strong>切忌使用软接（Soft Catch）</strong>。请切换为 <strong>「收绳 + 下蹲」</strong> 或 <strong>「原地硬接」</strong>，宁可承受稍高一点的冲击力，也要把攀岩者停在平台上方！`
+        });
+      } else {
+        items.push({
+          cls: 'good',
+          html: `<strong>成功安全制停（安全余量 +${sim.clearance.toFixed(2)} m）：</strong>峰值攀岩者侧张力 <strong>${(sim.peakTc / 1000).toFixed(2)} kN</strong>（约 ${sim.peakG.toFixed(1)} G），顶挂点因滑轮倍增效应承受 <strong>${(sim.peakBolt / 1000).toFixed(2)} kN</strong>。`
+        });
+      }
+
+      // 2. Squat vs Take-In explanation (directly answers user's question!)
+      if (sim.cfg.tech === 'squat') {
+        const hitCeilingNote = sim.hitDraw1
+          ? ' ⚠️ 注意：本次冲坠把保护员一直拉到了第 1 把快挂，所以单纯蹲下消除的余绳在上升过程中又“还了回去”——此时必须配合「收绳」才能永久缩短系统绳长！'
+          : ' 优点是<strong>极快且制动端绝对不松手</strong>，还能降低起飞起点高度。若在被拉起前有 ≥0.3s 窗口，配合 <strong>「先收绳再下蹲」</strong> 可多消除 1.0 m+ 永久余绳！';
+        items.push({
+          cls: sim.hitDraw1 ? 'warn' : 'info',
+          html: `<strong>关于「蹲下 (Squat)」消余绳：</strong>快速下蹲让安全带降低约 0.55 m，本次即时吃掉了 <strong>${sb.squatOnly.toFixed(2)} m</strong> 余绳。${hitCeilingNote}`
+        });
+      } else if (sim.cfg.tech === 'take' || sim.cfg.tech === 'takeSquat') {
+        items.push({
+          cls: 'info',
+          html: `<strong>为什么必须在「被拉起前」收绳：</strong>一旦绳索绷紧（t = ${sim.tTaut ? sim.tTaut.toFixed(2) : '—'}s），保护器锁死且张力暴涨，人手<strong>完全不可能</strong>再拉动绳子。本次你在有效窗口（${sim.takeWindowAvailable.toFixed(2)}s）内消除了 <strong>${sb.mitigation.toFixed(2)} m</strong> 余绳（收绳 ${sb.takenOnly.toFixed(2)} m + 蹲下 ${sb.squatOnly.toFixed(2)} m）。试着把反应时间拖慢到 0.6s 看看区别！`
+        });
+      } else if (sim.cfg.tech === 'soft') {
+        items.push({
+          cls: sim.cfg.clips <= 2 || sim.cfg.ledgeOn ? 'warn' : 'info',
+          html: `<strong>软接（主动起跳）的权衡：</strong>顺势起跳让保护员上升了 <strong>${sim.maxBelayerRise.toFixed(2)} m</strong>，显著延长减速距离、降低峰值过载（${sim.peakG.toFixed(1)} G）与摆荡撞墙速度（${sim.maxWallHitSpeed.toFixed(1)} m/s）。<strong>高空干净岩壁强烈推荐</strong>，但前几把快挂或下方有平台时风险极高！`
+        });
+      }
+
+      // 3. Standoff & Hidden Slacks insight
+      items.push({
+        cls: 'warn',
+        html: `<strong>容易被忽略的「隐形松弛量」：</strong>除了肉眼可见的余绳肚子（${sb.bellyLoop.toFixed(2)} m），保护员离墙站位 ${sim.cfg.standoff.toFixed(1)} m 隐藏了 <strong>${sb.standoffGeom.toFixed(2)} m</strong> 的三角形几何余绳（拉向岩壁时全部转化为落差）；动力绳弹性延展增加了 <strong>${sb.ropeStretch.toFixed(2)} m</strong>；保护员离地上升又多放出了 <strong>${sb.belayerRise.toFixed(2)} m</strong>！`
+      });
+
+      // 4. Capstan friction note
+      if (sim.cfg.mc / sim.cfg.mb > 1.25) {
+        items.push({
+          cls: 'info',
+          html: `<strong>体重差与顶挂点摩擦（绞盘效应）：</strong>攀岩者比保护员重 ${(sim.cfg.mc / sim.cfg.mb).toFixed(2)} 倍，保护员快速被拉起 ${sim.maxBelayerRise.toFixed(2)} m。好在顶挂快挂的 180° 绕绳摩擦让保护员侧张力（${(sim.peakTb / 1000).toFixed(2)} kN）远小于攀岩者侧（${(sim.peakTc / 1000).toFixed(2)} kN）！${sim.hitDraw1 ? ' ⚠️ 注意：保护员已撞击第一把快挂！' : ''}`
+        });
+      }
+    } else {
+      // English coaching
+      if (sim.impactType === 'ground') {
+        items.push({
+          cls: 'danger',
+          html: `<strong>Ground Fall Alert (${sim.impactSpeed.toFixed(1)} m/s ≈ ${(sim.impactSpeed * 3.6).toFixed(0)} km/h):</strong> On Clip ${sim.cfg.clips}, total drop reached <strong>${sim.totalDrop.toFixed(2)} m</strong>. Try switching to <strong>Take-In + Squat</strong>, stepping closer to the wall (standoff currently hides ${sb.standoffGeom.toFixed(2)} m of geometric slack), and trimming belly slack!`
+        });
+      } else if (sim.impactType === 'ledge') {
+        items.push({
+          cls: 'danger',
+          html: `<strong>Ledge Impact Alert (${sim.impactSpeed.toFixed(1)} m/s):</strong> A protruding platform sits at ${sim.cfg.ledgeH.toFixed(1)} m! <strong>Do NOT soft-catch above a ledge.</strong> Use <strong>Take-In + Squat</strong> or <strong>Hard Lock</strong> — accepting higher peak G is far safer than slamming onto the platform.`
+        });
+      } else {
+        items.push({
+          cls: 'good',
+          html: `<strong>Clean Arrest (+${sim.clearance.toFixed(2)} m clearance):</strong> Climber peak tension reached <strong>${(sim.peakTc / 1000).toFixed(2)} kN</strong> (${sim.peakG.toFixed(1)} G), while the top quickdraw experienced <strong>${(sim.peakBolt / 1000).toFixed(2)} kN</strong> due to the pulley effect (T_c + T_b).`
+        });
+      }
+
+      if (sim.cfg.tech === 'squat') {
+        const hitCeilingNote = sim.hitDraw1
+          ? ' ⚠️ Notice: because the fall pulled the belayer all the way up to Draw 1, squatting alone gave that ~0.5m right back during lift-off! Only pulling rope through the device (Take-In) permanently removes rope from the system.'
+          : ' It is ultra-fast and never risks unweighting your brake hand, though its limit is ~0.5m — combining <strong>Take-In + Squat</strong> before pull-up removes 2–3× more slack!';
+        items.push({
+          cls: sim.hitDraw1 ? 'warn' : 'info',
+          html: `<strong>Does Squatting (蹲下) work to remove slack?</strong> Dropping your hips ~0.55 m immediately absorbed <strong>${sb.squatOnly.toFixed(2)} m</strong> of slack.${hitCeilingNote}`
+        });
+      } else if (sim.cfg.tech === 'take' || sim.cfg.tech === 'takeSquat') {
+        items.push({
+          cls: 'info',
+          html: `<strong>Why you must take BEFORE getting pulled up:</strong> Once the rope goes taut (t = ${sim.tTaut ? sim.tTaut.toFixed(2) : '—'}s), device lock-up makes pulling slack physically impossible. Inside your <strong>${sim.takeWindowAvailable.toFixed(2)} s</strong> free-fall window, you removed <strong>${sb.mitigation.toFixed(2)} m</strong> (take ${sb.takenOnly.toFixed(2)} m + squat ${sb.squatOnly.toFixed(2)} m). Try dragging Reaction Time to 0.65 s to see what happens when you're late!`
+        });
+      } else if (sim.cfg.tech === 'soft') {
+        items.push({
+          cls: sim.cfg.clips <= 2 || sim.cfg.ledgeOn ? 'warn' : 'info',
+          html: `<strong>Soft Catch Trade-Off:</strong> Hopping into the catch let the belayer rise <strong>${sim.maxBelayerRise.toFixed(2)} m</strong>, cutting peak climber deceleration to <strong>${sim.peakG.toFixed(1)} G</strong> and softening wall swing (${sim.maxWallHitSpeed.toFixed(1)} m/s). Ideal on high clean walls — hazardous near ledges or Clips 1–2.`
+        });
+      }
+
+      items.push({
+        cls: 'warn',
+        html: `<strong>Hidden Slacks in the System:</strong> Beyond the visible belly loop (${sb.bellyLoop.toFixed(2)} m), standing ${sim.cfg.standoff.toFixed(1)} m from the wall hides <strong>${sb.standoffGeom.toFixed(2)} m</strong> of triangle standoff slack; dynamic rope elongation adds <strong>${sb.ropeStretch.toFixed(2)} m</strong>; and belayer lift-off feeds another <strong>${sb.belayerRise.toFixed(2)} m</strong> over the top draw!`
+      });
+
+      if (sim.cfg.mc / sim.cfg.mb > 1.25) {
+        items.push({
+          cls: 'info',
+          html: `<strong>Weight Ratio (${(sim.cfg.mc / sim.cfg.mb).toFixed(2)}×) &amp; Capstan Friction:</strong> The lighter belayer launches ${sim.maxBelayerRise.toFixed(2)} m upward, feeding extra drop. Carabiner friction at the top draw reduces belayer-side tension (${(sim.peakTb / 1000).toFixed(2)} kN) compared to climber-side (${(sim.peakTc / 1000).toFixed(2)} kN).${sim.hitDraw1 ? ' ⚠️ Belayer hit Draw 1!' : ''}`
+        });
+      }
+    }
+
+    document.getElementById('coachList').innerHTML = items
+      .map(it => `<div class="coach-item ${it.cls}">${it.html}</div>`)
+      .join('');
+  }
+
+  function updateLiveTelemetry() {
+    const sim = state.sim;
+    const f = getFrameAt(sim, state.tNow);
+    if (!sim || !f) return;
+
+    // Phase pill
+    const pill = document.getElementById('phasePill');
+    const pTxt = document.getElementById('phaseText');
+    pill.className = 'phase-pill';
+    if (f.phase === 'ground') {
+      pill.classList.add('danger');
+      pTxt.textContent = `${t('phaseGround')} (${sim.impactSpeed.toFixed(1)} m/s)`;
+    } else if (f.phase === 'ledge') {
+      pill.classList.add('danger');
+      pTxt.textContent = `${t('phaseLedge')} (${sim.impactSpeed.toFixed(1)} m/s)`;
+    } else if (f.phase === 'freefall') {
+      pill.classList.add('freefall');
+      pTxt.textContent = t('phaseFree');
+    } else if (f.phase === 'loading') {
+      pill.classList.add('loading');
+      pTxt.textContent = t('phaseLoading');
+    } else if (f.phase === 'lifted') {
+      pill.classList.add('lifted');
+      pTxt.textContent = t('phaseLifted');
+    } else {
+      pill.classList.add('settling');
+      pTxt.textContent = t('phaseSettling');
+    }
+
+    document.getElementById('timeBadge').textContent = `t = ${f.t.toFixed(3)} s`;
+    document.getElementById('timelineSlider').value = Math.round((state.tNow / sim.totalTime) * 1000);
+
+    // KPI values
+    document.getElementById('ffBadge').textContent = `FF = ${sim.fallFactor.toFixed(2)}`;
+    document.getElementById('kpiTc').textContent = `${(f.Tc / 1000).toFixed(2)} kN`;
+    document.getElementById('kpiTcPeak').textContent = `${lang === 'zh' ? '峰值' : 'Peak'}: ${(sim.peakTc / 1000).toFixed(2)} kN`;
+
+    document.getElementById('kpiTb').textContent = `${(f.Tb / 1000).toFixed(2)} kN`;
+    document.getElementById('kpiTbPeak').textContent = `${lang === 'zh' ? '峰值' : 'Peak'}: ${(sim.peakTb / 1000).toFixed(2)} kN`;
+
+    document.getElementById('kpiBolt').textContent = `${(f.Fbolt / 1000).toFixed(2)} kN`;
+    document.getElementById('kpiBoltPeak').textContent = `${lang === 'zh' ? '峰值' : 'Peak'}: ${(sim.peakBolt / 1000).toFixed(2)} kN`;
+
+    document.getElementById('kpiG').textContent = `${f.climberFeelG.toFixed(1)} G`;
+    document.getElementById('kpiVc').textContent = `v = ${Math.abs(f.vyc).toFixed(1)} m/s (${lang === 'zh' ? '峰' : 'pk'} ${sim.peakG.toFixed(1)}G)`;
+
+    document.getElementById('kpiNb').textContent = `${(f.Nb / 1000).toFixed(2)} kN`;
+    document.getElementById('kpiRise').textContent = `${lang === 'zh' ? '上升' : 'Rise'}: ${Math.max(0, f.yb - BELAYER_STAND_H).toFixed(2)} m (${lang === 'zh' ? '最' : 'max'} ${sim.maxBelayerRise.toFixed(2)})`;
+
+    document.getElementById('kpiStretch').textContent = `${f.e.toFixed(2)} m`;
+    document.getElementById('kpiWallHit').textContent = `${lang === 'zh' ? '撞墙' : 'Wall'}: ${sim.maxWallHitSpeed.toFixed(1)} m/s`;
+  }
+
+  function renderAllDynamic() {
+    updateLiveTelemetry();
+    renderStage();
+    renderChart();
+  }
+
+  function recompute(resetTime = true) {
+    state.sim = simulateFall({
+      clips: state.clips,
+      above: state.above,
+      loop: state.loop,
+      standoff: state.standoff,
+      clipBight: state.clipBight,
+      ledgeOn: state.ledgeOn,
+      ledgeH: state.ledgeH,
+      mc: state.mc,
+      mb: state.mb,
+      ea: state.ea,
+      tech: state.tech,
+      react: state.react,
+    });
+    if (resetTime) {
+      state.tNow = 0;
+      state.playing = true;
+      syncPlayBtn();
+    } else {
+      state.tNow = Math.min(state.tNow, state.sim.totalTime);
+    }
+    updateTimelineUI();
+    updateSlackBreakdownUI();
+    updateWindowAndCompareUI();
+    updateCoachUI();
+    updateChartLegend();
+    renderAllDynamic();
+  }
+
+  function syncPlayBtn() {
+    const btn = document.getElementById('btnPlay');
+    btn.innerHTML = state.playing
+      ? `⏸ <span>${t('pause')}</span>`
+      : `▶ <span>${t('play')}</span>`;
+  }
+
+  function syncControlsToState() {
+    document.getElementById('slClips').value = state.clips;
+    document.getElementById('valClips').textContent = `${lang === 'zh' ? '第 ' + state.clips + ' 挂' : 'Clip ' + state.clips} (${DRAW_HEIGHTS[state.clips - 1].toFixed(1)} m)`;
+    document.getElementById('slAbove').value = state.above;
+    document.getElementById('valAbove').textContent = `${state.above.toFixed(1)} m`;
+    document.getElementById('slLoop').value = state.loop;
+    document.getElementById('valLoop').textContent = `${state.loop.toFixed(1)} m`;
+    document.getElementById('slStand').value = state.standoff;
+    document.getElementById('valStand').textContent = `${state.standoff.toFixed(1)} m`;
+    document.getElementById('slClipBight').value = state.clipBight;
+    document.getElementById('valClipBight').textContent = `${state.clipBight.toFixed(1)} m`;
+    document.getElementById('slLedgeH').value = state.ledgeH;
+    document.getElementById('valLedgeH').textContent = `${state.ledgeH.toFixed(1)} m`;
+    document.getElementById('ledgeHeightRow').style.opacity = state.ledgeOn ? '1' : '0.38';
+    document.getElementById('ledgeOn').classList.toggle('active', state.ledgeOn);
+    document.getElementById('ledgeOff').classList.toggle('active', !state.ledgeOn);
+    document.getElementById('slMc').value = state.mc;
+    document.getElementById('valMc').textContent = `${state.mc} kg`;
+    document.getElementById('slMb').value = state.mb;
+    document.getElementById('valMb').textContent = `${state.mb} kg`;
+    document.getElementById('slReact').value = state.react;
+    document.getElementById('valReact').textContent = `${state.react.toFixed(2)} s`;
+
+    document.querySelectorAll('.tech-btn').forEach(b => b.classList.toggle('active', b.dataset.tech === state.tech));
+    document.querySelectorAll('#ropeTypeBtns .seg-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.ea, 10) === state.ea));
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === state.preset));
+  }
+
+  function applyI18n() {
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (I18N[lang][k]) el.textContent = I18N[lang][k];
+    });
+    document.getElementById('btnPinBaseline').textContent = state.baseline ? t('pinnedBaseline') : t('pinBaseline');
+    syncControlsToState();
+    syncPlayBtn();
+    if (state.sim) {
+      updateTimelineUI();
+      updateSlackBreakdownUI();
+      updateWindowAndCompareUI();
+      updateCoachUI();
+      updateChartLegend();
+      renderAllDynamic();
+    }
+  }
+
+  // ==================== EVENT WIRING ====================
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      lang = btn.dataset.lang;
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      applyI18n();
+    });
+  });
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const pKey = btn.dataset.preset;
+      state.preset = pKey;
+      Object.assign(state, PRESETS[pKey]);
+      state.baseline = null;
+      state.showGhost = false;
+      document.getElementById('optGhost').classList.remove('active');
+      document.getElementById('btnPinBaseline').textContent = t('pinBaseline');
+      syncControlsToState();
+      recompute(true);
+    });
+  });
+
+  document.querySelectorAll('.tech-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.tech = btn.dataset.tech;
+      syncControlsToState();
+      recompute(true);
+    });
+  });
+
+  function bindSlider(id, prop, parseFn, resetTime = false) {
+    document.getElementById(id).addEventListener('input', (e) => {
+      state[prop] = parseFn(e.target.value);
+      syncControlsToState();
+      recompute(resetTime);
+    });
+  }
+  bindSlider('slClips', 'clips', v => parseInt(v, 10), true);
+  bindSlider('slAbove', 'above', parseFloat, false);
+  bindSlider('slLoop', 'loop', parseFloat, false);
+  bindSlider('slStand', 'standoff', parseFloat, false);
+  bindSlider('slClipBight', 'clipBight', parseFloat, false);
+  bindSlider('slLedgeH', 'ledgeH', parseFloat, false);
+  bindSlider('slMc', 'mc', v => parseInt(v, 10), false);
+  bindSlider('slMb', 'mb', v => parseInt(v, 10), false);
+  bindSlider('slReact', 'react', parseFloat, true);
+
+  document.getElementById('ledgeOn').addEventListener('click', () => { state.ledgeOn = true; syncControlsToState(); recompute(true); });
+  document.getElementById('ledgeOff').addEventListener('click', () => { state.ledgeOn = false; syncControlsToState(); recompute(true); });
+
+  document.querySelectorAll('#ropeTypeBtns .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.ea = parseInt(btn.dataset.ea, 10);
+      syncControlsToState();
+      recompute(false);
+    });
+  });
+
+  // View toggles
+  const bindChip = (id, prop) => {
+    document.getElementById(id).addEventListener('click', (e) => {
+      state[prop] = !state[prop];
+      e.currentTarget.classList.toggle('active', state[prop]);
+      renderStage();
+    });
+  };
+  bindChip('optForces', 'showForces');
+  bindChip('optSlacks', 'showSlacks');
+  bindChip('optTrail', 'showTrail');
+  document.getElementById('optGhost').addEventListener('click', (e) => {
+    if (!state.baseline) {
+      state.baseline = state.sim;
+      document.getElementById('btnPinBaseline').textContent = t('pinnedBaseline');
+    }
+    state.showGhost = !state.showGhost;
+    e.currentTarget.classList.toggle('active', state.showGhost);
+    updateWindowAndCompareUI();
+    renderStage();
+  });
+
+  document.getElementById('btnPinBaseline').addEventListener('click', () => {
+    state.baseline = state.sim;
+    state.showGhost = true;
+    document.getElementById('optGhost').classList.add('active');
+    document.getElementById('btnPinBaseline').textContent = t('pinnedBaseline');
+    updateWindowAndCompareUI();
+    renderStage();
+  });
+
+  document.getElementById('btnClearBaseline').addEventListener('click', () => {
+    state.baseline = null;
+    state.showGhost = false;
+    document.getElementById('optGhost').classList.remove('active');
+    document.getElementById('btnPinBaseline').textContent = t('pinBaseline');
+    updateWindowAndCompareUI();
+    renderStage();
+  });
+
+  // Playback controls
+  document.getElementById('btnPlay').addEventListener('click', () => {
+    if (!state.playing && state.tNow >= state.sim.totalTime - 0.02) state.tNow = 0;
+    state.playing = !state.playing;
+    syncPlayBtn();
+  });
+  document.getElementById('btnReplay').addEventListener('click', () => {
+    state.tNow = 0;
+    state.playing = true;
+    syncPlayBtn();
+    renderAllDynamic();
+  });
+  document.getElementById('btnStepBack').addEventListener('click', () => {
+    state.playing = false; syncPlayBtn();
+    state.tNow = Math.max(0, state.tNow - 0.01);
+    renderAllDynamic();
+  });
+  document.getElementById('btnStepFwd').addEventListener('click', () => {
+    state.playing = false; syncPlayBtn();
+    state.tNow = Math.min(state.sim.totalTime, state.tNow + 0.01);
+    renderAllDynamic();
+  });
+  document.querySelectorAll('.spd-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.speed = parseFloat(btn.dataset.spd);
+      document.querySelectorAll('.spd-btn').forEach(b => b.classList.toggle('active-spd', b === btn));
+    });
+  });
+
+  document.getElementById('timelineSlider').addEventListener('input', (e) => {
+    state.playing = false;
+    syncPlayBtn();
+    state.tNow = (parseInt(e.target.value, 10) / 1000) * state.sim.totalTime;
+    renderAllDynamic();
+  });
+
+  // Chart mode + scrub
+  document.querySelectorAll('#chartModeBtns .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.chartMode = btn.dataset.cmode;
+      document.querySelectorAll('#chartModeBtns .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      updateChartLegend();
+      renderChart();
+    });
+  });
+
+  let scrubbingChart = false;
+  function scrubFromChart(e) {
+    const rect = chartCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const padL = chartCanvas._padL || 46;
+    const plotW = chartCanvas._plotW || (rect.width - 62);
+    const maxT = chartCanvas._maxT || state.sim.totalTime;
+    const frac = Math.max(0, Math.min(1, (x - padL) / plotW));
+    state.playing = false;
+    syncPlayBtn();
+    state.tNow = frac * maxT;
+    renderAllDynamic();
+  }
+  chartCanvas.addEventListener('pointerdown', (e) => { scrubbingChart = true; scrubFromChart(e); });
+  window.addEventListener('pointermove', (e) => { if (scrubbingChart) scrubFromChart(e); });
+  window.addEventListener('pointerup', () => { scrubbingChart = false; });
+
+  window.addEventListener('resize', () => { renderStage(); renderChart(); });
+
+  // ==================== ANIMATION LOOP ====================
+  let lastTs = null;
+  function tick(ts) {
+    if (lastTs === null) lastTs = ts;
+    const dtReal = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (state.playing && state.sim) {
+      state.tNow += dtReal * state.speed;
+      const stopT = Math.min(state.sim.totalTime, Math.max(2.6, (state.sim.tLowest || 1.5) + 1.4));
+      if (state.tNow >= stopT) {
+        state.tNow = stopT;
+        state.playing = false;
+        syncPlayBtn();
+      }
+      renderAllDynamic();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // Boot
+  syncControlsToState();
+  applyI18n();
+  recompute(true);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
