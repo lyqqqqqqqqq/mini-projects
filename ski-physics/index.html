@@ -1,0 +1,3285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SkiPhysics Lab — Skiing Physics & Biomechanics Visualizer</title>
+<style>
+  :root {
+    --bg-0: #09111d;
+    --bg-1: #0f1a2b;
+    --bg-2: #15243b;
+    --bg-3: #1c2f4d;
+    --border: rgba(148, 189, 236, 0.16);
+    --border-strong: rgba(148, 189, 236, 0.34);
+    --text-0: #f1f6fd;
+    --text-1: #b8cbe0;
+    --text-2: #7e97b5;
+    --snowplow: #2dd4bf;
+    --stem: #fbbf24;
+    --parallel: #38bdf8;
+    --accent: #38bdf8;
+    --c-vel: #22d3ee;
+    --c-acc: #a78bfa;
+    --c-grav: #f87171;
+    --c-norm: #4ade80;
+    --c-edge: #fb923c;
+    --c-res: #fde047;
+    --c-drag: #f472b6;
+    --c-com: #facc15;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #132541 0%, var(--bg-0) 55%);
+    color: var(--text-0);
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.45;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 16px;
+    background: rgba(11, 20, 34, 0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #38bdf8 0%, #2dd4bf 100%);
+    display: grid;
+    place-items: center;
+    color: #061322;
+    font-weight: 800;
+    font-size: 16px;
+    box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .brand .sub {
+    font-size: 11.5px;
+    color: var(--text-2);
+  }
+
+  .method-switcher {
+    display: flex;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 4px;
+  }
+  .method-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-1);
+    padding: 7px 13px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.16s ease;
+  }
+  .method-btn:hover { background: rgba(255,255,255,0.05); color: var(--text-0); }
+  .method-btn .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .method-btn[data-method="snowplow"].active {
+    background: rgba(45, 212, 191, 0.18);
+    color: #5eead4;
+    box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.5);
+  }
+  .method-btn[data-method="stem"].active {
+    background: rgba(251, 191, 36, 0.18);
+    color: #fde68a;
+    box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.5);
+  }
+  .method-btn[data-method="parallel"].active {
+    background: rgba(56, 189, 248, 0.18);
+    color: #7dd3fc;
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.55);
+  }
+
+  .header-params {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .param-inline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-1);
+    background: var(--bg-1);
+    padding: 5px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .param-inline input[type="range"] {
+    width: 72px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .param-val {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: var(--text-0);
+    min-width: 34px;
+    text-align: right;
+  }
+  .slope-badge {
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 99px;
+    font-weight: 700;
+  }
+
+  .lang-switch {
+    display: flex;
+    background: var(--bg-1);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .lang-btn:hover { color: var(--text-0); }
+  .lang-btn.active {
+    background: rgba(56, 189, 248, 0.24);
+    color: #e0f2fe;
+  }
+
+  /* Main Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(290px, 330px) minmax(460px, 1fr) minmax(305px, 360px);
+    gap: 12px;
+    padding: 12px 16px 16px;
+    max-width: 1740px;
+    margin: 0 auto;
+    align-items: start;
+  }
+
+  @media (max-width: 1260px) {
+    .workspace { grid-template-columns: 320px 1fr; }
+    .col-right {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+      gap: 12px;
+    }
+  }
+  @media (max-width: 820px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  .col-center, .col-right {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card {
+    background: rgba(15, 26, 43, 0.85);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 13px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(21, 36, 59, 0.55);
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .card-hint {
+    font-size: 11px;
+    color: var(--text-2);
+    font-weight: 500;
+  }
+  .badge-tag {
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-weight: 700;
+    background: rgba(56, 189, 248, 0.15);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .badge-tag.force {
+    background: rgba(251, 146, 60, 0.15);
+    color: #fdba74;
+    border-color: rgba(251, 146, 60, 0.35);
+  }
+
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .pill {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-1);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .pill:hover { background: rgba(255, 255, 255, 0.08); color: var(--text-0); }
+  .pill.active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #bae6fd;
+  }
+
+  /* Left Trajectory Panel */
+  .traj-wrap {
+    position: relative;
+    background: linear-gradient(180deg, #0d1a2e 0%, #091321 100%);
+  }
+  #trajCanvas {
+    width: 100%;
+    height: 550px;
+    display: block;
+    cursor: crosshair;
+  }
+  .traj-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 11px;
+    border-top: 1px solid var(--border);
+    background: rgba(12, 22, 37, 0.72);
+  }
+  .traj-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 7px 11px;
+    font-size: 11px;
+    color: var(--text-2);
+    border-top: 1px solid var(--border);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .legend-line {
+    width: 14px; height: 3px; border-radius: 2px; display: inline-block;
+  }
+
+  /* Center: Force 3D Panel */
+  .view-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(13, 24, 41, 0.65);
+  }
+  .view-tab {
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    color: var(--text-1);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .view-tab:hover { background: rgba(255,255,255,0.08); color: var(--text-0); }
+  .view-tab.active {
+    background: rgba(251, 146, 60, 0.18);
+    border-color: rgba(251, 146, 60, 0.55);
+    color: #fed7aa;
+  }
+
+  .layer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10, 19, 33, 0.6);
+    font-size: 11px;
+  }
+  .layer-chip {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-2);
+    padding: 3px 8px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .layer-chip .sw { width: 8px; height: 8px; border-radius: 50%; }
+  .layer-chip.on {
+    color: var(--text-0);
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.28);
+  }
+
+  .stage-wrap {
+    position: relative;
+    background: radial-gradient(circle at 50% 35%, #162a47 0%, #0a1424 80%);
+  }
+  #sceneCanvas {
+    width: 100%;
+    height: 390px;
+    display: block;
+    cursor: grab;
+  }
+  #sceneCanvas:active { cursor: grabbing; }
+
+  .scene-hud-tl {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .phase-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: rgba(9, 17, 29, 0.8);
+    border: 1px solid var(--border-strong);
+    backdrop-filter: blur(6px);
+    width: fit-content;
+  }
+  .scene-hud-tr {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    display: flex;
+    gap: 6px;
+  }
+  .hud-mini-btn {
+    border: 1px solid var(--border-strong);
+    background: rgba(9, 17, 29, 0.78);
+    color: var(--text-1);
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+  }
+  .hud-mini-btn:hover { color: #fff; background: rgba(28, 47, 77, 0.9); }
+
+  .orbit-hint {
+    position: absolute;
+    bottom: 8px;
+    right: 12px;
+    font-size: 11px;
+    color: rgba(184, 203, 224, 0.72);
+    background: rgba(9, 17, 29, 0.65);
+    padding: 3px 8px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+
+  /* Dedicated Top-Down Kinematics Panel */
+  .kin-wrap {
+    position: relative;
+    background: radial-gradient(circle at 38% 50%, #12243e 0%, #091322 78%);
+  }
+  #kinCanvas {
+    width: 100%;
+    height: 245px;
+    display: block;
+  }
+
+  /* Playback Bar */
+  .playback-bar {
+    padding: 10px 13px 12px;
+    background: rgba(12, 22, 37, 0.85);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .playback-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .transport-btns { display: flex; align-items: center; gap: 5px; }
+  .t-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-2);
+    color: var(--text-0);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.14s ease;
+  }
+  .t-btn:hover { background: var(--bg-3); }
+  .t-btn.primary {
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    border-color: #38bdf8;
+    min-width: 88px;
+    justify-content: center;
+  }
+  .t-btn.primary:hover { filter: brightness(1.1); }
+  .frame-readout {
+    font-size: 12px;
+    color: var(--text-1);
+    font-variant-numeric: tabular-nums;
+  }
+  .scrubber-wrap { display: flex; flex-direction: column; gap: 4px; }
+  .phase-track {
+    display: flex;
+    height: 6px;
+    border-radius: 99px;
+    overflow: hidden;
+    opacity: 0.75;
+  }
+  #frameSlider {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+    margin-top: -2px;
+  }
+
+  /* Right Telemetry & Coaching */
+  .coach-body {
+    padding: 11px 13px;
+    font-size: 12.5px;
+    color: var(--text-1);
+  }
+  .coach-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-0);
+    margin-bottom: 5px;
+  }
+  .coach-tip {
+    margin-top: 7px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.09);
+    border-left: 3px solid var(--accent);
+    font-size: 12px;
+    color: #dbeafe;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+    padding: 10px 12px;
+  }
+  .metric-box {
+    background: rgba(10, 19, 33, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+  }
+  .metric-label {
+    font-size: 11px;
+    color: var(--text-2);
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .metric-value {
+    font-size: 17px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+    color: var(--text-0);
+  }
+  .metric-sub {
+    font-size: 10.5px;
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .weight-section { padding: 0 12px 11px; }
+  .weight-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    margin-bottom: 5px;
+    color: var(--text-1);
+    font-variant-numeric: tabular-nums;
+  }
+  .outside-tag {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(251, 146, 60, 0.22);
+    color: #fdba74;
+    font-weight: 700;
+    margin: 0 3px;
+  }
+  .weight-bar {
+    height: 11px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.08);
+    overflow: hidden;
+    display: flex;
+    border: 1px solid var(--border);
+  }
+  .weight-left { background: linear-gradient(90deg, #0ea5e9, #38bdf8); transition: width 0.08s linear; }
+  .weight-right { background: linear-gradient(90deg, #fb923c, #f97316); transition: width 0.08s linear; }
+
+  .force-list {
+    padding: 9px 12px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .force-row {
+    display: grid;
+    grid-template-columns: 122px 1fr 62px;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+  }
+  .force-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-1);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .f-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .f-bar-bg { height: 7px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden; }
+  .f-bar-fill { height: 100%; border-radius: 99px; transition: width 0.06s linear; }
+  .force-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--text-0); }
+  .newton-verify {
+    margin-top: 4px;
+    padding: 6px 8px;
+    border-radius: 7px;
+    background: rgba(74, 222, 128, 0.08);
+    border: 1px solid rgba(74, 222, 128, 0.25);
+    font-size: 11px;
+    color: #bbf7d0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-wrap { padding: 8px 10px 10px; }
+  #chartCanvas { width: 100%; height: 150px; display: block; cursor: pointer; }
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 10.5px;
+    color: var(--text-2);
+    margin-top: 4px;
+    padding: 0 2px;
+  }
+
+  .formula-strip {
+    max-width: 1740px;
+    margin: 0 auto 18px;
+    padding: 0 16px;
+  }
+  .formula-card {
+    background: rgba(15, 26, 43, 0.72);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+    gap: 12px;
+    font-size: 12px;
+    color: var(--text-1);
+  }
+  .formula-item strong { color: var(--text-0); display: block; margin-bottom: 2px; font-size: 12.5px; }
+  .formula-code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    color: #7dd3fc;
+    background: rgba(9, 17, 29, 0.65);
+    padding: 2px 6px;
+    border-radius: 5px;
+    display: inline-block;
+    margin-top: 3px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">⛷</div>
+    <div>
+      <h1>SkiPhysics Lab <span id="brandTitleSub" style="font-weight:400;color:var(--text-2);font-size:13px;"></span></h1>
+      <div class="sub" id="brandSub"></div>
+    </div>
+  </div>
+
+  <div class="method-switcher" role="tablist">
+    <button class="method-btn active" data-method="snowplow">
+      <span class="dot" style="background:var(--snowplow)"></span><span id="btnSnowplow"></span>
+    </button>
+    <button class="method-btn" data-method="stem">
+      <span class="dot" style="background:var(--stem)"></span><span id="btnStem"></span>
+    </button>
+    <button class="method-btn" data-method="parallel">
+      <span class="dot" style="background:var(--parallel)"></span><span id="btnParallel"></span>
+    </button>
+  </div>
+
+  <div class="header-params">
+    <label class="param-inline">
+      <span id="lblSlope"></span>
+      <input type="range" id="slopeSlider" min="10" max="28" step="1" value="15" />
+      <span class="param-val" id="slopeVal">15°</span>
+      <span class="slope-badge" id="slopeBadge"></span>
+    </label>
+    <label class="param-inline">
+      <span id="lblMass"></span>
+      <input type="range" id="massSlider" min="50" max="100" step="5" value="70" />
+      <span class="param-val" id="massVal">70 kg</span>
+    </label>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button class="lang-btn active" data-lang="zh">中文</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- LEFT COLUMN: TRAJECTORY MAP -->
+  <section class="card">
+    <div class="card-head">
+      <div class="card-title"><span id="trajTitle"></span> <span class="card-hint" id="trajHint"></span></div>
+      <div class="pill-group">
+        <button class="pill active" id="toggleGhostsBtn"></button>
+      </div>
+    </div>
+    <div class="traj-wrap">
+      <canvas id="trajCanvas"></canvas>
+    </div>
+    <div class="traj-toolbar">
+      <span id="lblQuickJump" style="font-size:11px;color:var(--text-2);"></span>
+      <div class="pill-group" id="phaseJumpBtns">
+        <button class="pill" data-jump="0.16" id="jumpInit"></button>
+        <button class="pill" data-jump="0.25" id="jumpFall"></button>
+        <button class="pill" data-jump="0.37" id="jumpPeak"></button>
+        <button class="pill" data-jump="0.50" id="jumpTrans"></button>
+      </div>
+    </div>
+    <div class="traj-toolbar" style="border-top:1px solid var(--border); padding-top:6px;">
+      <span id="lblColorBy" style="font-size:11px;color:var(--text-2);"></span>
+      <div class="pill-group" id="trajColorBtns">
+        <button class="pill active" data-color="method" id="colMethod"></button>
+        <button class="pill" data-color="speed" id="colSpeed"></button>
+        <button class="pill" data-color="gforce" id="colGforce"></button>
+      </div>
+    </div>
+    <div class="traj-legend">
+      <span class="legend-item"><span class="legend-line" style="background:#38bdf8"></span><span id="legTracks"></span></span>
+      <span class="legend-item"><span class="legend-line" style="background:#facc15;border-bottom:2px dashed #facc15;height:0"></span><span id="legCom"></span></span>
+      <span class="legend-item"><span class="legend-line" style="background:rgba(255,255,255,0.45)"></span><span id="legSkid"></span></span>
+    </div>
+  </section>
+
+  <!-- CENTER COLUMN: SEPARATED FORCE 3D VIEW + TOP-DOWN KINEMATICS VIEW + PLAYBACK -->
+  <div class="col-center">
+    <!-- 1) 3D Force & Body Balance Card -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span id="forceViewTitle"></span> <span class="badge-tag force" id="forceViewBadge"></span></div>
+        <span class="card-hint" id="forceViewHint"></span>
+      </div>
+      <div class="view-tabs" id="viewTabs">
+        <button class="view-tab active" data-view="rear" id="tabRear"></button>
+        <button class="view-tab" data-view="side" id="tabSide"></button>
+        <button class="view-tab" data-view="front" id="tabFront"></button>
+        <button class="view-tab" data-view="orbit" id="tabOrbit"></button>
+      </div>
+
+      <div class="layer-bar" id="forceLayerBar">
+        <span id="lblForceLayers" style="color:var(--text-2);margin-right:2px;"></span>
+        <button class="layer-chip on" data-flayer="grav"><span class="sw" style="background:var(--c-grav)"></span><span id="flGrav"></span></button>
+        <button class="layer-chip on" data-flayer="snow"><span class="sw" style="background:var(--c-edge)"></span><span id="flSnow"></span></button>
+        <button class="layer-chip on" data-flayer="resultant"><span class="sw" style="background:var(--c-res)"></span><span id="flRes"></span></button>
+        <button class="layer-chip on" data-flayer="drag"><span class="sw" style="background:var(--c-drag)"></span><span id="flDrag"></span></button>
+        <button class="layer-chip on" data-flayer="angles"><span class="sw" style="background:var(--c-com)"></span><span id="flAngles"></span></button>
+      </div>
+
+      <div class="stage-wrap">
+        <canvas id="sceneCanvas"></canvas>
+        <div class="scene-hud-tl">
+          <div class="phase-pill" id="hudPhase"></div>
+          <div class="phase-pill" id="hudTurnInfo" style="font-weight:500;color:var(--text-1);font-size:11px;"></div>
+        </div>
+        <div class="scene-hud-tr">
+          <button class="hud-mini-btn" id="resetCamBtn"></button>
+        </div>
+        <div class="orbit-hint" id="orbitHint"></div>
+      </div>
+    </section>
+
+    <!-- 2) Dedicated Top-Down Kinematics & Ski Alignment Card (v, a, skid angle, radius) -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span id="kinViewTitle"></span> <span class="badge-tag" id="kinViewBadge"></span></div>
+        <div class="pill-group" id="kinLayerBar">
+          <button class="layer-chip on" data-klayer="vel"><span class="sw" style="background:var(--c-vel)"></span><span id="klVel"></span></button>
+          <button class="layer-chip on" data-klayer="acc"><span class="sw" style="background:var(--c-acc)"></span><span id="klAcc"></span></button>
+          <button class="layer-chip on" data-klayer="skid"><span class="sw" style="background:#fb923c"></span><span id="klSkid"></span></button>
+          <button class="layer-chip on" data-klayer="arc"><span class="sw" style="background:#94a3b8"></span><span id="klArc"></span></button>
+        </div>
+      </div>
+      <div class="kin-wrap">
+        <canvas id="kinCanvas"></canvas>
+      </div>
+    </section>
+
+    <!-- 3) Synchronized Playback & Frame Scrubber -->
+    <section class="card">
+      <div class="playback-bar">
+        <div class="playback-row">
+          <div class="transport-btns">
+            <button class="t-btn" id="prevFrameBtn"></button>
+            <button class="t-btn primary" id="playPauseBtn"></button>
+            <button class="t-btn" id="nextFrameBtn"></button>
+          </div>
+          <div class="pill-group" id="speedBtns">
+            <button class="pill" data-speed="0.25">0.25×</button>
+            <button class="pill active" data-speed="0.5">0.5×</button>
+            <button class="pill" data-speed="1">1×</button>
+            <button class="pill" data-speed="1.5">1.5×</button>
+          </div>
+          <div class="frame-readout" id="frameReadout"></div>
+        </div>
+        <div class="scrubber-wrap">
+          <div class="phase-track">
+            <div style="flex:1;background:#38bdf8" id="trackTurn1"></div>
+            <div style="flex:1;background:#f97316" id="trackTurn2"></div>
+          </div>
+          <input type="range" id="frameSlider" min="0" max="239" value="84" />
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- RIGHT COLUMN: COACHING, TELEMETRY, FORCE TABLE & CHARTS -->
+  <aside class="col-right">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title" id="coachCardTitle"></div>
+        <span class="card-hint" id="coachMethodTag"></span>
+      </div>
+      <div class="coach-body">
+        <div class="coach-title" id="coachHeadline"></div>
+        <div id="coachText"></div>
+        <div class="coach-tip" id="coachTip"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title" id="metricsCardTitle"></div>
+        <span class="card-hint" id="metricsCardHint"></span>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-label"><span id="lblMetricV"></span><span id="mSpeedKmh"></span></div>
+          <div class="metric-value" style="color:var(--c-vel)" id="mSpeed"></div>
+          <div class="metric-sub" id="mHeading"></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label"><span id="lblMetricA"></span><span id="mGforce"></span></div>
+          <div class="metric-value" style="color:var(--c-acc)" id="mAccel"></div>
+          <div class="metric-sub" id="mAccelParts"></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label"><span id="lblMetricEdge"></span><span id="mAngulation"></span></div>
+          <div class="metric-value" style="color:var(--c-edge)" id="mEdgeAngle"></div>
+          <div class="metric-sub" id="mEdgeLR"></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label"><span id="lblMetricCom"></span><span id="mRadius"></span></div>
+          <div class="metric-value" style="color:var(--c-com)" id="mComLean"></div>
+          <div class="metric-sub" id="mSkidAngle"></div>
+        </div>
+      </div>
+
+      <div class="weight-section">
+        <div class="weight-labels">
+          <span id="leftWeightLabel"></span>
+          <span id="lblWeightDist" style="color:var(--text-2);font-size:10.5px;"></span>
+          <span id="rightWeightLabel"></span>
+        </div>
+        <div class="weight-bar">
+          <div class="weight-left" id="weightLeftBar" style="width:70%"></div>
+          <div class="weight-right" id="weightRightBar" style="width:30%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title" id="forceCardTitle"></div>
+        <span class="card-hint">ΣF = m·a</span>
+      </div>
+      <div class="force-list" id="forceList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title" id="chartCardTitle"></div>
+        <span class="card-hint" id="chartCardHint"></span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chartCanvas"></canvas>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-line" style="background:var(--c-vel)"></span><span id="cLegV"></span></span>
+          <span class="legend-item"><span class="legend-line" style="background:var(--c-edge)"></span><span id="cLegEdge"></span></span>
+          <span class="legend-item"><span class="legend-line" style="background:var(--c-com)"></span><span id="cLegCom"></span></span>
+          <span class="legend-item"><span class="legend-line" style="background:#f472b6"></span><span id="cLegFe"></span></span>
+        </div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<section class="formula-strip">
+  <div class="formula-card" id="formulaCard"></div>
+</section>
+
+<script>
+(() => {
+  'use strict';
+
+  const G_ACC = 9.81;
+  const RHO_AIR = 1.10;
+  const SKI_SIDECUT_R = 15.0;
+  const COM_LEN = 0.96;
+  const DEG = Math.PI / 180;
+  const RAD = 180 / Math.PI;
+
+  // ---------------------------------------------------------------------------
+  // 0. FULL BILINGUAL I18N DICTIONARY (ZH / EN)
+  // ---------------------------------------------------------------------------
+  const I18N = {
+    zh: {
+      pageTitle: 'SkiPhysics Lab — 滑雪物理与动力学可视化',
+      brandTitleSub: '滑雪物理与受力可视化',
+      brandSub: '点击左侧轨迹任意点或播放连续动画，在上方看 3D 受力与刃角、下方俯视图看速度/加速度/侧滑',
+      snowplow: '犁式 Snowplow',
+      stem: '半犁式 Stem Christie',
+      parallel: '平行式 Parallel',
+      methodShort: { snowplow: '犁式', stem: '半犁式', parallel: '平行式' },
+      slope: '坡度 α',
+      mass: '质量 m',
+      difficulty: { green: '绿道', blue: '蓝道', red: '红道', black: '黑道' },
+      trajTitle: '雪道 S 弯轨迹',
+      trajHint: '(点击/拖拽选点)',
+      compareGhosts: '对比滑法',
+      quickJump: '快速跳至:',
+      jumpInit: '① 入弯',
+      jumpFall: '② 滚落线',
+      jumpPeak: '③ 最大受力',
+      jumpTrans: '④ 换刃',
+      colorBy: '轨迹着色:',
+      colMethod: '滑法',
+      colSpeed: '速度',
+      colGforce: 'G值压力',
+      legTracks: '左右雪板轨迹',
+      legCom: '重心 COM 投影',
+      legSkid: '搓雪侧滑区',
+      fallLineMap: (deg) => `▲ 滑行方向 / 滚落线下坡 (坡度 ${deg}°) ▲`,
+      startLabel: '起点',
+      fallLineShort: '滚落线',
+      peakShort: '峰值',
+      transShort: '换刃',
+      forceViewTitle: '3D 受力与重心/刃角视图',
+      forceViewBadge: '仅显示受力与姿态',
+      forceViewHint: '速度与加速度已分离至下方俯视图',
+      tabRear: '后方跟随 (重心/刃角)',
+      tabSide: '侧面坡度 (重力分解)',
+      tabFront: '正面迎面 (反弓立刃)',
+      tabOrbit: '自由 3D 视角',
+      forceLayers: '受力图层:',
+      flGrav: '重力 G',
+      flSnow: '支持力 N & 立刃力 F',
+      flRes: '雪面合力 R_⊥',
+      flDrag: '雪阻/风阻',
+      flAngles: '重心与角度',
+      resetCam: '重置视角',
+      orbitHint: '拖拽可旋转 3D 视角 · 滚轮缩放 · 空格播放 / ←→ 逐帧',
+      kinViewTitle: '俯视运动学视图 (雪面视角)',
+      kinViewBadge: '速度 v · 加速度 a · 侧滑角 γ',
+      klVel: '速度 v',
+      klAcc: '加速度 a (a_t, a_c)',
+      klSkid: '侧滑角 γ',
+      klArc: '转弯半径 R',
+      prevFrame: '◀ 1帧',
+      nextFrame: '1帧 ▶',
+      play: '▶ 播放',
+      pause: '⏸ 暂停',
+      frameReadout: (idx, total, t) => `帧 ${idx} / ${total} · t = ${t.toFixed(2)} s`,
+      rightTurn: '右转弯',
+      leftTurn: '左转弯',
+      leftSki: '左板',
+      rightSki: '右板',
+      outsideTag: '外侧板',
+      hudTurnInfo: (outName, pct, rStr) => `外侧承重板: ${outName} (${pct}%) · ${rStr}`,
+      straightTransition: '直线转换 (R → ∞)',
+      snowNormal: '雪面法线',
+      comLabel: '重心 COM',
+      outEdgeLabel: (deg) => `外板刃角 φ=${deg}°`,
+      horizRef: (a, eff) => `水平参考线 (雪道坡度 α=${a}°, 沿航向有效坡度 ${eff}°)`,
+      vecG: (n) => `重力 G ${n}N`,
+      vecGt: (n) => `下滑分力 G_t ${n}N`,
+      vecGp: (n) => `压雪分力 G_⊥ ${n}N`,
+      vecGl: (n) => `侧向重力 G_侧 ${n}N`,
+      vecN: (n) => `支持力 N ${n}N`,
+      vecFe: (n) => `立刃力 F_edge ${n}N`,
+      vecR: (n, g) => `雪面合力 R_⊥ ${n}N (${g}G)`,
+      vecSnowDrag: (n) => `雪阻 ${n}N`,
+      vecAirDrag: (n) => `风阻 ${n}N`,
+      kinHeadingUp: '▲ 运动方向 v (雪面俯视)',
+      kinFallLine: '滚落线方向',
+      kinComDot: '重心 COM (弯内)',
+      kinSupportDot: '雪面支撑点',
+      kinSkidLabel: (deg) => `侧滑角 γ=${deg}°`,
+      kinTurnCenter: (r) => `弯心方向 (R=${r}m)`,
+      kinStraight: '换刃直线区 (R→∞)',
+      kinBoxTitle: '运动学与雪板状态',
+      kinSpeed: '速度 v',
+      kinAt: '切向加速度 a_t',
+      kinAc: '向心加速度 a_c',
+      kinSkid: '侧滑角 γ',
+      kinWedge: '雪板姿态',
+      kinWedgeSnowplow: (a) => `内八字 (夹角 ${a}°)`,
+      kinWedgeStemOpen: (a) => `半犁开板 (${a}°)`,
+      kinWedgeParallel: '双板平行 (0°)',
+      kinStateAccel: '加速中',
+      kinStateBrake: '减速中',
+      kinStateSteady: '匀速',
+      coachCardTitle: '新手物理要点解读',
+      metricsCardTitle: '实时运动与姿态参数',
+      metricsCardHint: 'SI 国际单位',
+      lblMetricV: '速度 v',
+      lblMetricA: '合加速度 |a|',
+      lblMetricEdge: '外板刃角 φ',
+      lblMetricCom: '重心倾倒 θ_COM',
+      headingSub: (deg) => `航向角 β = ${deg}°`,
+      angSub: (deg) => `反弓 ${deg}°`,
+      edgeLRSub: (l, r) => `左 ${l}° · 右 ${r}°`,
+      skidSub: (deg) => `侧滑角 γ = ${deg}°`,
+      weightDist: '双板承重分配',
+      forceCardTitle: '实时受力分析 (Newton)',
+      fNames: {
+        G: '重力 G',
+        N: '雪面支持力 N',
+        Fe: '立刃转向力 F_edge',
+        R: '雪面总反力 R_⊥',
+        Gt: '下滑重力分力 G_t',
+        Fskid: '推雪/侧滑阻 F_skid',
+        Fother: '滑行摩擦+风阻'
+      },
+      newtonCheck: (ft, fn) => `牛顿第二定律校验: 切向 ΣF_t = ${ft} N (= m·a_t)  |  法向 ΣF_n = ${fn} N (= m·v²/R)`,
+      chartCardTitle: '全轨迹同步物理曲线',
+      chartCardHint: '点击曲线可跳帧',
+      cLegV: '速度 v',
+      cLegEdge: '外板刃角 φ',
+      cLegCom: '重心倾倒 θ',
+      cLegFe: '立刃力 F_edge',
+      phases: {
+        transition: '换刃转换',
+        initiation: '入弯引导',
+        fallline: '过滚落线',
+        control: '出弯控速/走刃'
+      },
+      formulas: [
+        {
+          t: '1. 沿雪道重力分解 (Gravity)',
+          d: '重力沿滚落线驱动下滑，垂直雪面提供压力：',
+          c: 'G_t = mg·sinα·cosβ  |  G_l = -mg·sinα·sinβ  |  G_⊥ = mg·cosα'
+        },
+        {
+          t: '2. 转弯立刃力与滚落线不对称性',
+          d: '过滚落线后重力往山下拽，立刃力必须同时提供向心力并抵消重力侧向分量：',
+          c: 'F_edge = m·v²/R + mg·sinα·sinβ'
+        },
+        {
+          t: '3. 重心动态平衡与反弓 (COM Balance)',
+          d: '防摔倒条件：雪面合力 R_⊥ 必须穿过重心；反弓让雪板刃角大于身体倾倒角：',
+          c: 'θ_COM = arctan(F_edge / N)  |  φ = θ_COM + θ_反弓'
+        },
+        {
+          t: '4. 走刃半径与侧滑减速 (Carving vs Skidding)',
+          d: '纯走刃半径由雪板侧切 R_sc 与刃角决定；犁式/搓雪靠侧滑角 γ 增大推雪阻力：',
+          c: 'R_carve = R_sc·cosφ  |  F_skid ∝ N·sin|γ|·sinφ'
+        }
+      ]
+    },
+    en: {
+      pageTitle: 'SkiPhysics Lab — Interactive Skiing Physics Visualizer',
+      brandTitleSub: 'Alpine Skiing Physics & Biomechanics',
+      brandSub: 'Click any point on the trajectory or play animation — 3D Forces & Balance on top, Top-Down Kinematics (v, a, skid) below',
+      snowplow: 'Snowplow',
+      stem: 'Stem Christie',
+      parallel: 'Parallel Carving',
+      methodShort: { snowplow: 'Snowplow', stem: 'Stem Christie', parallel: 'Parallel' },
+      slope: 'Slope α',
+      mass: 'Mass m',
+      difficulty: { green: 'Green', blue: 'Blue', red: 'Red', black: 'Black' },
+      trajTitle: 'Slope S-Turn Trajectory',
+      trajHint: '(Click / drag to scrub)',
+      compareGhosts: 'Compare Styles',
+      quickJump: 'Jump to phase:',
+      jumpInit: '① Initiation',
+      jumpFall: '② Fall Line',
+      jumpPeak: '③ Peak Load',
+      jumpTrans: '④ Edge Change',
+      colorBy: 'Color by:',
+      colMethod: 'Style',
+      colSpeed: 'Speed',
+      colGforce: 'G-Force',
+      legTracks: 'Left / Right Ski Tracks',
+      legCom: 'COM Path (Projected)',
+      legSkid: 'Skidding / Plow Zone',
+      fallLineMap: (deg) => `▲ Moving / Downhill Direction (Slope ${deg}°) ▲`,
+      startLabel: 'START',
+      fallLineShort: 'Fall Line',
+      peakShort: 'Peak G',
+      transShort: 'Switch',
+      forceViewTitle: '3D Force & Body Balance View',
+      forceViewBadge: 'Forces & Posture Only',
+      forceViewHint: 'v, a & skid angle separated to Top-Down panel below',
+      tabRear: 'Rear Chase (COM & Edge)',
+      tabSide: 'Side Profile (Slope & G)',
+      tabFront: 'Front-On (Angulation)',
+      tabOrbit: 'Free 3D Orbit',
+      forceLayers: 'Force Layers:',
+      flGrav: 'Gravity G',
+      flSnow: 'Normal N & Edge F',
+      flRes: 'Resultant R_⊥',
+      flDrag: 'Snow / Air Drag',
+      flAngles: 'COM & Angles',
+      resetCam: 'Reset View',
+      orbitHint: 'Drag to orbit 3D · Scroll to zoom · Space play / ←→ step frame',
+      kinViewTitle: 'Top-Down Kinematics View (Slope Plane)',
+      kinViewBadge: 'Velocity v · Accel a · Skid γ',
+      klVel: 'Velocity v',
+      klAcc: 'Accel a (a_t, a_c)',
+      klSkid: 'Skid Angle γ',
+      klArc: 'Turn Radius R',
+      prevFrame: '◀ 1 Frame',
+      nextFrame: '1 Frame ▶',
+      play: '▶ Play',
+      pause: '⏸ Pause',
+      frameReadout: (idx, total, t) => `Frame ${idx} / ${total} · t = ${t.toFixed(2)} s`,
+      rightTurn: 'Right Turn',
+      leftTurn: 'Left Turn',
+      leftSki: 'Left Ski',
+      rightSki: 'Right Ski',
+      outsideTag: 'Outside',
+      hudTurnInfo: (outName, pct, rStr) => `Outside Ski: ${outName} (${pct}%) · ${rStr}`,
+      straightTransition: 'Edge Switch (R → ∞)',
+      snowNormal: 'Slope Normal',
+      comLabel: 'COM',
+      outEdgeLabel: (deg) => `Outside Edge φ=${deg}°`,
+      horizRef: (a, eff) => `Horizontal Ref (Slope α=${a}°, Effective Path Pitch ${eff}°)`,
+      vecG: (n) => `Gravity G ${n}N`,
+      vecGt: (n) => `Down-slope G_t ${n}N`,
+      vecGp: (n) => `Normal G_⊥ ${n}N`,
+      vecGl: (n) => `Lateral G_lat ${n}N`,
+      vecN: (n) => `Normal N ${n}N`,
+      vecFe: (n) => `Edge Force F_edge ${n}N`,
+      vecR: (n, g) => `Resultant R_⊥ ${n}N (${g}G)`,
+      vecSnowDrag: (n) => `Snow Drag ${n}N`,
+      vecAirDrag: (n) => `Air Drag ${n}N`,
+      kinHeadingUp: '▲ Travel Direction v (Top-Down)',
+      kinFallLine: 'Fall Line',
+      kinComDot: 'COM (Inside)',
+      kinSupportDot: 'Snow Support',
+      kinSkidLabel: (deg) => `Skid γ=${deg}°`,
+      kinTurnCenter: (r) => `Turn Center (R=${r}m)`,
+      kinStraight: 'Transition (R→∞)',
+      kinBoxTitle: 'Kinematics & Ski Alignment',
+      kinSpeed: 'Speed v',
+      kinAt: 'Tangential a_t',
+      kinAc: 'Centripetal a_c',
+      kinSkid: 'Skid Angle γ',
+      kinWedge: 'Ski Stance',
+      kinWedgeSnowplow: (a) => `V-Wedge (${a}°)`,
+      kinWedgeStemOpen: (a) => `Stemmed (${a}°)`,
+      kinWedgeParallel: 'Parallel (0°)',
+      kinStateAccel: 'Accelerating',
+      kinStateBrake: 'Braking',
+      kinStateSteady: 'Steady',
+      coachCardTitle: 'Beginner Physics Coaching',
+      metricsCardTitle: 'Live Kinematics & Angles',
+      metricsCardHint: 'SI Units',
+      lblMetricV: 'Speed v',
+      lblMetricA: 'Total Accel |a|',
+      lblMetricEdge: 'Outside Edge φ',
+      lblMetricCom: 'COM Lean θ_COM',
+      headingSub: (deg) => `Heading β = ${deg}°`,
+      angSub: (deg) => `Angulation ${deg}°`,
+      edgeLRSub: (l, r) => `L ${l}° · R ${r}°`,
+      skidSub: (deg) => `Skid Angle γ = ${deg}°`,
+      weightDist: 'Ski Weight Split',
+      forceCardTitle: 'Exact Force Breakdown (N)',
+      fNames: {
+        G: 'Gravity G',
+        N: 'Normal Force N',
+        Fe: 'Edge Force F_edge',
+        R: 'Resultant R_⊥',
+        Gt: 'Down-slope G_t',
+        Fskid: 'Plow/Skid F_skid',
+        Fother: 'Glide + Air Drag'
+      },
+      newtonCheck: (ft, fn) => `Newton's 2nd Law: ΣF_t = ${ft} N (= m·a_t)  |  ΣF_n = ${fn} N (= m·v²/R)`,
+      chartCardTitle: 'Synchronized Telemetry Curves',
+      chartCardHint: 'Click to jump',
+      cLegV: 'Speed v',
+      cLegEdge: 'Edge Angle φ',
+      cLegCom: 'COM Lean θ',
+      cLegFe: 'Edge Force F_edge',
+      phases: {
+        transition: 'Edge Transition',
+        initiation: 'Turn Initiation',
+        fallline: 'Fall Line',
+        control: 'Shaping & Control'
+      },
+      formulas: [
+        {
+          t: '1. Gravity on an Inclined Slope',
+          d: 'Gravity accelerates you along the fall line and presses skis into snow:',
+          c: 'G_t = mg·sinα·cosβ  |  G_l = -mg·sinα·sinβ  |  G_⊥ = mg·cosα'
+        },
+        {
+          t: '2. Edge Force & Fall-Line Asymmetry',
+          d: 'Below the fall line gravity pulls you downhill, so the edge must supply centripetal force AND resist lateral gravity:',
+          c: 'F_edge = m·v²/R + mg·sinα·sinβ'
+        },
+        {
+          t: '3. COM Balance & Hip Angulation',
+          d: 'To stay balanced without tipping, snow resultant R_⊥ must pass through COM; angulation tilts skis steeper than COM:',
+          c: 'θ_COM = arctan(F_edge / N)  |  φ = θ_COM + θ_ang'
+        },
+        {
+          t: '4. Carving Radius vs Skidding Brake',
+          d: 'Clean carving follows the ski sidecut geometry; snowplow/skidding brakes via drift angle γ:',
+          c: 'R_carve = R_sc·cosφ  |  F_skid ∝ N·sin|γ|·sinφ'
+        }
+      ]
+    }
+  };
+
+  const METHOD_META = {
+    snowplow: {
+      color: '#2dd4bf',
+      trackColor: 'rgba(45, 212, 191, 0.85)',
+      ghostColor: 'rgba(45, 212, 191, 0.28)',
+      cdA: 0.58,
+      muGlide: 0.045,
+      betaMaxDeg: 52,
+      turnDuration: 4.0,
+      wedgeBaseDeg: 14.5,
+      angulationMaxDeg: 4.5,
+      stanceWidth: 0.48
+    },
+    stem: {
+      color: '#fbbf24',
+      trackColor: 'rgba(251, 191, 36, 0.88)',
+      ghostColor: 'rgba(251, 191, 36, 0.28)',
+      cdA: 0.50,
+      muGlide: 0.042,
+      betaMaxDeg: 59,
+      turnDuration: 3.35,
+      wedgeBaseDeg: 13.0,
+      angulationMaxDeg: 8.5,
+      stanceWidth: 0.34
+    },
+    parallel: {
+      color: '#38bdf8',
+      trackColor: 'rgba(56, 189, 248, 0.92)',
+      ghostColor: 'rgba(56, 189, 248, 0.28)',
+      cdA: 0.44,
+      muGlide: 0.038,
+      betaMaxDeg: 68,
+      turnDuration: 3.05,
+      wedgeBaseDeg: 0.0,
+      angulationMaxDeg: 10.5,
+      stanceWidth: 0.26
+    }
+  };
+
+  const state = {
+    lang: (localStorage.getItem('skiPhysicsLang') === 'en') ? 'en' : 'zh',
+    method: 'snowplow',
+    slopeDeg: 15,
+    mass: 70,
+    frameIdx: 84,
+    playing: false,
+    speedMult: 0.5,
+    viewMode: 'rear', // rear, side, front, orbit
+    showGhosts: true,
+    trajColorMode: 'method',
+    forceLayers: {
+      grav: true,
+      snow: true,
+      resultant: true,
+      drag: true,
+      angles: true
+    },
+    kinLayers: {
+      vel: true,
+      acc: true,
+      skid: true,
+      arc: true
+    },
+    orbit: {
+      yaw: 0.58,
+      pitch: 0.30,
+      zoom: 1.0,
+      customActive: false
+    },
+    sims: {}
+  };
+
+  const T = () => I18N[state.lang];
+
+  // ---------------------------------------------------------------------------
+  // 1. RIGOROUS PHYSICS ENGINE (RK4 ODE Solver in Right-Handed Slope/World Frame)
+  // ---------------------------------------------------------------------------
+  function smoothstep(edge0, edge1, x) {
+    const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+  }
+
+  function steeringShape(p, method) {
+    if (method === 'snowplow') {
+      return (Math.PI / 2) * Math.sin(Math.PI * p);
+    } else if (method === 'stem') {
+      return Math.pow(Math.sin(Math.PI * p), 1.25) * (0.88 + 0.24 * p) * 1.695;
+    } else {
+      return Math.pow(Math.sin(Math.PI * p), 0.85) * (0.86 + 0.28 * p) * 1.44;
+    }
+  }
+
+  function simulateMethod(method, slopeDeg, mass) {
+    const cfg = METHOD_META[method];
+    const alpha = slopeDeg * DEG;
+    const sinA = Math.sin(alpha);
+    const cosA = Math.cos(alpha);
+
+    const slopeFactor = (slopeDeg - 15) / 15;
+    const betaMax = Math.min(76, Math.max(40, cfg.betaMaxDeg + slopeFactor * 10)) * DEG;
+    const turnT = cfg.turnDuration * (1 - slopeFactor * 0.06);
+    const cycleT = 2 * turnT;
+
+    const normSteps = 400;
+    let shapeSum = 0;
+    for (let i = 0; i < normSteps; i++) {
+      shapeSum += steeringShape((i + 0.5) / normSteps, method) / normSteps;
+    }
+
+    function getTurnProfile(u) {
+      const turnIdx = u < 1 ? 0 : 1;
+      const p = u - turnIdx;
+      const turnSign = turnIdx === 0 ? -1 : 1;
+      const wNorm = steeringShape(p, method) / shapeSum;
+      const dBetaDt = turnSign * (2 * betaMax / turnT) * wNorm;
+
+      let yawL = 0, yawR = 0, skidBaseDeg = 0, stemFactor = 0;
+      if (method === 'snowplow') {
+        const wDeg = Math.max(9.5, cfg.wedgeBaseDeg + slopeFactor * 7.5);
+        const biteMod = 0.88 + 0.22 * Math.sin(Math.PI * p);
+        if (turnSign < 0) {
+          yawL = -(wDeg * biteMod) * DEG;
+          yawR = +(wDeg * 0.86) * DEG;
+        } else {
+          yawL = -(wDeg * 0.86) * DEG;
+          yawR = +(wDeg * biteMod) * DEG;
+        }
+        skidBaseDeg = wDeg * biteMod;
+        stemFactor = 1.0;
+      } else if (method === 'stem') {
+        const openEnv = smoothstep(0.02, 0.20, p) * (1 - smoothstep(0.38, 0.66, p));
+        stemFactor = openEnv;
+        const stemDeg = Math.max(8.5, cfg.wedgeBaseDeg + slopeFactor * 5.0) * openEnv;
+        const driftDeg = (3.2 + 4.8 * Math.sin(Math.PI * p)) * (1 - 0.30 * smoothstep(0.55, 0.9, p)) * (1 + Math.max(0, slopeFactor) * 0.35);
+        const parallelDrift = turnSign * driftDeg * DEG;
+        if (turnSign < 0) {
+          yawL = -stemDeg * DEG + parallelDrift * (1 - openEnv);
+          yawR = +(stemDeg * 0.22) * DEG + parallelDrift * (1 - openEnv * 0.5);
+        } else {
+          yawR = +stemDeg * DEG + parallelDrift * (1 - openEnv);
+          yawL = -(stemDeg * 0.22) * DEG + parallelDrift * (1 - openEnv * 0.5);
+        }
+        skidBaseDeg = stemDeg * 0.82 + driftDeg * (1 - 0.25 * openEnv);
+      } else {
+        const driftDeg = (1.8 + 2.4 * Math.pow(Math.sin(Math.PI * p), 1.3)) * (1 + Math.max(0, slopeFactor) * 0.55);
+        const parallelDrift = turnSign * driftDeg * DEG;
+        yawL = parallelDrift;
+        yawR = parallelDrift;
+        skidBaseDeg = driftDeg;
+        stemFactor = 0.0;
+      }
+
+      return { turnIdx, p, turnSign, dBetaDt, yawL, yawR, skidBaseDeg, stemFactor };
+    }
+
+    function calcTangentialForces(v, beta, prof, az) {
+      const N = mass * (G_ACC * cosA + az);
+      const Gt = mass * G_ACC * sinA * Math.cos(beta);
+      const F_glide = cfg.muGlide * N;
+      const F_air = 0.5 * RHO_AIR * cfg.cdA * v * v;
+
+      const kappaEst = prof.dBetaDt / Math.max(v, 0.8);
+      const F_edge_est = Math.abs(mass * v * v * kappaEst + mass * G_ACC * sinA * Math.sin(beta));
+      const thetaComEst = Math.atan2(F_edge_est, Math.max(N, 1));
+
+      let F_skid = 0;
+      const gammaRad = prof.skidBaseDeg * DEG;
+      if (method === 'snowplow') {
+        const edgePlow = Math.max(15 * DEG, thetaComEst + 10 * DEG);
+        F_skid = N * (0.78 * Math.sin(gammaRad) * Math.sin(edgePlow) + 0.52 * (v * v / (G_ACC * 1.65)) * Math.sin(gammaRad) * Math.sin(gammaRad))
+               + 0.06 * F_edge_est;
+      } else if (method === 'stem') {
+        const edgeEff = Math.max(16 * DEG, thetaComEst + 7 * DEG);
+        const c1 = 0.62 + 0.25 * prof.stemFactor;
+        const c2 = 0.34 + 0.22 * prof.stemFactor;
+        F_skid = N * (c1 * Math.sin(gammaRad) * Math.sin(edgeEff) + c2 * (v * v / (G_ACC * 1.65)) * Math.sin(gammaRad) * Math.sin(gammaRad))
+               + 0.08 * F_edge_est;
+      } else {
+        const edgeEff = Math.min(68 * DEG, thetaComEst + cfg.angulationMaxDeg * DEG * Math.sin(Math.PI * prof.p));
+        const snowCompaction = 0.115 * F_edge_est * (0.65 + 0.55 * Math.sin(edgeEff));
+        F_skid = N * (0.45 * Math.sin(gammaRad) * Math.sin(edgeEff) + 0.26 * (v * v / (G_ACC * 1.65)) * Math.sin(gammaRad) * Math.sin(gammaRad))
+               + snowCompaction;
+      }
+
+      const F_net_t = Gt - F_glide - F_air - F_skid;
+      return { N, Gt, F_glide, F_air, F_skid, F_net_t, at: F_net_t / mass };
+    }
+
+    const totalCycles = 9;
+    const stepsPerCycle = 240;
+    const dt = cycleT / stepsPerCycle;
+
+    let v = method === 'snowplow' ? 4.5 : method === 'stem' ? 6.5 : 9.2;
+    let beta = betaMax;
+    let x = 0, yd = 0;
+
+    const rawFrames = [];
+    for (let cyc = 0; cyc < totalCycles; cyc++) {
+      if (cyc === totalCycles - 1) { x = 0; yd = 0; beta = betaMax; }
+      for (let step = 0; step < stepsPerCycle; step++) {
+        const u = (step / stepsPerCycle) * 2;
+        const prof = getTurnProfile(u);
+        if (cyc === totalCycles - 1) rawFrames.push({ t: step * dt, u, x, yd, v, beta, prof });
+
+        const evalDeriv = (uLoc, vLoc, bLoc) => {
+          const pLoc = getTurnProfile(((uLoc % 2) + 2) % 2);
+          const f = calcTangentialForces(Math.max(vLoc, 0.5), bLoc, pLoc, 0);
+          return { dx: vLoc * Math.sin(bLoc), dyd: vLoc * Math.cos(bLoc), dv: f.at, dbeta: pLoc.dBetaDt };
+        };
+        const du = 2 / stepsPerCycle;
+        const k1 = evalDeriv(u, v, beta);
+        const k2 = evalDeriv(u + 0.5 * du, v + 0.5 * dt * k1.dv, beta + 0.5 * dt * k1.dbeta);
+        const k3 = evalDeriv(u + 0.5 * du, v + 0.5 * dt * k2.dv, beta + 0.5 * dt * k2.dbeta);
+        const k4 = evalDeriv(u + du, v + dt * k3.dv, beta + dt * k3.dbeta);
+
+        x += (dt / 6) * (k1.dx + 2 * k2.dx + 2 * k3.dx + k4.dx);
+        yd += (dt / 6) * (k1.dyd + 2 * k2.dyd + 2 * k3.dyd + k4.dyd);
+        v = Math.max(1.2, v + (dt / 6) * (k1.dv + 2 * k2.dv + 2 * k3.dv + k4.dv));
+        beta += (dt / 6) * (k1.dbeta + 2 * k2.dbeta + 2 * k3.dbeta + k4.dbeta);
+      }
+    }
+
+    let minX = Infinity, maxX = -Infinity;
+    for (const f of rawFrames) { if (f.x < minX) minX = f.x; if (f.x > maxX) maxX = f.x; }
+    const midX = 0.5 * (minX + maxX);
+    for (const f of rawFrames) f.x -= midX;
+
+    const zArr = rawFrames.map(f => {
+      const kappa = f.prof.dBetaDt / Math.max(f.v, 0.5);
+      const Fe0 = mass * f.v * f.v * kappa + mass * G_ACC * sinA * Math.sin(f.beta);
+      const th = Math.atan2(Fe0, mass * G_ACC * cosA);
+      return COM_LEN * Math.cos(th);
+    });
+    const azArr = rawFrames.map((_, i) => {
+      const im = (i - 1 + stepsPerCycle) % stepsPerCycle;
+      const ip = (i + 1) % stepsPerCycle;
+      return Math.max(-2.5, Math.min(2.5, (zArr[ip] - 2 * zArr[i] + zArr[im]) / (dt * dt)));
+    });
+
+    const frames = rawFrames.map((f, i) => {
+      const { prof, v: spd, beta: b, x: px, yd: py, t } = f;
+      const az = azArr[i];
+      const kappa = prof.dBetaDt / Math.max(spd, 0.5);
+      const radius = Math.abs(kappa) > 1e-4 ? Math.min(180, 1 / Math.abs(kappa)) : Infinity;
+
+      const tf = calcTangentialForces(spd, b, prof, az);
+      const N = tf.N;
+      const Gl = -mass * G_ACC * sinA * Math.sin(b);
+      const Gp = mass * G_ACC * cosA;
+      const ac = spd * spd * kappa;
+      const F_edge = mass * ac - Gl;
+      const R_perp = Math.hypot(F_edge, N);
+      const gForce = R_perp / (mass * G_ACC);
+      const thetaCom = Math.atan2(F_edge, N);
+      const absThetaCom = Math.abs(thetaCom);
+
+      const turnSign = prof.turnSign;
+      const env = Math.sin(Math.PI * prof.p);
+      let rollL = 0, rollR = 0, angulation = 0, weightL = 0.5, weightR = 0.5;
+
+      if (method === 'snowplow') {
+        const baseInsideEdge = Math.max(11, 14 + slopeFactor * 3) * DEG;
+        const outEdge = Math.max(baseInsideEdge + 4 * DEG, absThetaCom + (3.5 + 3.0 * env) * DEG);
+        if (turnSign < 0) {
+          weightL = 0.54 + 0.24 * env;
+          rollL = -outEdge;
+          rollR = +(baseInsideEdge * 0.9);
+          angulation = Math.max(0, Math.abs(rollL) - absThetaCom);
+        } else {
+          weightL = 0.46 - 0.24 * env;
+          rollR = +outEdge;
+          rollL = -(baseInsideEdge * 0.9);
+          angulation = Math.max(0, Math.abs(rollR) - absThetaCom);
+        }
+        weightR = 1 - weightL;
+      } else if (method === 'stem') {
+        const angMag = cfg.angulationMaxDeg * DEG * env;
+        const targetCarveEdge = Math.min(68 * DEG, absThetaCom + angMag);
+        const stemBase = (16 + slopeFactor * 3.0) * DEG;
+        if (turnSign < 0) {
+          weightL = 0.55 + 0.28 * env;
+          rollL = -Math.max(targetCarveEdge, stemBase * prof.stemFactor);
+          rollR = (6 * DEG) * prof.stemFactor + (-targetCarveEdge * 0.92) * (1 - prof.stemFactor);
+          angulation = Math.max(0, Math.abs(rollL) - absThetaCom);
+        } else {
+          weightL = 0.45 - 0.28 * env;
+          rollR = +Math.max(targetCarveEdge, stemBase * prof.stemFactor);
+          rollL = (-6 * DEG) * prof.stemFactor + (+targetCarveEdge * 0.92) * (1 - prof.stemFactor);
+          angulation = Math.max(0, Math.abs(rollR) - absThetaCom);
+        }
+        weightR = 1 - weightL;
+      } else {
+        const leanSign = thetaCom >= 0 ? 1 : -1;
+        const angMag = cfg.angulationMaxDeg * DEG * Math.pow(env, 0.8);
+        const edgeOut = Math.min(72 * DEG, absThetaCom + angMag);
+        const edgeIn = Math.min(69 * DEG, edgeOut * 0.95);
+        if (leanSign < 0) {
+          weightL = 0.54 + 0.34 * env;
+          rollL = -edgeOut;
+          rollR = -edgeIn;
+        } else {
+          weightL = 0.46 - 0.34 * env;
+          rollR = +edgeOut;
+          rollL = +edgeIn;
+        }
+        weightR = 1 - weightL;
+        angulation = Math.max(0, edgeOut - absThetaCom);
+      }
+
+      const comLatOffset = COM_LEN * Math.sin(thetaCom);
+      const comHeight = COM_LEN * Math.cos(thetaCom);
+      const lx = Math.cos(b), ly = -Math.sin(b);
+      const supX = px - comLatOffset * lx;
+      const supY = py - comLatOffset * ly;
+      const halfStance = (cfg.stanceWidth * 0.5) * (method === 'stem' ? (0.85 + 0.35 * prof.stemFactor) : 1.0);
+
+      let phaseCode;
+      if (prof.p < 0.11 || prof.p > 0.91) phaseCode = 'transition';
+      else if (prof.p < 0.41) phaseCode = 'initiation';
+      else if (prof.p < 0.59) phaseCode = 'fallline';
+      else phaseCode = 'control';
+
+      const outsideSki = turnSign < 0 ? 'left' : 'right';
+      const edgeOutRad = outsideSki === 'left' ? Math.abs(rollL) : Math.abs(rollR);
+      const edgeInRad = outsideSki === 'left' ? Math.abs(rollR) : Math.abs(rollL);
+
+      return {
+        i, t, u: prof.turnIdx + prof.p, p: prof.p, turnIdx: prof.turnIdx, turnSign,
+        outsideSki, phaseCode,
+        x: px, yd: py, supX, supY,
+        skiLX: supX + halfStance * lx, skiLY: supY + halfStance * ly,
+        skiRX: supX - halfStance * lx, skiRY: supY - halfStance * ly,
+        halfStance,
+        v: spd, beta: b, kappa, radius,
+        rCarveTheory: SKI_SIDECUT_R * Math.cos(edgeOutRad),
+        at: tf.at, ac, az, aMag: Math.hypot(tf.at, ac, az),
+        G: mass * G_ACC, Gt: tf.Gt, Gl, Gp,
+        N, F_edge, R_perp, gForce,
+        F_glide: tf.F_glide, F_skid: tf.F_skid, F_air: tf.F_air,
+        F_drag_total: tf.F_glide + tf.F_skid + tf.F_air,
+        F_net_t: tf.F_net_t, F_net_l: mass * ac,
+        thetaCom, angulation, comHeight, comLatOffset,
+        rollL, rollR, edgeOutRad, edgeInRad,
+        yawL: prof.yawL, yawR: prof.yawR,
+        skidDeg: prof.skidBaseDeg, stemFactor: prof.stemFactor,
+        weightL, weightR
+      };
+    });
+
+    let maxV = 0, minV = Infinity, maxG = 0, maxFe = 0, maxEdge = 0, maxYd = 0, minX2 = Infinity, maxX2 = -Infinity;
+    for (const f of frames) {
+      if (f.v > maxV) maxV = f.v;
+      if (f.v < minV) minV = f.v;
+      if (f.gForce > maxG) maxG = f.gForce;
+      if (Math.abs(f.F_edge) > maxFe) maxFe = Math.abs(f.F_edge);
+      if (f.edgeOutRad > maxEdge) maxEdge = f.edgeOutRad;
+      if (f.yd > maxYd) maxYd = f.yd;
+      minX2 = Math.min(minX2, f.x, f.skiLX, f.skiRX);
+      maxX2 = Math.max(maxX2, f.x, f.skiLX, f.skiRX);
+    }
+
+    return { method, slopeDeg, mass, alpha, cycleT, dt, frames, stats: { maxV, minV, maxG, maxFe, maxEdge, maxYd, minX: minX2, maxX: maxX2 } };
+  }
+
+  function rebuildAllSims() {
+    state.sims.snowplow = simulateMethod('snowplow', state.slopeDeg, state.mass);
+    state.sims.stem = simulateMethod('stem', state.slopeDeg, state.mass);
+    state.sims.parallel = simulateMethod('parallel', state.slopeDeg, state.mass);
+    const n = state.sims[state.method].frames.length;
+    if (state.frameIdx >= n) state.frameIdx = 0;
+    document.getElementById('frameSlider').max = n - 1;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 2. 3D MATH & CAMERA
+  // ---------------------------------------------------------------------------
+  const vAdd = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+  const vSub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+  const vScale = (a, s) => [a[0]*s, a[1]*s, a[2]*s];
+  const vDot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  const vCross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const vLen = (a) => Math.hypot(a[0], a[1], a[2]);
+  const vNorm = (a) => { const l = vLen(a) || 1; return [a[0]/l, a[1]/l, a[2]/l]; };
+
+  function getSkierBasis(frame, alpha) {
+    const sinA = Math.sin(alpha), cosA = Math.cos(alpha);
+    const ex = [1, 0, 0];
+    const ed = [0, -cosA, -sinA];
+    const en = [0, -sinA, cosA];
+    const sb = Math.sin(frame.beta), cb = Math.cos(frame.beta);
+    const tHat = vAdd(vScale(ex, sb), vScale(ed, cb));
+    const lHat = vAdd(vScale(ex, cb), vScale(ed, -sb));
+    return { ex, ed, en, tHat, lHat };
+  }
+
+  function localToWorld(basis, l, t, n) {
+    return [
+      basis.lHat[0]*l + basis.tHat[0]*t + basis.en[0]*n,
+      basis.lHat[1]*l + basis.tHat[1]*t + basis.en[1]*n,
+      basis.lHat[2]*l + basis.tHat[2]*t + basis.en[2]*n
+    ];
+  }
+
+  function buildCamera(viewMode, basis, orbit, w, h) {
+    const target = localToWorld(basis, 0, 0, 0.85);
+    let camPos, camUp;
+    const distBase = 5.15 / orbit.zoom; // slightly wider breathing room so labels never cramp!
+
+    if (viewMode === 'rear' && !orbit.customActive) {
+      camPos = vAdd(target, vAdd(vScale(basis.tHat, -distBase), vScale(basis.en, 0.50)));
+      camUp = basis.en;
+    } else if (viewMode === 'front' && !orbit.customActive) {
+      camPos = vAdd(target, vAdd(vScale(basis.tHat, distBase * 0.96), vScale(basis.en, 0.42)));
+      camUp = basis.en;
+    } else if (viewMode === 'side' && !orbit.customActive) {
+      camPos = vAdd(target, vAdd(vScale(basis.lHat, -distBase * 1.05), [0, 0, 0.30]));
+      camUp = [0, 0, 1];
+    } else {
+      const cy = Math.cos(orbit.yaw), sy = Math.sin(orbit.yaw);
+      const cp = Math.cos(orbit.pitch), sp = Math.sin(orbit.pitch);
+      const dir = vAdd(vAdd(vScale(basis.tHat, -cy * cp), vScale(basis.lHat, sy * cp)), vScale(basis.en, sp));
+      camPos = vAdd(target, vScale(dir, distBase * 1.02));
+      camUp = [0, 0, 1];
+    }
+
+    const forward = vNorm(vSub(target, camPos));
+    let right = vCross(forward, camUp);
+    if (vLen(right) < 1e-4) right = vCross(forward, [1, 0, 0]);
+    right = vNorm(right);
+    const up = vNorm(vCross(right, forward));
+    const focal = Math.min(w, h) * 1.05;
+
+    function project(p) {
+      const rel = vSub(p, camPos);
+      const z = vDot(rel, forward);
+      if (z < 0.1) return null;
+      return {
+        x: w * 0.5 + (vDot(rel, right) / z) * focal,
+        y: h * 0.55 - (vDot(rel, up) / z) * focal,
+        z,
+        scale: focal / z
+      };
+    }
+
+    return { camPos, target, forward, right, up, focal, project };
+  }
+
+  function draw2DArrow(ctx, x1, y1, x2, y2, color, lw = 2.4, headSize = 7.5) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 3) return;
+    const ang = Math.atan2(dy, dx);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2 - Math.cos(ang) * (headSize * 0.6), y2 - Math.sin(ang) * (headSize * 0.6));
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - headSize * Math.cos(ang - 0.44), y2 - headSize * Math.sin(ang - 0.44));
+    ctx.lineTo(x2 - headSize * Math.cos(ang + 0.44), y2 - headSize * Math.sin(ang + 0.44));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // Smart non-overlapping label drawer with subtle leader lines
+  function drawCleanLabels(ctx, labels, W, H) {
+    const placed = [];
+    ctx.save();
+    ctx.font = '700 11px -apple-system, sans-serif';
+    for (const lb of labels) {
+      const tw = ctx.measureText(lb.text).width + 12;
+      const th = 19;
+      // Push outward along vector direction so label sits off the arrow tip, never on the body
+      const dirX = lb.dx ?? 1;
+      const dirY = lb.dy ?? 0;
+      const mag = Math.hypot(dirX, dirY) || 1;
+      let lx = lb.x + (dirX / mag) * 12 - (dirX < -0.25 ? tw : 0);
+      let ly = lb.y + (dirY / mag) * 10 - th * 0.5;
+      lx = Math.max(8, Math.min(W - tw - 8, lx));
+      ly = Math.max(46, Math.min(H - th - 10, ly));
+
+      for (let tries = 0; tries < 8; tries++) {
+        const clash = placed.some(b => !(lx + tw + 4 < b.x || lx - 4 > b.x + b.w || ly + th + 3 < b.y || ly - 3 > b.y + b.h));
+        if (!clash) break;
+        ly += (tries % 2 === 0 ? 22 : -22 * (Math.floor(tries / 2) + 1));
+        ly = Math.max(46, Math.min(H - th - 10, ly));
+      }
+      placed.push({ x: lx, y: ly, w: tw, h: th });
+
+      // Tiny leader connector if pushed away from tip
+      const cx = lx + tw * 0.5, cy = ly + th * 0.5;
+      if (Math.hypot(cx - lb.x, cy - lb.y) > 22) {
+        ctx.strokeStyle = lb.color;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(lb.x, lb.y);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.fillStyle = 'rgba(9, 17, 29, 0.86)';
+      ctx.strokeStyle = lb.color;
+      ctx.lineWidth = 1.1;
+      roundRect(ctx, lx, ly, tw, th, 5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = lb.color;
+      ctx.fillText(lb.text, lx + 6, ly + 13.5);
+    }
+    ctx.restore();
+  }
+
+  // ---------------------------------------------------------------------------
+  // 3. LEFT PANEL: TRAJECTORY MAP
+  // ---------------------------------------------------------------------------
+  const trajCanvas = document.getElementById('trajCanvas');
+  const trajCtx = trajCanvas.getContext('2d');
+  let trajMapper = null;
+
+  function lerpColor(c1, c2, t) {
+    const k = Math.max(0, Math.min(1, t));
+    return `rgb(${Math.round(c1[0]+(c2[0]-c1[0])*k)},${Math.round(c1[1]+(c2[1]-c1[1])*k)},${Math.round(c1[2]+(c2[2]-c1[2])*k)})`;
+  }
+  function heatColor(t) {
+    const k = Math.max(0, Math.min(1, t));
+    if (k < 0.33) return lerpColor([56, 189, 248], [52, 211, 153], k / 0.33);
+    if (k < 0.66) return lerpColor([52, 211, 153], [251, 191, 36], (k - 0.33) / 0.33);
+    return lerpColor([251, 191, 36], [248, 113, 113], (k - 0.66) / 0.34);
+  }
+
+  function drawTrajectory() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = trajCanvas.getBoundingClientRect();
+    if (rect.width < 10) return;
+    trajCanvas.width = Math.round(rect.width * dpr);
+    trajCanvas.height = Math.round(rect.height * dpr);
+    const ctx = trajCtx;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = rect.width, H = rect.height;
+    const tr = T();
+
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#102038');
+    bg.addColorStop(1, '#091322');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const activeSim = state.sims[state.method];
+    let minX = activeSim.stats.minX, maxX = activeSim.stats.maxX, maxYd = activeSim.stats.maxYd;
+    if (state.showGhosts) {
+      for (const k of ['snowplow', 'stem', 'parallel']) {
+        const s = state.sims[k];
+        minX = Math.min(minX, s.stats.minX);
+        maxX = Math.max(maxX, s.stats.maxX);
+        maxYd = Math.max(maxYd, s.stats.maxYd);
+      }
+    }
+    const padX = 28, padTop = 34, padBot = 36;
+    const scale = Math.min((W - padX * 2) / Math.max(12, maxX - minX + 4), (H - padTop - padBot) / Math.max(20, maxYd + 4));
+    const cx = W * 0.5;
+    const midWorldX = 0.5 * (minX + maxX);
+    const botWorldY = -1.5;
+
+    // Upward = moving downhill (+yd), screen-Left = skier's Left (+x), screen-Right = skier's Right (-x)
+    const toScreen = (wx, wy) => ({
+      x: cx - (wx - midWorldX) * scale,
+      y: H - padBot - (wy - botWorldY) * scale
+    });
+    trajMapper = { toScreen, scale };
+
+    // Grid & contours
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 189, 236, 0.08)';
+    ctx.lineWidth = 1;
+    for (let y = 0; y <= maxYd + 5; y += 5) {
+      const p = toScreen(midWorldX, y);
+      ctx.beginPath(); ctx.moveTo(10, p.y); ctx.lineTo(W - 10, p.y); ctx.stroke();
+      if (y % 10 === 0) {
+        ctx.fillStyle = 'rgba(148, 189, 236, 0.35)';
+        ctx.font = '10px -apple-system, sans-serif';
+        ctx.fillText(`-${(y * Math.sin(activeSim.alpha)).toFixed(0)}m`, 12, p.y - 3);
+      }
+    }
+    for (let x = -30; x <= 30; x += 5) {
+      const p = toScreen(x, 0);
+      if (p.x < 10 || p.x > W - 10) continue;
+      ctx.beginPath(); ctx.moveTo(p.x, 22); ctx.lineTo(p.x, H - 16); ctx.stroke();
+    }
+
+    ctx.strokeStyle = 'rgba(248, 113, 113, 0.25)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(cx, 24); ctx.lineTo(cx, H - 20); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(248, 113, 113, 0.78)';
+    ctx.font = '600 10.5px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(tr.fallLineMap(state.slopeDeg), cx, 16);
+    ctx.textAlign = 'left';
+    ctx.restore();
+
+    if (state.showGhosts) {
+      for (const k of ['snowplow', 'stem', 'parallel']) {
+        if (k === state.method) continue;
+        const sim = state.sims[k];
+        ctx.save();
+        ctx.strokeStyle = METHOD_META[k].ghostColor;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        sim.frames.forEach((f, idx) => {
+          const p = toScreen(f.supX, f.supY);
+          if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const last = sim.frames[sim.frames.length - 1];
+        const lp = toScreen(last.supX, last.supY);
+        ctx.fillStyle = METHOD_META[k].color;
+        ctx.globalAlpha = 0.65;
+        ctx.font = '600 10px -apple-system, sans-serif';
+        ctx.fillText(tr.methodShort[k], lp.x + 6, lp.y + 3);
+        ctx.restore();
+      }
+    }
+
+    const frames = activeSim.frames;
+    ctx.save();
+    for (let i = 1; i < frames.length; i++) {
+      const f0 = frames[i - 1], f1 = frames[i];
+      if (f1.skidDeg > 4.2) {
+        const p0 = toScreen(f0.supX, f0.supY), p1 = toScreen(f1.supX, f1.supY);
+        ctx.strokeStyle = `rgba(226, 240, 255, ${Math.min(0.30, (f1.skidDeg - 3) / 48).toFixed(2)})`;
+        ctx.lineWidth = Math.max(4, Math.min(17, f1.skidDeg * 0.7));
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    const drawTrack = (keyX, keyY, isLeft) => {
+      for (let i = 1; i < frames.length; i++) {
+        const f0 = frames[i - 1], f1 = frames[i];
+        const p0 = toScreen(f0[keyX], f0[keyY]), p1 = toScreen(f1[keyX], f1[keyY]);
+        ctx.strokeStyle = state.trajColorMode === 'speed' ? heatColor((f1.v - 3) / 9.5)
+                        : state.trajColorMode === 'gforce' ? heatColor((f1.gForce - 0.95) / 0.85)
+                        : METHOD_META[state.method].trackColor;
+        ctx.lineWidth = 1.4 + (isLeft ? f1.weightL : f1.weightR) * 2.2;
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+      }
+    };
+    drawTrack('skiLX', 'skiLY', true);
+    drawTrack('skiRX', 'skiRY', false);
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    frames.forEach((f, idx) => {
+      const p = toScreen(f.x, f.yd);
+      if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // Key marker dots + START badge at bottom
+    const startPt = toScreen(frames[0].supX, frames[0].supY);
+    ctx.save();
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.9)';
+    ctx.font = '700 10px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(tr.startLabel, startPt.x, Math.min(H - 10, startPt.y + 16));
+    ctx.textAlign = 'left';
+    ctx.restore();
+
+    const markers = [
+      { idx: Math.round(frames.length * 0.25), label: tr.fallLineShort },
+      { idx: Math.round(frames.length * 0.37), label: tr.peakShort },
+      { idx: Math.round(frames.length * 0.50), label: tr.transShort },
+      { idx: Math.round(frames.length * 0.75), label: tr.fallLineShort }
+    ];
+    ctx.save();
+    for (const m of markers) {
+      const f = frames[m.idx];
+      const p = toScreen(f.supX, f.supY);
+      ctx.fillStyle = 'rgba(9, 17, 29, 0.88)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.82)';
+      ctx.font = '10px -apple-system, sans-serif';
+      const tw = ctx.measureText(m.label).width;
+      const offX = p.x <= cx ? -tw - 8 : 8;
+      ctx.fillText(m.label, Math.max(8, Math.min(W - tw - 8, p.x + offX)), p.y + 3);
+    }
+    ctx.restore();
+
+    // Active skier marker (clean: skis + COM dot, pointing UPWARD along moving direction)
+    const cur = frames[state.frameIdx];
+    const pCom = toScreen(cur.x, cur.yd);
+    const pSup = toScreen(cur.supX, cur.supY);
+
+    ctx.save();
+    const grad = ctx.createRadialGradient(pSup.x, pSup.y, 2, pSup.x, pSup.y, 22);
+    grad.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
+    grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(pSup.x, pSup.y, 22, 0, Math.PI * 2); ctx.fill();
+
+    const drawMiniSki = (wx, wy, yaw, isOutside) => {
+      const p = toScreen(wx, wy);
+      const ang = cur.beta + yaw;
+      // Forward vector in world: (+sin(ang), +cos(ang)) -> in upward-moving screen: (-sin(ang), -cos(ang))
+      const dx = -Math.sin(ang) * 11, dy = -Math.cos(ang) * 11;
+      ctx.strokeStyle = isOutside ? '#fb923c' : '#e2e8f0';
+      ctx.lineWidth = isOutside ? 3.2 : 2.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(p.x - dx, p.y - dy); ctx.lineTo(p.x + dx, p.y + dy); ctx.stroke();
+    };
+    drawMiniSki(cur.skiLX, cur.skiLY, cur.yawL, cur.outsideSki === 'left');
+    drawMiniSki(cur.skiRX, cur.skiRY, cur.yawR, cur.outsideSki === 'right');
+
+    ctx.fillStyle = '#facc15';
+    ctx.strokeStyle = '#09111d';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(pCom.x, pCom.y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    const barM = 5, barPx = barM * scale;
+    ctx.strokeStyle = 'rgba(184,203,224,0.6)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(W - 14 - barPx, H - 14); ctx.lineTo(W - 14, H - 14); ctx.stroke();
+    ctx.fillStyle = 'rgba(184,203,224,0.78)';
+    ctx.font = '10px -apple-system, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${barM} m`, W - 14, H - 18);
+    ctx.restore();
+  }
+
+  // ---------------------------------------------------------------------------
+  // 4. CENTER TOP: 3D FORCE & BODY BALANCE VIEW (FORCES ONLY — ZERO v/a CLUTTER)
+  // ---------------------------------------------------------------------------
+  const sceneCanvas = document.getElementById('sceneCanvas');
+  const sceneCtx = sceneCanvas.getContext('2d');
+
+  function draw3DScene() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = sceneCanvas.getBoundingClientRect();
+    if (rect.width < 10) return;
+    sceneCanvas.width = Math.round(rect.width * dpr);
+    sceneCanvas.height = Math.round(rect.height * dpr);
+    const ctx = sceneCtx;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = rect.width, H = rect.height;
+    const tr = T();
+
+    const sim = state.sims[state.method];
+    const f = sim.frames[state.frameIdx];
+    const basis = getSkierBasis(f, sim.alpha);
+    const cam = buildCamera(state.viewMode, basis, state.orbit, W, H);
+
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0f2038');
+    bg.addColorStop(0.55, '#0c182b');
+    bg.addColorStop(1, '#07101d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const proj = (l, t, n) => cam.project(localToWorld(basis, l, t, n));
+    const projW = (p) => cam.project(p);
+
+    // Snow patch
+    const patchSize = 2.6;
+    const corners = [
+      proj(-patchSize, -patchSize, 0), proj(patchSize, -patchSize, 0),
+      proj(patchSize, patchSize, 0), proj(-patchSize, patchSize, 0)
+    ];
+    if (corners.every(Boolean)) {
+      ctx.save();
+      const sGrad = ctx.createLinearGradient(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+      sGrad.addColorStop(0, 'rgba(186, 224, 255, 0.14)');
+      sGrad.addColorStop(0.5, 'rgba(219, 238, 255, 0.20)');
+      sGrad.addColorStop(1, 'rgba(148, 197, 245, 0.11)');
+      ctx.fillStyle = sGrad;
+      ctx.beginPath();
+      ctx.moveTo(corners[0].x, corners[0].y);
+      for (let k = 1; k < 4; k++) ctx.lineTo(corners[k].x, corners[k].y);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.26)';
+      ctx.lineWidth = 1.2; ctx.stroke();
+
+      const scrollOff = ((f.t * f.v) % 0.65);
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.09)';
+      ctx.lineWidth = 1;
+      for (let g = -2.4; g <= 2.41; g += 0.6) {
+        const a1 = proj(g, -patchSize, 0), a2 = proj(g, patchSize, 0);
+        if (a1 && a2) { ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.stroke(); }
+        const tg = g - scrollOff;
+        if (tg >= -patchSize && tg <= patchSize) {
+          const b1 = proj(-patchSize, tg, 0), b2 = proj(patchSize, tg, 0);
+          if (b1 && b2) { ctx.beginPath(); ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.stroke(); }
+        }
+      }
+
+      if (state.viewMode === 'side' && !state.orbit.customActive) {
+        const tHoriz = vNorm([basis.tHat[0], basis.tHat[1], 0]);
+        const pH1 = projW(vScale(tHoriz, -2.2)), pH2 = projW(vScale(tHoriz, 2.2));
+        if (pH1 && pH2) {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+          ctx.setLineDash([5, 4]); ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.moveTo(pH1.x, pH1.y); ctx.lineTo(pH2.x, pH2.y); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.8)';
+          ctx.font = '600 11px -apple-system, sans-serif';
+          const effSlope = Math.asin(Math.sin(sim.alpha) * Math.cos(f.beta)) * RAD;
+          ctx.fillText(tr.horizRef(state.slopeDeg, effSlope.toFixed(1)), Math.max(12, pH1.x + 6), Math.max(66, pH1.y - 6));
+        }
+      }
+      ctx.restore();
+    }
+
+    // Skis
+    const halfStance = f.halfStance;
+    const skiLen = 1.62, skiHalfW = 0.055;
+    function buildSkiMesh(latOffset, yaw, roll, isOutside) {
+      const sy = Math.sin(yaw), cy = Math.cos(yaw);
+      const sr = Math.sin(roll), cr = Math.cos(roll);
+      const centerLift = skiHalfW * Math.abs(sr) + 0.012;
+      const pt = (along, across, thick = 0) => localToWorld(
+        basis,
+        latOffset + along * sy + across * cr * cy + thick * sr * cy,
+        along * cy - across * cr * sy - thick * sr * sy,
+        centerLift - across * sr + thick * cr
+      );
+      const biting = roll >= 0 ? +1 : -1;
+      return {
+        poly: [
+          pt(-skiLen*0.48, +skiHalfW), pt(0, +skiHalfW*0.80), pt(+skiLen*0.44, +skiHalfW*1.05),
+          pt(+skiLen*0.52, 0, 0.055),
+          pt(+skiLen*0.44, -skiHalfW*1.05), pt(0, -skiHalfW*0.80), pt(-skiLen*0.48, -skiHalfW)
+        ],
+        edge: [pt(-skiLen*0.46, biting*skiHalfW), pt(0, biting*skiHalfW*0.80), pt(+skiLen*0.44, biting*skiHalfW*1.05)],
+        bootBase: pt(-0.02, 0, 0.03),
+        isOutside
+      };
+    }
+
+    const skiLeft  = buildSkiMesh(+halfStance, f.yawL, f.rollL, f.outsideSki === 'left');
+    const skiRight = buildSkiMesh(-halfStance, f.yawR, f.rollR, f.outsideSki === 'right');
+
+    // Snow spray
+    const sprayIntensity = Math.min(1, (f.skidDeg / 20) * (f.v / 6) + (Math.abs(f.F_edge) / (f.G * 1.4)) * 0.45);
+    if (sprayIntensity > 0.12) {
+      ctx.save();
+      const count = Math.round(12 + sprayIntensity * 22);
+      const sprayDir = f.turnSign < 0 ? +1 : -1;
+      for (let s = 0; s < count; s++) {
+        const r1 = (Math.sin(s * 12.9898 + f.i * 0.37) * 43758.5453) % 1;
+        const r2 = (Math.sin(s * 78.233 + f.i * 0.51) * 23421.631) % 1;
+        const u1 = Math.abs(r1), u2 = Math.abs(r2);
+        const sp = proj(sprayDir * (halfStance + 0.08 + u1 * (0.32 + sprayIntensity * 0.5)), -0.25 - u2 * 0.9, 0.03 + Math.sin(u1 * Math.PI) * 0.25 * sprayIntensity);
+        if (sp) {
+          ctx.fillStyle = `rgba(226, 242, 255, ${(0.16 + (1 - u1) * 0.38 * sprayIntensity).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, Math.max(1.2, (1.4 + u2 * 2.5) * (sp.scale / 110)), 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    for (const sk of [skiLeft, skiRight].sort((a, b) => ((projW(b.bootBase)?.z ?? 0) - (projW(a.bootBase)?.z ?? 0)))) {
+      const pts = sk.poly.map(projW);
+      if (pts.some(p => !p)) continue;
+      ctx.save();
+      ctx.fillStyle = sk.isOutside ? '#1e3a5f' : '#162944';
+      ctx.strokeStyle = sk.isOutside ? '#7dd3fc' : '#64748b';
+      ctx.lineWidth = sk.isOutside ? 2.0 : 1.4;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      const ePts = sk.edge.map(projW);
+      if (ePts.every(Boolean)) {
+        ctx.strokeStyle = sk.isOutside ? '#fb923c' : '#38bdf8';
+        ctx.lineWidth = sk.isOutside ? 3.2 : 2.0;
+        ctx.beginPath(); ctx.moveTo(ePts[0].x, ePts[0].y); ctx.quadraticCurveTo(ePts[1].x, ePts[1].y, ePts[2].x, ePts[2].y); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Articulated Skier
+    const supLat = halfStance * (f.weightL - f.weightR) * 0.65;
+    const comL = supLat + f.comLatOffset, comT = 0.06, comN = f.comHeight;
+    const leanSign = f.thetaCom >= 0 ? 1 : -1;
+    const pelvisLean = leanSign * (Math.abs(f.thetaCom) + f.angulation * 0.85);
+    const torsoLean = f.thetaCom - leanSign * f.angulation * 0.65;
+
+    const pelvisH = 0.88 * Math.cos(Math.abs(pelvisLean) * 0.92);
+    const pelvisL = supLat + 0.88 * Math.sin(pelvisLean);
+    const pelvisT = -0.02;
+    const kneeH = 0.47 * Math.cos(Math.abs(pelvisLean) * 0.95);
+    const kneeShiftL = 0.48 * Math.sin(pelvisLean);
+
+    const kneeL_pos = localToWorld(basis, +halfStance * 0.92 + kneeShiftL, 0.14, kneeH);
+    const kneeR_pos = localToWorld(basis, -halfStance * 0.92 + kneeShiftL, 0.14, kneeH);
+    const hipC_pos  = localToWorld(basis, pelvisL, pelvisT, pelvisH);
+    const hipL_pos  = localToWorld(basis, pelvisL + 0.14 * Math.cos(torsoLean), pelvisT, pelvisH - 0.14 * Math.sin(torsoLean));
+    const hipR_pos  = localToWorld(basis, pelvisL - 0.14 * Math.cos(torsoLean), pelvisT, pelvisH + 0.14 * Math.sin(torsoLean));
+
+    const torsoLen = 0.52;
+    const shC_L = pelvisL + torsoLen * Math.sin(torsoLean);
+    const shC_N = pelvisH + torsoLen * Math.cos(torsoLean);
+    const shC_T = pelvisT + 0.17;
+    const shYaw = -f.beta * 0.16;
+    const shL_pos = localToWorld(basis, shC_L + 0.21 * Math.cos(torsoLean * 0.45), shC_T + 0.21 * Math.sin(shYaw), shC_N - 0.21 * Math.sin(torsoLean * 0.35));
+    const shR_pos = localToWorld(basis, shC_L - 0.21 * Math.cos(torsoLean * 0.45), shC_T - 0.21 * Math.sin(shYaw), shC_N + 0.21 * Math.sin(torsoLean * 0.35));
+    const neck_pos = localToWorld(basis, shC_L, shC_T + 0.02, shC_N + 0.04);
+    const head_pos = localToWorld(basis, shC_L + 0.15 * Math.sin(torsoLean * 0.5), shC_T + 0.06, shC_N + 0.21);
+    const handL_pos = localToWorld(basis, shC_L + 0.36, shC_T + 0.34, shC_N - 0.18);
+    const handR_pos = localToWorld(basis, shC_L - 0.36, shC_T + 0.34, shC_N - 0.18);
+    const poleTipL = localToWorld(basis, shC_L + 0.48, shC_T - 0.16, 0.08);
+    const poleTipR = localToWorld(basis, shC_L - 0.48, shC_T - 0.16, 0.08);
+
+    const comWorld = localToWorld(basis, comL, comT, comN);
+    const supWorld = localToWorld(basis, supLat, 0, 0);
+
+    const limbs = [
+      { a: handL_pos, b: poleTipL, w: 1.5, col: '#94a3b8' },
+      { a: handR_pos, b: poleTipR, w: 1.5, col: '#94a3b8' },
+      { a: skiLeft.bootBase,  b: kneeL_pos, w: 7.2, col: f.outsideSki === 'left' ? '#fb923c' : '#38bdf8' },
+      { a: skiRight.bootBase, b: kneeR_pos, w: 7.2, col: f.outsideSki === 'right' ? '#fb923c' : '#38bdf8' },
+      { a: kneeL_pos, b: hipL_pos, w: 8.6, col: '#1e3a5f' },
+      { a: kneeR_pos, b: hipR_pos, w: 8.6, col: '#1e3a5f' },
+      { a: hipL_pos,  b: hipR_pos, w: 8.0, col: '#294872' },
+      { a: hipC_pos,  b: neck_pos, w: 14.0, col: '#e2e8f0' },
+      { a: shL_pos,   b: shR_pos,  w: 9.0, col: '#f8fafc' },
+      { a: shL_pos,   b: handL_pos, w: 5.2, col: '#cbd5e1' },
+      { a: shR_pos,   b: handR_pos, w: 5.2, col: '#cbd5e1' }
+    ].sort((u, v) => ((projW(vScale(vAdd(v.a, v.b), 0.5))?.z ?? 0) - (projW(vScale(vAdd(u.a, u.b), 0.5))?.z ?? 0)));
+
+    const jPts = [hipL_pos, hipR_pos, shR_pos, shL_pos].map(projW);
+    if (jPts.every(Boolean)) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(226, 238, 250, 0.85)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(jPts[0].x, jPts[0].y);
+      for (let k = 1; k < 4; k++) ctx.lineTo(jPts[k].x, jPts[k].y);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const seg of limbs) {
+      const pa = projW(seg.a), pb = projW(seg.b);
+      if (!pa || !pb) continue;
+      const sc = 0.5 * (pa.scale + pb.scale) / 115;
+      ctx.save();
+      ctx.strokeStyle = seg.col;
+      ctx.lineWidth = Math.max(1.5, seg.w * sc);
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+      ctx.restore();
+    }
+
+    const pHead = projW(head_pos);
+    if (pHead) {
+      const r = Math.max(5.5, 11.5 * (pHead.scale / 115));
+      ctx.save();
+      ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(pHead.x, pHead.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      const gogPos = projW(vAdd(head_pos, vScale(basis.tHat, 0.08)));
+      if (gogPos && gogPos.z < pHead.z + 0.02) {
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath(); ctx.ellipse(gogPos.x, gogPos.y, r * 0.72, r * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Angle guides & COM equilibrium line
+    const pCom = projW(comWorld), pSup = projW(supWorld);
+    const labels = [];
+
+    function draw3DVec(originW, vecW, color, label, dashed = false, lw = 2.9) {
+      if (vLen(vecW) < 0.04) return;
+      const endW = vAdd(originW, vecW);
+      const p0 = projW(originW), p1 = projW(endW);
+      if (!p0 || !p1) return;
+      if (Math.hypot(p1.x - p0.x, p1.y - p0.y) < 10) return; // skip severely foreshortened arrows pointing straight at camera!
+      ctx.save();
+      if (dashed) ctx.setLineDash([5, 4]);
+      draw2DArrow(ctx, p0.x, p0.y, p1.x, p1.y, color, lw, 8.5);
+      ctx.restore();
+      if (label) {
+        labels.push({ x: p1.x, y: p1.y, dx: p1.x - p0.x, dy: p1.y - p0.y, text: label, color });
+      }
+    }
+
+    if (state.forceLayers.angles && pCom && pSup) {
+      const pNormTop = projW(vAdd(supWorld, vScale(basis.en, 1.32)));
+      if (pNormTop) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 189, 236, 0.45)';
+        ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(pSup.x, pSup.y); ctx.lineTo(pNormTop.x, pNormTop.y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(184, 203, 224, 0.75)';
+        ctx.font = '10px -apple-system, sans-serif';
+        ctx.fillText(tr.snowNormal, pNormTop.x + 5, pNormTop.y);
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.8)';
+      ctx.setLineDash([3, 3]); ctx.lineWidth = 1.9;
+      ctx.beginPath(); ctx.moveTo(pSup.x, pSup.y); ctx.lineTo(pCom.x, pCom.y); ctx.stroke();
+      ctx.restore();
+
+      if ((state.viewMode === 'rear' || state.viewMode === 'front') && !state.orbit.customActive && Math.abs(f.thetaCom) > 0.04 && pNormTop) {
+        ctx.save();
+        const aNorm = Math.atan2(pNormTop.y - pSup.y, pNormTop.x - pSup.x);
+        const aCom  = Math.atan2(pCom.y - pSup.y, pCom.x - pSup.x);
+        let diff = aCom - aNorm;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(pSup.x, pSup.y, 48, aNorm, aNorm + diff, diff < 0); ctx.stroke();
+        const midA = aNorm + diff * 0.5;
+        ctx.fillStyle = '#fde047'; ctx.font = '700 11px -apple-system, sans-serif';
+        ctx.fillText(`θ=${(Math.abs(f.thetaCom)*RAD).toFixed(1)}°`, pSup.x + Math.cos(midA) * 62 - 18, pSup.y + Math.sin(midA) * 62);
+        ctx.restore();
+      }
+
+      const outSki = f.outsideSki === 'left' ? skiLeft : skiRight;
+      const pOutBoot = projW(outSki.bootBase);
+      if (pOutBoot) {
+        ctx.save();
+        const txt = tr.outEdgeLabel((f.edgeOutRad * RAD).toFixed(1));
+        ctx.font = '700 11px -apple-system, sans-serif';
+        const tw = ctx.measureText(txt).width + 12;
+        const bx = Math.max(8, Math.min(W - tw - 8, pOutBoot.x + (f.outsideSki === 'left' ? -tw - 18 : 18)));
+        const by = Math.min(H - 26, pOutBoot.y + 10);
+        ctx.fillStyle = 'rgba(9, 17, 29, 0.85)';
+        ctx.strokeStyle = 'rgba(251, 146, 60, 0.78)';
+        ctx.lineWidth = 1.1;
+        roundRect(ctx, bx, by, tw, 20, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fdba74';
+        ctx.fillText(txt, bx + 6, by + 14);
+        ctx.restore();
+      }
+    }
+
+    // ONLY FORCES in this 3D stage — clean, view-aware, zero v/a cramping!
+    const forceScale = 1.25 / (state.mass * G_ACC);
+    const isFrontal = (state.viewMode === 'rear' || state.viewMode === 'front') && !state.orbit.customActive;
+    const isSide = state.viewMode === 'side' && !state.orbit.customActive;
+
+    // 1. Gravity
+    if (state.forceLayers.grav) {
+      draw3DVec(comWorld, [0, 0, -f.G * forceScale], '#f87171', tr.vecG(f.G.toFixed(0)), false, 3.0);
+      if (isSide) {
+        draw3DVec(comWorld, vScale(basis.tHat, f.Gt * forceScale), '#fca5a5', tr.vecGt(f.Gt.toFixed(0)), true, 1.9);
+        draw3DVec(comWorld, vScale(basis.en, -f.Gp * forceScale), '#fca5a5', tr.vecGp(f.Gp.toFixed(0)), true, 1.9);
+      } else if (isFrontal && Math.abs(f.Gl) > 35) {
+        draw3DVec(comWorld, vScale(basis.lHat, f.Gl * forceScale), '#fca5a5', tr.vecGl(Math.abs(f.Gl).toFixed(0)), true, 1.8);
+      }
+    }
+
+    // 2. Snow Normal N & Lateral Edge Force F_edge
+    if (state.forceLayers.snow) {
+      draw3DVec(supWorld, vScale(basis.en, f.N * forceScale), '#4ade80', tr.vecN(f.N.toFixed(0)), false, 2.8);
+      if (!isSide && Math.abs(f.F_edge) > 15) {
+        draw3DVec(supWorld, vScale(basis.lHat, f.F_edge * forceScale), '#fb923c', tr.vecFe(Math.abs(f.F_edge).toFixed(0)), false, 3.1);
+      }
+    }
+
+    // 3. Resultant Snow Reaction R_perp (shown cleanly in Rear/Front/Orbit where F_edge is visible)
+    if (state.forceLayers.resultant && !isSide) {
+      const vecR = vAdd(vScale(basis.en, f.N * forceScale), vScale(basis.lHat, f.F_edge * forceScale));
+      draw3DVec(supWorld, vecR, '#fde047', tr.vecR(f.R_perp.toFixed(0), f.gForce.toFixed(2)), true, 2.3);
+    }
+
+    // 4. Drag / Braking (clearly visible in Side & Orbit; skipped in straight Rear/Front where it points straight into camera)
+    if (state.forceLayers.drag && !isFrontal) {
+      const snowBrake = f.F_skid + f.F_glide;
+      draw3DVec(supWorld, vScale(basis.tHat, -snowBrake * forceScale * 1.5), '#f472b6', tr.vecSnowDrag(snowBrake.toFixed(0)), false, 2.8);
+      if (f.F_air > 8) {
+        draw3DVec(comWorld, vScale(basis.tHat, -f.F_air * forceScale * 2.2), '#f9a8d4', tr.vecAirDrag(f.F_air.toFixed(0)), true, 1.9);
+      }
+    }
+
+    // Glowing COM Sphere
+    if (state.forceLayers.angles && pCom) {
+      ctx.save();
+      const glow = ctx.createRadialGradient(pCom.x, pCom.y, 1, pCom.x, pCom.y, 15);
+      glow.addColorStop(0, 'rgba(250, 204, 21, 0.95)');
+      glow.addColorStop(0.45, 'rgba(250, 204, 21, 0.35)');
+      glow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(pCom.x, pCom.y, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#09111d'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(pCom.x, pCom.y, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    drawCleanLabels(ctx, labels, W, H);
+
+    // HUD
+    const turnDir = f.turnSign < 0 ? tr.rightTurn : tr.leftTurn;
+    const outName = f.outsideSki === 'left' ? tr.leftSki : tr.rightSki;
+    const outPct = Math.round((f.outsideSki === 'left' ? f.weightL : f.weightR) * 100);
+    document.getElementById('hudPhase').textContent = `${tr.methodShort[state.method]} · ${turnDir} · ${tr.phases[f.phaseCode]}`;
+    const rText = Number.isFinite(f.radius) ? `R = ${f.radius.toFixed(1)} m` : tr.straightTransition;
+    document.getElementById('hudTurnInfo').textContent = tr.hudTurnInfo(outName, outPct, rText);
+  }
+
+  // ---------------------------------------------------------------------------
+  // 5. CENTER BOTTOM: DEDICATED TOP-DOWN KINEMATICS VIEW (v, a_t, a_c, a, γ, R)
+  // ---------------------------------------------------------------------------
+  const kinCanvas = document.getElementById('kinCanvas');
+  const kinCtx = kinCanvas.getContext('2d');
+
+  function drawTopDownKinematics() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = kinCanvas.getBoundingClientRect();
+    if (rect.width < 10) return;
+    kinCanvas.width = Math.round(rect.width * dpr);
+    kinCanvas.height = Math.round(rect.height * dpr);
+    const ctx = kinCtx;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = rect.width, H = rect.height;
+    const tr = T();
+
+    const sim = state.sims[state.method];
+    const f = sim.frames[state.frameIdx];
+
+    // Background
+    const bg = ctx.createRadialGradient(W * 0.36, H * 0.52, 10, W * 0.36, H * 0.52, W * 0.7);
+    bg.addColorStop(0, '#132642');
+    bg.addColorStop(1, '#081120');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Coordinate mapping for Top-Down slope plane:
+    // Center of diagram on left-center (gives clean room for right-side kinematics HUD card!)
+    const infoBoxW = Math.min(205, W * 0.36);
+    const cx = (W - infoBoxW) * 0.50;
+    const cy = H * 0.55;
+    const pxPerM = Math.min(H * 0.36, (W - infoBoxW) * 0.22);
+
+    // In Top-Down view aligned with velocity UP:
+    //   +tHat (velocity) => UP (-Y on screen)
+    //   +lHat (skier's LEFT) => LEFT (-X on screen)
+    //   +rHat (skier's RIGHT) => RIGHT (+X on screen)
+    const toXY = (l, t) => ({ x: cx - l * pxPerM, y: cy - t * pxPerM });
+
+    // Scrolling snow grid lines
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 189, 236, 0.08)';
+    ctx.lineWidth = 1;
+    const gridStep = 0.5 * pxPerM;
+    const scrollPx = ((f.t * f.v) % 0.5) * pxPerM;
+    for (let x = cx % gridStep; x < W - infoBoxW - 10; x += gridStep) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = (cy + scrollPx) % gridStep; y < H; y += gridStep) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W - infoBoxW - 10, y); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(34, 211, 238, 0.72)';
+    ctx.font = '600 10.5px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(tr.kinHeadingUp, cx, 15);
+    ctx.textAlign = 'left';
+    ctx.restore();
+
+    // Local Turn Curvature Arc (shows path curving left or right + center direction!)
+    if (state.kinLayers.arc) {
+      ctx.save();
+      if (Number.isFinite(f.radius) && f.radius < 85) {
+        const rPx = Math.max(46, Math.min(260, f.radius * pxPerM * 0.38));
+        // kappa > 0 => turning LEFT (-X on screen), center at cx - rPx
+        // kappa < 0 => turning RIGHT (+X on screen), center at cx + rPx
+        const side = f.kappa >= 0 ? -1 : 1;
+        const arcCx = cx + side * rPx;
+        const startA = side < 0 ? -0.45 : Math.PI - 0.45;
+        const endA   = side < 0 ?  0.45 : Math.PI + 0.45;
+        ctx.strokeStyle = 'rgba(148, 189, 236, 0.36)';
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(arcCx, cy, rPx, startA, endA);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Radius tick pointing toward turn center
+        const tickX = cx + side * Math.min(72, rPx * 0.48);
+        ctx.strokeStyle = 'rgba(148, 189, 236, 0.42)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tickX, cy); ctx.stroke();
+        ctx.fillStyle = 'rgba(184, 203, 224, 0.85)';
+        ctx.font = '600 10px -apple-system, sans-serif';
+        ctx.textAlign = side < 0 ? 'right' : 'left';
+        ctx.fillText(tr.kinTurnCenter(f.radius.toFixed(1)), tickX + side * 4, cy + 14);
+        ctx.textAlign = 'left';
+      } else {
+        ctx.fillStyle = 'rgba(148, 189, 236, 0.65)';
+        ctx.font = '600 10.5px -apple-system, sans-serif';
+        ctx.fillText(tr.kinStraight, 12, H - 12);
+      }
+      ctx.restore();
+    }
+
+    // Mini Fall-Line Compass (top-left of canvas)
+    ctx.save();
+    const compX = 36, compY = 36;
+    ctx.fillStyle = 'rgba(9, 17, 29, 0.72)';
+    ctx.strokeStyle = 'rgba(148, 189, 236, 0.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(compX, compY, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // In velocity-up frame, fall line ed = cos(beta)*tHat - sin(beta)*lHat
+    // Screen vector: x = -l = +sin(beta), y = -t = -cos(beta)
+    const flDx = Math.sin(f.beta) * 16;
+    const flDy = -Math.cos(f.beta) * 16;
+    draw2DArrow(ctx, compX - flDx * 0.4, compY - flDy * 0.4, compX + flDx, compY + flDy, '#f87171', 2.0, 5.5);
+    ctx.fillStyle = '#fca5a5';
+    ctx.font = '600 9.5px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(tr.kinFallLine, compX, compY + 34);
+    ctx.textAlign = 'left';
+    ctx.restore();
+
+    // Draw Twin Skis from Top-Down (crystal clear V-wedge / Stem / Parallel!)
+    const supLat = f.halfStance * (f.weightL - f.weightR) * 0.65;
+    const drawTopSki = (latOff, yaw, isOutside, weightPct, label) => {
+      const p = toXY(latOff, 0);
+      const halfLenPx = 0.80 * pxPerM;
+      const halfWPx = 0.055 * pxPerM;
+      // Ski forward direction in (l, t): (sin(yaw), cos(yaw))
+      // In screen coords: dx = -sin(yaw), dy = -cos(yaw)
+      const angle = Math.atan2(-Math.sin(yaw), -Math.cos(yaw));
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(-yaw); // check: when yaw > 0 (tip points left, -X), rotate(-yaw) rotates -Y (up) toward -X (left)!
+      // Shadow / weight glow
+      if (isOutside) {
+        ctx.shadowColor = 'rgba(251, 146, 60, 0.45)';
+        ctx.shadowBlur = 12;
+      }
+      ctx.fillStyle = isOutside ? '#264773' : '#172b47';
+      ctx.strokeStyle = isOutside ? '#fb923c' : '#7dd3fc';
+      ctx.lineWidth = isOutside ? 2.4 : 1.6;
+      // Shaped carving ski silhouette
+      ctx.beginPath();
+      ctx.moveTo(-halfWPx, halfLenPx);
+      ctx.quadraticCurveTo(-halfWPx * 0.72, 0, -halfWPx * 1.08, -halfLenPx * 0.82);
+      ctx.quadraticCurveTo(0, -halfLenPx * 1.06, halfWPx * 1.08, -halfLenPx * 0.82);
+      ctx.quadraticCurveTo(halfWPx * 0.72, 0, halfWPx, halfLenPx);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Boot binding rectangle
+      ctx.fillStyle = isOutside ? '#fdba74' : '#94a3b8';
+      roundRect(ctx, -halfWPx * 0.78, -halfLenPx * 0.14, halfWPx * 1.56, halfLenPx * 0.32, 3);
+      ctx.fill();
+      ctx.restore();
+
+      // Label ski & load % cleanly below tail
+      const tailPt = toXY(latOff - 0.88 * Math.sin(yaw), -0.92 * Math.cos(yaw));
+      ctx.save();
+      ctx.fillStyle = isOutside ? '#fdba74' : '#94a3b8';
+      ctx.font = '700 10px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${label} ${Math.round(weightPct*100)}%`, tailPt.x, Math.min(H - 8, tailPt.y + 12));
+      ctx.restore();
+    };
+
+    drawTopSki(+f.halfStance, f.yawL, f.outsideSki === 'left', f.weightL, state.lang === 'zh' ? '左' : 'L');
+    drawTopSki(-f.halfStance, f.yawR, f.outsideSki === 'right', f.weightR, state.lang === 'zh' ? '右' : 'R');
+
+    // Draw Skid / Drift Angle γ arc on the outside ski!
+    if (state.kinLayers.skid) {
+      const outLat = f.outsideSki === 'left' ? +f.halfStance : -f.halfStance;
+      const outYaw = f.outsideSki === 'left' ? f.yawL : f.yawR;
+      const pOut = toXY(outLat, 0);
+      const lineLen = 0.96 * pxPerM;
+      ctx.save();
+      // Velocity reference line through outside ski
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
+      ctx.setLineDash([3, 3]); ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(pOut.x, pOut.y); ctx.lineTo(pOut.x, pOut.y - lineLen); ctx.stroke();
+      // Ski pointing line
+      ctx.strokeStyle = 'rgba(251, 146, 60, 0.85)';
+      ctx.beginPath();
+      ctx.moveTo(pOut.x, pOut.y);
+      ctx.lineTo(pOut.x - Math.sin(outYaw) * lineLen, pOut.y - Math.cos(outYaw) * lineLen);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (Math.abs(outYaw) > 0.025) {
+        const aVel = -Math.PI * 0.5;
+        const aSki = Math.atan2(-Math.cos(outYaw), -Math.sin(outYaw));
+        let dA = aSki - aVel;
+        while (dA > Math.PI) dA -= Math.PI * 2;
+        while (dA < -Math.PI) dA += Math.PI * 2;
+        ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.arc(pOut.x, pOut.y, 44, aVel, aVel + dA, dA < 0); ctx.stroke();
+        const midA = aVel + dA * 0.5;
+        ctx.fillStyle = '#fdba74'; ctx.font = '700 10.5px -apple-system, sans-serif';
+        ctx.fillText(tr.kinSkidLabel(f.skidDeg.toFixed(1)), pOut.x + Math.cos(midA) * 56 - 22, pOut.y + Math.sin(midA) * 56);
+      }
+      ctx.restore();
+    }
+
+    // Snow support point & COM projected dot (clearly shows COM inside the turn!)
+    const pSup = toXY(supLat, 0);
+    const pCom = toXY(supLat + f.comLatOffset, 0.06);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+    ctx.setLineDash([3, 3]); ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(pSup.x, pSup.y); ctx.lineTo(pCom.x, pCom.y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(148, 189, 236, 0.85)';
+    ctx.beginPath(); ctx.arc(pSup.x, pSup.y, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Draw Kinematics Vectors (v, a_t, a_c, net a) originating cleanly from COM!
+    const kLabels = [];
+    if (state.kinLayers.vel) {
+      const vPx = Math.min(92, Math.max(26, f.v * 7.8));
+      draw2DArrow(ctx, pCom.x, pCom.y, pCom.x, pCom.y - vPx, '#22d3ee', 3.2, 9);
+      kLabels.push({ x: pCom.x, y: pCom.y - vPx, dx: 0.4, dy: -1, text: `v ${f.v.toFixed(1)} m/s`, color: '#22d3ee' });
+    }
+
+    if (state.kinLayers.acc) {
+      const aScale = 7.2; // px per m/s^2
+      const acPx = Math.max(-96, Math.min(96, f.ac * aScale)); // +ac along +lHat => -X on screen!
+      const atPx = Math.max(-52, Math.min(52, f.at * aScale)); // +at along +tHat => -Y on screen!
+      const axEnd = pCom.x - acPx;
+      const ayEnd = pCom.y - atPx;
+
+      if (Math.abs(acPx) > 4) {
+        ctx.save(); ctx.setLineDash([4, 3]);
+        draw2DArrow(ctx, pCom.x, pCom.y, axEnd, pCom.y, '#c084fc', 2.2, 7);
+        ctx.restore();
+        kLabels.push({ x: axEnd, y: pCom.y, dx: -acPx, dy: 0.3, text: `a_c ${Math.abs(f.ac).toFixed(1)}`, color: '#c084fc' });
+      }
+      if (Math.abs(atPx) > 4) {
+        ctx.save(); ctx.setLineDash([4, 3]);
+        draw2DArrow(ctx, pCom.x, pCom.y, pCom.x, ayEnd, '#ddd6fe', 2.1, 7);
+        ctx.restore();
+        kLabels.push({ x: pCom.x, y: ayEnd, dx: -0.9, dy: -atPx, text: `a_t ${f.at >= 0 ? '+' : ''}${f.at.toFixed(1)}`, color: '#ddd6fe' });
+      }
+      if (Math.hypot(acPx, atPx) > 6) {
+        draw2DArrow(ctx, pCom.x, pCom.y, axEnd, ayEnd, '#a78bfa', 3.0, 8.5);
+        kLabels.push({ x: axEnd, y: ayEnd, dx: -acPx, dy: -atPx - 0.5, text: `a ${f.aMag.toFixed(1)} m/s²`, color: '#a78bfa' });
+      }
+    }
+
+    // COM dot on top
+    ctx.save();
+    ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#09111d'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(pCom.x, pCom.y, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    drawCleanLabels(ctx, kLabels, W - infoBoxW - 6, H);
+
+    // Right-side sleek Kinematics Summary Box inside Top-Down canvas
+    const bx = W - infoBoxW - 10, by = 12, bw = infoBoxW, bh = H - 24;
+    ctx.save();
+    ctx.fillStyle = 'rgba(9, 17, 29, 0.78)';
+    ctx.strokeStyle = 'rgba(148, 189, 236, 0.22)';
+    ctx.lineWidth = 1;
+    roundRect(ctx, bx, by, bw, bh, 9);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '700 11.5px -apple-system, sans-serif';
+    ctx.fillText(tr.kinBoxTitle, bx + 11, by + 20);
+
+    const stanceDeg = Math.abs((f.yawL - f.yawR) * RAD).toFixed(0);
+    const stanceStr = state.method === 'snowplow' ? tr.kinWedgeSnowplow(stanceDeg)
+                    : (state.method === 'stem' && f.stemFactor > 0.15) ? tr.kinWedgeStemOpen(stanceDeg)
+                    : tr.kinWedgeParallel;
+    const atState = f.at > 0.18 ? tr.kinStateAccel : f.at < -0.18 ? tr.kinStateBrake : tr.kinStateSteady;
+
+    const rows = [
+      { k: tr.kinSpeed, v: `${f.v.toFixed(2)} m/s (${(f.v*3.6).toFixed(1)} km/h)`, col: '#22d3ee' },
+      { k: tr.kinAt, v: `${f.at >= 0 ? '+' : ''}${f.at.toFixed(2)} m/s² · ${atState}`, col: '#ddd6fe' },
+      { k: tr.kinAc, v: `${Math.abs(f.ac).toFixed(2)} m/s²`, col: '#c084fc' },
+      { k: tr.kinSkid, v: `${f.skidDeg.toFixed(1)}°`, col: '#fb923c' },
+      { k: tr.kinWedge, v: stanceStr, col: '#facc15' }
+    ];
+
+    let ry = by + 44;
+    for (const r of rows) {
+      ctx.fillStyle = '#8fa7c4';
+      ctx.font = '500 10.5px -apple-system, sans-serif';
+      ctx.fillText(r.k, bx + 11, ry);
+      ctx.fillStyle = r.col;
+      ctx.font = '700 11.5px -apple-system, sans-serif';
+      ctx.fillText(r.v, bx + 11, ry + 15);
+      ry += 35;
+    }
+    ctx.restore();
+  }
+
+  // ---------------------------------------------------------------------------
+  // 6. SYNCHRONIZED CHARTS
+  // ---------------------------------------------------------------------------
+  const chartCanvas = document.getElementById('chartCanvas');
+  const chartCtx = chartCanvas.getContext('2d');
+
+  function drawChart() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = chartCanvas.getBoundingClientRect();
+    if (rect.width < 10) return;
+    chartCanvas.width = Math.round(rect.width * dpr);
+    chartCanvas.height = Math.round(rect.height * dpr);
+    const ctx = chartCtx;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = rect.width, H = rect.height;
+    const tr = T();
+
+    const sim = state.sims[state.method];
+    const frames = sim.frames;
+    const padL = 8, padR = 8, padT = 14, padB = 18;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+
+    ctx.fillStyle = '#0a1423';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.05)';
+    ctx.fillRect(padL, padT, plotW * 0.5, plotH);
+    ctx.fillStyle = 'rgba(251, 146, 60, 0.05)';
+    ctx.fillRect(padL + plotW * 0.5, padT, plotW * 0.5, plotH);
+
+    ctx.strokeStyle = 'rgba(148, 189, 236, 0.10)';
+    ctx.lineWidth = 1;
+    for (let k = 0; k <= 3; k++) {
+      const y = padT + (plotH * k) / 3;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    }
+
+    const drawSeries = (getter, maxVal, color, lw = 1.8) => {
+      ctx.strokeStyle = color; ctx.lineWidth = lw;
+      ctx.beginPath();
+      frames.forEach((f, idx) => {
+        const x = padL + (idx / (frames.length - 1)) * plotW;
+        const y = padT + plotH * (1 - Math.min(1, Math.max(0, getter(f) / maxVal)));
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    };
+
+    const maxV = Math.max(12, sim.stats.maxV * 1.15);
+    const maxFe = Math.max(600, sim.stats.maxFe * 1.15);
+    drawSeries(f => f.v, maxV, '#22d3ee', 2.0);
+    drawSeries(f => f.edgeOutRad * RAD, 72, '#fb923c', 1.8);
+    drawSeries(f => Math.abs(f.thetaCom) * RAD, 72, '#facc15', 1.7);
+    drawSeries(f => Math.abs(f.F_edge), maxFe, '#f472b6', 1.6);
+
+    const px = padL + (state.frameIdx / (frames.length - 1)) * plotW;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.82)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(px, padT - 4); ctx.lineTo(px, padT + plotH + 2); ctx.stroke();
+
+    ctx.fillStyle = 'rgba(148, 189, 236, 0.68)';
+    ctx.font = '10px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(tr.rightTurn, padL + plotW * 0.25, H - 4);
+    ctx.fillText(tr.transShort, padL + plotW * 0.50, H - 4);
+    ctx.fillText(tr.leftTurn, padL + plotW * 0.75, H - 4);
+    ctx.textAlign = 'left';
+  }
+
+  // ---------------------------------------------------------------------------
+  // 7. BILINGUAL COACHING & TELEMETRY
+  // ---------------------------------------------------------------------------
+  function getCoachingCopy(method, f) {
+    const tr = T();
+    const outName = f.outsideSki === 'left' ? tr.leftSki : tr.rightSki;
+    const inName = f.outsideSki === 'left' ? tr.rightSki : tr.leftSki;
+    const turnDir = f.turnSign < 0 ? tr.rightTurn : tr.leftTurn;
+    const outPct = Math.round((f.outsideSki === 'left' ? f.weightL : f.weightR) * 100);
+    const inPct = 100 - outPct;
+
+    if (state.lang === 'en') {
+      if (method === 'snowplow') {
+        if (f.phaseCode === 'transition') return {
+          title: `Snowplow · Centered Transition (${turnDir})`,
+          body: `Both skis hold a symmetric V-wedge on their inside edges. Weight is evenly split as you finish one turn and prepare for the next, keeping speed calm at ${(f.v*3.6).toFixed(1)} km/h.`,
+          tip: `Beginner tip: Stay tall-and-athletic with flexed ankles; avoid twisting your shoulders — get ready to press smoothly onto the new outside ski (${outName}).`
+        };
+        if (f.phaseCode === 'initiation') return {
+          title: `Snowplow · Outside-Ski Weight Shift (${turnDir})`,
+          body: `You shift ${outPct}% of your weight onto the ${outName}. Because its inside edge faces the turn center, its lateral snow-pushing force overcomes the ${inName}'s opposing inside edge, smoothly steering you into the turn.`,
+          tip: `Key physics: Snowplow turns come from asymmetric pressure (weight transfer), not forcing your upper body to twist!`
+        };
+        if (f.phaseCode === 'fallline') return {
+          title: `Snowplow · Speed Control at Fall Line (${turnDir})`,
+          body: `Down-slope gravity G_t peaks at ${f.Gt.toFixed(0)} N near the fall line. Your ${f.skidDeg.toFixed(0)}° skid/wedge angle generates ${f.F_skid.toFixed(0)} N of snow-plowing drag to prevent runaway speed.`,
+          tip: `Check the Top-Down view below: see the wide V-wedge and skid angle γ directly creating the braking force.`
+        };
+        return {
+          title: `Snowplow · Turn Finish & Peak Edge Load (${turnDir})`,
+          body: `Below the fall line, lateral gravity pulls you downhill, so the ${outName} must supply centripetal force AND resist gravity (F_edge = ${Math.abs(f.F_edge).toFixed(0)} N) while steering across the hill to slow down.`,
+          tip: `Notice in the 3D view: COM lean stays mild (${(Math.abs(f.thetaCom)*RAD).toFixed(1)}°), giving beginners high stability and confidence.`
+        };
+      }
+      if (method === 'stem') {
+        if (f.phaseCode === 'transition') return {
+          title: `Stem Christie · Release & Prepare Stem (${turnDir})`,
+          body: `Your previous parallel finish releases edge pressure. Skis flatten briefly before stepping the new outside ski (${outName}) out into a controlled stem.`,
+          tip: `Why Stem Christie works: it bridges Snowplow and Parallel — "wedge in for safety, match parallel out for flow."`
+        };
+        if (f.phaseCode === 'initiation') return {
+          title: `Stem Christie · Stemmed Entry (${turnDir})`,
+          body: `The outside ${outName} opens into an asymmetric half-wedge to bite the snow and control speed, while the unweighted ${inName} (${inPct}% load) trails lightly ready to match.`,
+          tip: `Look at the Top-Down panel: notice the asymmetric ski angles — far less drag than a full snowplow (${(f.v*3.6).toFixed(1)} km/h).`
+        };
+        if (f.phaseCode === 'fallline') return {
+          title: `Stem Christie · Matching Parallel at Fall Line (${turnDir})`,
+          body: `As the ${outName} takes ${outPct}% of your weight and locks onto the arc, the unweighted ${inName} naturally glides parallel alongside it and skidding drops quickly.`,
+          tip: `Beginner tip: Don't force the inside ski together — commit weight to the ${outName} and the light inside ski matches effortlessly!`
+        };
+        return {
+          title: `Stem Christie · Parallel Carved Finish (${turnDir})`,
+          body: `Both skis are now parallel on matching edges (outside edge ${(f.edgeOutRad*RAD).toFixed(1)}°), cutting cleaner tracks with ${f.gForce.toFixed(2)} G of support force.`,
+          tip: `Look at the Rear Chase view: you can already see clear hip/knee angulation (${(f.angulation*RAD).toFixed(1)}°) — the foundation of Parallel skiing.`
+        };
+      }
+      // Parallel EN
+      if (f.phaseCode === 'transition') return {
+        title: `Parallel · Simultaneous Edge Switch & COM Crossover (${turnDir})`,
+        body: `Your COM path (dashed gold on the map) crosses straight over the ski tracks as both skis roll flat onto the new edges, creating a brief light/unweighted feeling (${f.gForce.toFixed(2)} G).`,
+        tip: `Watch the trajectory map: in parallel carving, skis swing around the outside of your COM path and cross under you at every edge change.`
+      };
+      if (f.phaseCode === 'initiation') return {
+        title: `Parallel · Simultaneous Edging & Lean In (${turnDir})`,
+        body: `Both skis stay strictly parallel with minimal skidding (γ = ${f.skidDeg.toFixed(1)}°) at ${(f.v*3.6).toFixed(1)} km/h. Above the fall line, gravity actually assists your turn inward.`,
+        tip: `Carving geometry: tipping the ski on edge flexes its sidecut into an arc R ≈ R_sc·cosφ (currently ${f.rCarveTheory.toFixed(1)} m).`
+      };
+      if (f.phaseCode === 'fallline') return {
+        title: `Parallel · High-Speed Fall Line Carve (${turnDir})`,
+        body: `Down-slope gravity (${f.Gt.toFixed(0)} N) exceeds drag (${f.F_drag_total.toFixed(0)} N) so you accelerate while centripetal acceleration climbs to ${Math.abs(f.ac).toFixed(1)} m/s².`,
+        tip: `Check both center panels: Top-Down shows strong inward a_c while the 3D view shows your body leaning ${(Math.abs(f.thetaCom)*RAD).toFixed(1)}° to balance torque.`
+      };
+      return {
+        title: `Parallel · High-G Carved Apex (${turnDir})`,
+        body: `Below the fall line hits peak loading: outside edge reaches ${(f.edgeOutRad*RAD).toFixed(1)}°, edge force peaks at ${Math.abs(f.F_edge).toFixed(0)} N, and your legs feel ${f.gForce.toFixed(2)} G (${f.R_perp.toFixed(0)} N)!`,
+        tip: `Notice angulation (${(f.angulation*RAD).toFixed(1)}°): hips drive inside while the torso counter-balances slightly outward so resultant R_⊥ passes directly through COM.`
+      };
+    }
+
+    // Chinese coaching
+    if (method === 'snowplow') {
+      if (f.phaseCode === 'transition') return {
+        title: `犁式 · 换刃与重心回中 (${turnDir})`,
+        body: `双板保持稳定的“内八字”V 形并同立内刃。此刻处于两弯衔接点，双脚承重接近均分，持续推雪阻力将速度控制在安全的 ${(f.v*3.6).toFixed(1)} km/h。`,
+        tip: `新手要点：保持脚踝与膝盖微屈、重心居中，不要扭肩，准备把体重平稳压向新的外侧板（${outName}）。`
+      };
+      if (f.phaseCode === 'initiation') return {
+        title: `犁式 · 外侧板施压入弯 (${turnDir})`,
+        body: `你将 ${outPct}% 体重压向${outName}。其内刃朝向弯心，产生的侧向推雪力大于${inName}的反向阻力，净侧向力自然带你入弯。`,
+        tip: `物理核心：犁式转弯不是靠硬拧上半身，而是通过改变左右板承重打破对称内八字的力平衡！`
+      };
+      if (f.phaseCode === 'fallline') return {
+        title: `犁式 · 滚落线处控速 (${turnDir})`,
+        body: `此时下滑重力分力 G_t 达峰值（${f.Gt.toFixed(0)} N），双板约 ${f.skidDeg.toFixed(0)}° 侧滑角产生 ${f.F_skid.toFixed(0)} N 推雪阻力稳住速度。`,
+        tip: `看下方俯视运动学图：可以清晰看到内八字雪板与速度方向之间的侧滑角 γ 如何直接制造刹车效果。`
+      };
+      return {
+        title: `犁式 · 出弯减速与最大受力 (${turnDir})`,
+        body: `过滚落线后重力侧向分量把人往山下拽，${outName}内刃必须同时提供向心力并抵消重力（F_edge = ${Math.abs(f.F_edge).toFixed(0)} N），同时横切雪道减速。`,
+        tip: `看上方 3D 受力图：重心倾倒仅 ${(Math.abs(f.thetaCom)*RAD).toFixed(1)}°，姿态稳定，非常适合新手建立安全感。`
+      };
+    }
+    if (method === 'stem') {
+      if (f.phaseCode === 'transition') return {
+        title: `半犁式 · 释放压力准备开板 (${turnDir})`,
+        body: `上一弯的平行滑行结束，雪板压力释放并短暂停平，准备推出新外侧板（${outName}）进入半犁姿安全启动新弯。`,
+        tip: `半犁式精髓：它是犁式到平行式的桥梁——“入弯开犁求稳，出弯并板求顺”。`
+      };
+      if (f.phaseCode === 'initiation') return {
+        title: `半犁式 · 外板推出入弯 (${turnDir})`,
+        body: `外侧${outName}向外推出形成半犁，用内刃率先切雪引导转向；内侧${inName}仅承重 ${inPct}%，轻载待并拢。`,
+        tip: `看下方俯视图：双板呈不对称半八字，阻力明显小于纯犁式，速度更流畅（${(f.v*3.6).toFixed(1)} km/h）。`
+      };
+      if (f.phaseCode === 'fallline') return {
+        title: `半犁式 · 滚落线收板并拢 (${turnDir})`,
+        body: `随着${outName}稳稳承重 ${outPct}%，轻载的${inName}顺势滑向与外板平行，侧滑角迅速收窄、滑行更顺滑。`,
+        tip: `新手要点：不要硬拉内侧板，重心站实${outName}后，内侧板失压就会自然并拢！`
+      };
+      return {
+        title: `半犁式 · 平行立刃出弯 (${turnDir})`,
+        body: `双板已完全平行同步立刃（外板刃角 ${(f.edgeOutRad*RAD).toFixed(1)}°），走刃比例提高，支撑脚感达 ${f.gForce.toFixed(2)} G。`,
+        tip: `看上方 3D 受力图：已经可以看到清晰的膝髋反弓（${(f.angulation*RAD).toFixed(1)}°），这正是平行式的基础体感。`
+      };
+    }
+    if (f.phaseCode === 'transition') return {
+      title: `平行式 · 同步换刃与重心穿越 (${turnDir})`,
+      body: `金色重心轨迹直接穿越双板轨迹，双板放平并同步滚向新刃，出现短暂的“释放/失重”感（${f.gForce.toFixed(2)} G）。`,
+      tip: `观察左侧轨迹图：平行走刃时“雪板绕着重心画大弧”，每次换刃重心都会直接斜穿双板进入新弯内侧！`
+    };
+    if (f.phaseCode === 'initiation') return {
+      title: `平行式 · 同步立刃内倾入弯 (${turnDir})`,
+      body: `双板全程平行、侧滑角仅 ${f.skidDeg.toFixed(1)}°，速度 ${(f.v*3.6).toFixed(1)} km/h。滚落线前重力侧向分量帮你向弯内倒。`,
+      tip: `走刃几何：立刃受压使雪板侧切弯成圆弧 R ≈ R_sc·cosφ（当前理论走刃半径 ${f.rCarveTheory.toFixed(1)} m）。`
+    };
+    if (f.phaseCode === 'fallline') return {
+      title: `平行式 · 滚落线高速走刃 (${turnDir})`,
+      body: `沿坡重力 ${f.Gt.toFixed(0)} N 大于总阻力 ${f.F_drag_total.toFixed(0)} N 仍在加速，向心加速度攀升至 ${Math.abs(f.ac).toFixed(1)} m/s²。`,
+      tip: `对比上下两图：下方俯视图显示强大向心加速度 a_c，上方 3D 图显示身体内倾 ${(Math.abs(f.thetaCom)*RAD).toFixed(1)}° 维持力矩平衡。`
+    };
+    return {
+      title: `平行式 · 出弯高 G 值压刃峰值 (${turnDir})`,
+      body: `过滚落线后迎来全弯最大压力：外板刃角 ${(f.edgeOutRad*RAD).toFixed(1)}°、立刃力 ${Math.abs(f.F_edge).toFixed(0)} N，双腿承受 ${f.gForce.toFixed(2)} G（${f.R_perp.toFixed(0)} N）雪面总反力！`,
+      tip: `看反弓（${(f.angulation*RAD).toFixed(1)}°）：髋部向弯内顶、上身微向外侧补偿，让刃角大于倾倒角同时确保合力 R_⊥ 精准穿过重心。`
+    };
+  }
+
+  function applyStaticStrings() {
+    const tr = T();
+    document.title = tr.pageTitle;
+    document.documentElement.lang = state.lang === 'en' ? 'en' : 'zh-CN';
+    document.getElementById('brandTitleSub').textContent = tr.brandTitleSub;
+    document.getElementById('brandSub').textContent = tr.brandSub;
+    document.getElementById('btnSnowplow').textContent = tr.snowplow;
+    document.getElementById('btnStem').textContent = tr.stem;
+    document.getElementById('btnParallel').textContent = tr.parallel;
+    document.getElementById('lblSlope').textContent = tr.slope;
+    document.getElementById('lblMass').textContent = tr.mass;
+
+    document.getElementById('trajTitle').textContent = tr.trajTitle;
+    document.getElementById('trajHint').textContent = tr.trajHint;
+    document.getElementById('toggleGhostsBtn').textContent = tr.compareGhosts;
+    document.getElementById('lblQuickJump').textContent = tr.quickJump;
+    document.getElementById('jumpInit').textContent = tr.jumpInit;
+    document.getElementById('jumpFall').textContent = tr.jumpFall;
+    document.getElementById('jumpPeak').textContent = tr.jumpPeak;
+    document.getElementById('jumpTrans').textContent = tr.jumpTrans;
+    document.getElementById('lblColorBy').textContent = tr.colorBy;
+    document.getElementById('colMethod').textContent = tr.colMethod;
+    document.getElementById('colSpeed').textContent = tr.colSpeed;
+    document.getElementById('colGforce').textContent = tr.colGforce;
+    document.getElementById('legTracks').textContent = tr.legTracks;
+    document.getElementById('legCom').textContent = tr.legCom;
+    document.getElementById('legSkid').textContent = tr.legSkid;
+
+    document.getElementById('forceViewTitle').textContent = tr.forceViewTitle;
+    document.getElementById('forceViewBadge').textContent = tr.forceViewBadge;
+    document.getElementById('forceViewHint').textContent = tr.forceViewHint;
+    document.getElementById('tabRear').textContent = tr.tabRear;
+    document.getElementById('tabSide').textContent = tr.tabSide;
+    document.getElementById('tabFront').textContent = tr.tabFront;
+    document.getElementById('tabOrbit').textContent = tr.tabOrbit;
+    document.getElementById('lblForceLayers').textContent = tr.forceLayers;
+    document.getElementById('flGrav').textContent = tr.flGrav;
+    document.getElementById('flSnow').textContent = tr.flSnow;
+    document.getElementById('flRes').textContent = tr.flRes;
+    document.getElementById('flDrag').textContent = tr.flDrag;
+    document.getElementById('flAngles').textContent = tr.flAngles;
+    document.getElementById('resetCamBtn').textContent = tr.resetCam;
+    document.getElementById('orbitHint').textContent = tr.orbitHint;
+
+    document.getElementById('kinViewTitle').textContent = tr.kinViewTitle;
+    document.getElementById('kinViewBadge').textContent = tr.kinViewBadge;
+    document.getElementById('klVel').textContent = tr.klVel;
+    document.getElementById('klAcc').textContent = tr.klAcc;
+    document.getElementById('klSkid').textContent = tr.klSkid;
+    document.getElementById('klArc').textContent = tr.klArc;
+
+    document.getElementById('prevFrameBtn').textContent = tr.prevFrame;
+    document.getElementById('nextFrameBtn').textContent = tr.nextFrame;
+    document.getElementById('trackTurn1').title = tr.rightTurn;
+    document.getElementById('trackTurn2').title = tr.leftTurn;
+    updatePlayBtn();
+
+    document.getElementById('coachCardTitle').textContent = tr.coachCardTitle;
+    document.getElementById('metricsCardTitle').textContent = tr.metricsCardTitle;
+    document.getElementById('metricsCardHint').textContent = tr.metricsCardHint;
+    document.getElementById('lblMetricV').textContent = tr.lblMetricV;
+    document.getElementById('lblMetricA').textContent = tr.lblMetricA;
+    document.getElementById('lblMetricEdge').textContent = tr.lblMetricEdge;
+    document.getElementById('lblMetricCom').textContent = tr.lblMetricCom;
+    document.getElementById('lblWeightDist').textContent = tr.weightDist;
+    document.getElementById('forceCardTitle').textContent = tr.forceCardTitle;
+    document.getElementById('chartCardTitle').textContent = tr.chartCardTitle;
+    document.getElementById('chartCardHint').textContent = tr.chartCardHint;
+    document.getElementById('cLegV').textContent = tr.cLegV;
+    document.getElementById('cLegEdge').textContent = tr.cLegEdge;
+    document.getElementById('cLegCom').textContent = tr.cLegCom;
+    document.getElementById('cLegFe').textContent = tr.cLegFe;
+
+    document.getElementById('formulaCard').innerHTML = tr.formulas.map(it => `
+      <div class="formula-item">
+        <strong>${it.t}</strong>
+        ${it.d}
+        <div class="formula-code">${it.c}</div>
+      </div>
+    `).join('');
+
+    updateSlopeBadge(state.slopeDeg);
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === state.lang));
+  }
+
+  function updateTelemetry() {
+    const tr = T();
+    const sim = state.sims[state.method];
+    const f = sim.frames[state.frameIdx];
+
+    document.getElementById('frameReadout').textContent = tr.frameReadout(state.frameIdx + 1, sim.frames.length, f.t);
+    document.getElementById('frameSlider').value = state.frameIdx;
+
+    document.getElementById('mSpeed').textContent = `${f.v.toFixed(2)} m/s`;
+    document.getElementById('mSpeedKmh').textContent = `${(f.v * 3.6).toFixed(1)} km/h`;
+    document.getElementById('mHeading').textContent = tr.headingSub((f.beta * RAD).toFixed(1));
+
+    document.getElementById('mAccel').textContent = `${f.aMag.toFixed(2)} m/s²`;
+    document.getElementById('mGforce').textContent = `${f.gForce.toFixed(2)} G`;
+    document.getElementById('mAccelParts').textContent = `a_t ${f.at >= 0 ? '+' : ''}${f.at.toFixed(1)} · a_c ${Math.abs(f.ac).toFixed(1)}`;
+
+    document.getElementById('mEdgeAngle').textContent = `${(f.edgeOutRad * RAD).toFixed(1)}°`;
+    document.getElementById('mAngulation').textContent = tr.angSub((f.angulation * RAD).toFixed(1));
+    document.getElementById('mEdgeLR').textContent = tr.edgeLRSub((Math.abs(f.rollL) * RAD).toFixed(0), (Math.abs(f.rollR) * RAD).toFixed(0));
+
+    document.getElementById('mComLean').textContent = `${(Math.abs(f.thetaCom) * RAD).toFixed(1)}°`;
+    document.getElementById('mRadius').textContent = Number.isFinite(f.radius) ? `R = ${f.radius.toFixed(1)} m` : 'R → ∞';
+    document.getElementById('mSkidAngle').textContent = tr.skidSub(f.skidDeg.toFixed(1));
+
+    const wL = Math.round(f.weightL * 100), wR = 100 - wL;
+    document.getElementById('weightLeftBar').style.width = `${wL}%`;
+    document.getElementById('weightRightBar').style.width = `${wR}%`;
+    document.getElementById('leftWeightLabel').innerHTML =
+      `${tr.leftSki} ${wL}%${f.outsideSki === 'left' ? `<span class="outside-tag">${tr.outsideTag}</span>` : ''}`;
+    document.getElementById('rightWeightLabel').innerHTML =
+      `${f.outsideSki === 'right' ? `<span class="outside-tag">${tr.outsideTag}</span>` : ''}${wR}% ${tr.rightSki}`;
+
+    const maxFBar = Math.max(f.G * 1.45, f.R_perp * 1.05);
+    const fn = tr.fNames;
+    const forceItems = [
+      { name: fn.G, val: f.G, color: '#f87171' },
+      { name: fn.N, val: f.N, color: '#4ade80' },
+      { name: fn.Fe, val: Math.abs(f.F_edge), color: '#fb923c' },
+      { name: fn.R, val: f.R_perp, color: '#fde047' },
+      { name: fn.Gt, val: f.Gt, color: '#fca5a5' },
+      { name: fn.Fskid, val: f.F_skid, color: '#f472b6' },
+      { name: fn.Fother, val: f.F_glide + f.F_air, color: '#c084fc' }
+    ];
+
+    document.getElementById('forceList').innerHTML = forceItems.map(it => `
+      <div class="force-row">
+        <div class="force-name"><span class="f-dot" style="background:${it.color}"></span>${it.name}</div>
+        <div class="f-bar-bg"><div class="f-bar-fill" style="width:${Math.min(100,(it.val/maxFBar)*100).toFixed(1)}%;background:${it.color}"></div></div>
+        <div class="force-num">${it.val.toFixed(0)} N</div>
+      </div>
+    `).join('') + `
+      <div class="newton-verify">${tr.newtonCheck((f.F_net_t >= 0 ? '+' : '') + f.F_net_t.toFixed(1), Math.abs(f.F_net_l).toFixed(1))}</div>
+    `;
+
+    const coach = getCoachingCopy(state.method, f);
+    document.getElementById('coachMethodTag').textContent = tr.methodShort[state.method];
+    document.getElementById('coachMethodTag').style.color = METHOD_META[state.method].color;
+    document.getElementById('coachHeadline').textContent = coach.title;
+    document.getElementById('coachText').textContent = coach.body;
+    document.getElementById('coachTip').textContent = coach.tip;
+  }
+
+  function renderAll() {
+    drawTrajectory();
+    draw3DScene();
+    drawTopDownKinematics();
+    drawChart();
+    updateTelemetry();
+  }
+
+  // ---------------------------------------------------------------------------
+  // 8. INTERACTIONS & ANIMATION LOOP
+  // ---------------------------------------------------------------------------
+  function updateSlopeBadge(deg) {
+    const el = document.getElementById('slopeBadge');
+    const d = T().difficulty;
+    if (deg <= 12) { el.textContent = d.green; el.style.background = 'rgba(74,222,128,0.2)'; el.style.color = '#86efac'; }
+    else if (deg <= 18) { el.textContent = d.blue; el.style.background = 'rgba(56,189,248,0.2)'; el.style.color = '#7dd3fc'; }
+    else if (deg <= 24) { el.textContent = d.red; el.style.background = 'rgba(251,146,60,0.2)'; el.style.color = '#fdba74'; }
+    else { el.textContent = d.black; el.style.background = 'rgba(248,113,113,0.22)'; el.style.color = '#fca5a5'; }
+  }
+
+  function updatePlayBtn() {
+    const tr = T();
+    document.getElementById('playPauseBtn').textContent = state.playing ? tr.pause : tr.play;
+  }
+
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.lang = btn.dataset.lang;
+      localStorage.setItem('skiPhysicsLang', state.lang);
+      applyStaticStrings();
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll('.method-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.method = btn.dataset.method;
+      document.querySelectorAll('.method-btn').forEach(b => b.classList.toggle('active', b.dataset.method === state.method));
+      renderAll();
+    });
+  });
+
+  document.getElementById('slopeSlider').addEventListener('input', e => {
+    state.slopeDeg = Number(e.target.value);
+    document.getElementById('slopeVal').textContent = `${state.slopeDeg}°`;
+    updateSlopeBadge(state.slopeDeg);
+    rebuildAllSims();
+    renderAll();
+  });
+
+  document.getElementById('massSlider').addEventListener('input', e => {
+    state.mass = Number(e.target.value);
+    document.getElementById('massVal').textContent = `${state.mass} kg`;
+    rebuildAllSims();
+    renderAll();
+  });
+
+  // Trajectory pick & scrub
+  let trajDrag = false;
+  function pickTraj(cx, cy) {
+    if (!trajMapper) return;
+    const rect = trajCanvas.getBoundingClientRect();
+    const mx = cx - rect.left, my = cy - rect.top;
+    const frames = state.sims[state.method].frames;
+    let bestIdx = state.frameIdx, bestD2 = Infinity;
+    for (let i = 0; i < frames.length; i++) {
+      const p = trajMapper.toScreen(frames[i].supX, frames[i].supY);
+      const d2 = (p.x - mx) ** 2 + (p.y - my) ** 2;
+      if (d2 < bestD2) { bestD2 = d2; bestIdx = i; }
+    }
+    state.frameIdx = bestIdx;
+    renderAll();
+  }
+  trajCanvas.addEventListener('pointerdown', e => {
+    trajDrag = true; state.playing = false; updatePlayBtn();
+    trajCanvas.setPointerCapture(e.pointerId); pickTraj(e.clientX, e.clientY);
+  });
+  trajCanvas.addEventListener('pointermove', e => { if (trajDrag) pickTraj(e.clientX, e.clientY); });
+  trajCanvas.addEventListener('pointerup', () => { trajDrag = false; });
+
+  document.getElementById('phaseJumpBtns').addEventListener('click', e => {
+    const btn = e.target.closest('[data-jump]');
+    if (!btn) return;
+    state.frameIdx = Math.round(Number(btn.dataset.jump) * (state.sims[state.method].frames.length - 1));
+    state.playing = false; updatePlayBtn(); renderAll();
+  });
+
+  document.getElementById('toggleGhostsBtn').addEventListener('click', e => {
+    state.showGhosts = !state.showGhosts;
+    e.currentTarget.classList.toggle('active', state.showGhosts);
+    renderAll();
+  });
+  document.getElementById('trajColorBtns').addEventListener('click', e => {
+    const btn = e.target.closest('[data-color]');
+    if (!btn) return;
+    state.trajColorMode = btn.dataset.color;
+    document.querySelectorAll('#trajColorBtns .pill').forEach(p => p.classList.toggle('active', p === btn));
+    drawTrajectory();
+  });
+
+  // 3D Force View tabs & orbit
+  document.getElementById('viewTabs').addEventListener('click', e => {
+    const btn = e.target.closest('[data-view]');
+    if (!btn) return;
+    state.viewMode = btn.dataset.view;
+    state.orbit.customActive = (state.viewMode === 'orbit');
+    if (state.viewMode === 'orbit') { state.orbit.yaw = 0.58; state.orbit.pitch = 0.30; }
+    state.orbit.zoom = 1.0;
+    document.querySelectorAll('.view-tab').forEach(b => b.classList.toggle('active', b === btn));
+    draw3DScene();
+  });
+
+  document.getElementById('resetCamBtn').addEventListener('click', () => {
+    state.orbit.zoom = 1.0;
+    if (state.viewMode === 'orbit') { state.orbit.yaw = 0.58; state.orbit.pitch = 0.30; state.orbit.customActive = true; }
+    else state.orbit.customActive = false;
+    draw3DScene();
+  });
+
+  let sceneDrag = false, lastMX = 0, lastMY = 0;
+  sceneCanvas.addEventListener('pointerdown', e => {
+    sceneDrag = true; lastMX = e.clientX; lastMY = e.clientY;
+    sceneCanvas.setPointerCapture(e.pointerId);
+    if (!state.orbit.customActive) {
+      if (state.viewMode === 'rear') { state.orbit.yaw = 0; state.orbit.pitch = 0.14; }
+      else if (state.viewMode === 'front') { state.orbit.yaw = Math.PI; state.orbit.pitch = 0.12; }
+      else if (state.viewMode === 'side') { state.orbit.yaw = -Math.PI * 0.5; state.orbit.pitch = 0.10; }
+    }
+  });
+  sceneCanvas.addEventListener('pointermove', e => {
+    if (!sceneDrag) return;
+    const dx = e.clientX - lastMX, dy = e.clientY - lastMY;
+    lastMX = e.clientX; lastMY = e.clientY;
+    if (Math.abs(dx) + Math.abs(dy) > 0) {
+      state.orbit.customActive = true;
+      state.viewMode = 'orbit';
+      document.querySelectorAll('.view-tab').forEach(b => b.classList.toggle('active', b.dataset.view === 'orbit'));
+      state.orbit.yaw -= dx * 0.009;
+      state.orbit.pitch = Math.max(-0.25, Math.min(1.48, state.orbit.pitch + dy * 0.008));
+      draw3DScene();
+    }
+  });
+  sceneCanvas.addEventListener('pointerup', () => { sceneDrag = false; });
+  sceneCanvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    state.orbit.zoom = Math.max(0.65, Math.min(1.85, state.orbit.zoom * (e.deltaY > 0 ? 0.93 : 1.07)));
+    draw3DScene();
+  }, { passive: false });
+
+  // Force & Kinematics Layer Toggles
+  document.getElementById('forceLayerBar').addEventListener('click', e => {
+    const chip = e.target.closest('[data-flayer]');
+    if (!chip) return;
+    const k = chip.dataset.flayer;
+    state.forceLayers[k] = !state.forceLayers[k];
+    chip.classList.toggle('on', state.forceLayers[k]);
+    draw3DScene();
+  });
+  document.getElementById('kinLayerBar').addEventListener('click', e => {
+    const chip = e.target.closest('[data-klayer]');
+    if (!chip) return;
+    const k = chip.dataset.klayer;
+    state.kinLayers[k] = !state.kinLayers[k];
+    chip.classList.toggle('on', state.kinLayers[k]);
+    drawTopDownKinematics();
+  });
+
+  // Chart scrub
+  let chartDrag = false;
+  function scrubChart(cx) {
+    const rect = chartCanvas.getBoundingClientRect();
+    const frac = Math.max(0, Math.min(1, (cx - rect.left - 8) / (rect.width - 16)));
+    state.frameIdx = Math.round(frac * (state.sims[state.method].frames.length - 1));
+    renderAll();
+  }
+  chartCanvas.addEventListener('pointerdown', e => {
+    chartDrag = true; state.playing = false; updatePlayBtn();
+    chartCanvas.setPointerCapture(e.pointerId); scrubChart(e.clientX);
+  });
+  chartCanvas.addEventListener('pointermove', e => { if (chartDrag) scrubChart(e.clientX); });
+  chartCanvas.addEventListener('pointerup', () => { chartDrag = false; });
+
+  // Playback controls
+  document.getElementById('playPauseBtn').addEventListener('click', () => { state.playing = !state.playing; updatePlayBtn(); });
+  document.getElementById('prevFrameBtn').addEventListener('click', () => {
+    state.playing = false; updatePlayBtn();
+    const n = state.sims[state.method].frames.length;
+    state.frameIdx = (state.frameIdx - 1 + n) % n; renderAll();
+  });
+  document.getElementById('nextFrameBtn').addEventListener('click', () => {
+    state.playing = false; updatePlayBtn();
+    const n = state.sims[state.method].frames.length;
+    state.frameIdx = (state.frameIdx + 1) % n; renderAll();
+  });
+  document.getElementById('frameSlider').addEventListener('input', e => {
+    state.playing = false; updatePlayBtn();
+    state.frameIdx = Number(e.target.value); renderAll();
+  });
+  document.getElementById('speedBtns').addEventListener('click', e => {
+    const btn = e.target.closest('[data-speed]');
+    if (!btn) return;
+    state.speedMult = Number(btn.dataset.speed);
+    document.querySelectorAll('#speedBtns .pill').forEach(p => p.classList.toggle('active', p === btn));
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.code === 'Space') { e.preventDefault(); state.playing = !state.playing; updatePlayBtn(); }
+    else if (e.code === 'ArrowRight') {
+      e.preventDefault(); state.playing = false; updatePlayBtn();
+      state.frameIdx = (state.frameIdx + 1) % state.sims[state.method].frames.length; renderAll();
+    } else if (e.code === 'ArrowLeft') {
+      e.preventDefault(); state.playing = false; updatePlayBtn();
+      const n = state.sims[state.method].frames.length;
+      state.frameIdx = (state.frameIdx - 1 + n) % n; renderAll();
+    }
+  });
+
+  let lastTs = 0, accumTime = 0;
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    const elapsed = Math.min(0.1, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (state.playing) {
+      const sim = state.sims[state.method];
+      accumTime += elapsed * state.speedMult;
+      const steps = Math.floor(accumTime / sim.dt);
+      if (steps > 0) {
+        accumTime -= steps * sim.dt;
+        state.frameIdx = (state.frameIdx + steps) % sim.frames.length;
+        renderAll();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', () => renderAll());
+
+  rebuildAllSims();
+  applyStaticStrings();
+  renderAll();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

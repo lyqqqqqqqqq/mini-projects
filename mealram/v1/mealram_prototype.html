@@ -56,9 +56,10 @@
             <p class="text-[11px] text-[var(--muted-foreground)]">Local-First Prototype</p>
           </div>
         </div>
-        <button onclick="openPantryDrawer()" class="md:hidden text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] flex items-center gap-1.5">
-          <span>Pantry</span>
-          <span class="pantry-count-badge font-mono text-[11px] text-[var(--primary)]"></span>
+        <button onclick="navigate('pantry', 'shelf')" class="md:hidden text-xs px-3 py-1.5 rounded-lg border border-[var(--primary)]/50 bg-[var(--primary)]/15 text-[var(--primary)] font-semibold shadow-sm flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+          <span>My Pantry</span>
+          <span class="pantry-count-badge font-mono text-[10px] px-1.5 py-0.2 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]"></span>
         </button>
       </div>
 
@@ -69,9 +70,22 @@
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
             <div class="min-w-0">
               <div class="text-xs font-semibold truncate">Planner</div>
-              <div class="text-[11px] opacity-75 hidden md:block truncate">Plan & Active Plan</div>
+              <div class="text-[11px] opacity-75 hidden md:block truncate">Find Meals & Active Plan</div>
             </div>
           </div>
+        </button>
+
+        <button data-workspace="pantry" class="ws-btn flex-1 md:flex-none text-left px-3 py-3 rounded-xl border transition flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="sidebarPantryIconWrap" class="w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            </span>
+            <div class="min-w-0">
+              <div class="text-[13px] font-bold truncate">My Pantry</div>
+              <div class="text-[11px] opacity-80 hidden md:block truncate">Shelf &amp; Nutrition Analysis</div>
+            </div>
+          </div>
+          <span id="sidebarPantryCountPill" class="pantry-count-badge text-[11px] font-mono font-bold px-2 py-0.5 rounded-full shrink-0"></span>
         </button>
 
         <button data-workspace="database" class="ws-btn flex-1 md:flex-none text-left px-3 py-2.5 rounded-xl border transition flex items-center justify-between gap-2">
@@ -94,17 +108,6 @@
           </div>
         </button>
       </nav>
-
-      <!-- Global Quick-Access Pantry Button (Desktop) -->
-      <div class="hidden md:block px-3 pb-3">
-        <button onclick="openPantryDrawer()" class="w-full px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition flex items-center justify-between text-xs">
-          <span class="flex items-center gap-2 font-medium">
-            <svg class="w-4 h-4 text-[var(--primary)]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-            <span>My Pantry</span>
-          </span>
-          <span class="pantry-count-badge px-1.5 py-0.5 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] font-mono text-[11px]"></span>
-        </button>
-      </div>
 
       <!-- Live Sidebar Status Summary (Desktop) -->
       <div class="hidden md:block mt-auto p-4 border-t border-[var(--border)] space-y-2.5 text-xs">
@@ -146,16 +149,24 @@
               <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
                 <div>
                   <h3 class="text-sm font-semibold">Plan Preferences</h3>
-                  <p class="text-[11px] text-[var(--muted-foreground)]">Select your duration, meal slot, and dish format — each meal shows its parameters on the left and its groceries to buy on the right.</p>
+                  <p id="plannerPrefsSubtitle" class="text-[11px] text-[var(--muted-foreground)]">Select your duration, meal slot, and dish format — each meal shows its parameters on the left and its groceries to buy on the right.</p>
                 </div>
-                <button onclick="openPantryDrawer()" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-medium flex items-center gap-1.5">
-                  <span>My Pantry</span>
-                  <span class="pantry-count-badge text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-[var(--primary)]/15 text-[var(--primary)]"></span>
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="inline-flex p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+                    <button onclick="setPlannerMode('assemble')" data-mode="assemble" class="planner-mode-btn px-3 py-1 rounded-md font-medium transition">Assemble</button>
+                    <button onclick="setPlannerMode('recipes')" data-mode="recipes" class="planner-mode-btn px-3 py-1 rounded-md font-medium transition">Recipes</button>
+                  </div>
+                  <button id="plannerLowGasBtn" onclick="togglePlannerLowGas()" title="Filter out high-gas meals and prioritize gentle digestion" class="px-3 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition"></button>
+                  <button onclick="openPantryDrawer()" class="px-3.5 py-1.5 rounded-lg border border-[var(--primary)]/50 bg-[var(--primary)]/15 hover:bg-[var(--primary)]/25 text-[var(--primary)] text-xs font-semibold shadow-sm flex items-center gap-1.5 transition">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                    <span>My Pantry</span>
+                    <span class="pantry-count-badge text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]"></span>
+                  </button>
+                </div>
               </div>
 
-              <!-- 3-Column Selection Bar -->
-              <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+              <!-- 3-Column Selection Bar (Recipes Mode) -->
+              <div id="plannerRecipesControls" class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
                 <div class="space-y-1.5">
                   <div class="text-[11px] font-medium uppercase tracking-wider text-[var(--muted-foreground)]">Duration (Same Meal)</div>
                   <div class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[var(--background)] border border-[var(--border)]">
@@ -184,6 +195,38 @@
                   </div>
                 </div>
               </div>
+
+              <!-- 3-Column Selection Bar (Assemble Mode) -->
+              <div id="plannerAssembleControls" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+                <div class="space-y-1.5">
+                  <div class="text-[11px] font-medium uppercase tracking-wider text-[var(--muted-foreground)]">Duration (Same Meal)</div>
+                  <div class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                    <button onclick="setPrepDays(1)" data-val="1" class="days-btn py-2 px-2 rounded-md text-center font-medium transition">1 Meal</button>
+                    <button onclick="setPrepDays(3)" data-val="3" class="days-btn py-2 px-2 rounded-md text-center font-medium transition">3 Days</button>
+                    <button onclick="setPrepDays(5)" data-val="5" class="days-btn py-2 px-2 rounded-md text-center font-medium transition">5 Days</button>
+                  </div>
+                </div>
+
+                <div class="space-y-1.5">
+                  <div class="text-[11px] font-medium uppercase tracking-wider text-[var(--muted-foreground)]">Assemble Style</div>
+                  <div class="grid grid-cols-4 gap-1 p-1 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                    <button onclick="setPlannerOption('assembleStyle', 'all')" data-val="all" class="assemble-style-btn py-2 px-1.5 rounded-md text-center font-medium transition">All</button>
+                    <button onclick="setPlannerOption('assembleStyle', 'bowl')" data-val="bowl" class="assemble-style-btn py-2 px-1.5 rounded-md text-center font-medium transition">Grain Bowl</button>
+                    <button onclick="setPlannerOption('assembleStyle', 'stew')" data-val="stew" class="assemble-style-btn py-2 px-1.5 rounded-md text-center font-medium transition">Hearty Stew</button>
+                    <button onclick="setPlannerOption('assembleStyle', 'salad')" data-val="salad" class="assemble-style-btn py-2 px-1.5 rounded-md text-center font-medium transition">Power Salad</button>
+                  </div>
+                </div>
+
+                <div class="space-y-1.5">
+                  <div class="text-[11px] font-medium uppercase tracking-wider text-[var(--muted-foreground)]">Nutrition Focus</div>
+                  <div class="grid grid-cols-4 gap-1 p-1 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                    <button onclick="setPlannerOption('assembleFocus', 'balanced')" data-val="balanced" class="assemble-focus-btn py-2 px-1.5 rounded-md text-center font-medium transition">Balanced</button>
+                    <button onclick="setPlannerOption('assembleFocus', 'protein')" data-val="protein" class="assemble-focus-btn py-2 px-1.5 rounded-md text-center font-medium transition">High P</button>
+                    <button onclick="setPlannerOption('assembleFocus', 'anti-inflam')" data-val="anti-inflam" class="assemble-focus-btn py-2 px-1.5 rounded-md text-center font-medium transition">Anti-Inflam</button>
+                    <button onclick="setPlannerOption('assembleFocus', 'fiber')" data-val="fiber" class="assemble-focus-btn py-2 px-1.5 rounded-md text-center font-medium transition">High Fiber</button>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <!-- Compact Active Plan Strip (shown whenever meals or groceries are queued) -->
@@ -196,14 +239,14 @@
             <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <h3 class="text-sm font-semibold">Suggested Recipes</h3>
+                  <h3 id="suggestedRecipesHeading" class="text-sm font-semibold">Suggested Recipes</h3>
                   <p class="text-[11px] text-[var(--muted-foreground)]" id="suggestedRecipesSubtitle"></p>
                 </div>
                 <span id="suggestedRecipesCount" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[var(--primary)]/15 text-[var(--primary)]"></span>
               </div>
               <div class="hidden md:grid md:grid-cols-12 gap-4 px-4 pt-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                <div class="md:col-span-7">Meal &amp; Parameters</div>
-                <div class="md:col-span-5">Groceries to Buy</div>
+                <div id="suggestedLeftColHeader" class="md:col-span-7">Meal &amp; Parameters</div>
+                <div id="suggestedRightColHeader" class="md:col-span-5">Groceries to Buy</div>
               </div>
               <div id="suggestedRecipesList" class="space-y-3"></div>
             </div>
@@ -288,7 +331,88 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- WORKSPACE 2: DATABASE (Ingredients & Recipes)             -->
+        <!-- WORKSPACE 2: MY PANTRY (Shelf & Nutrition Analysis)       -->
+        <!-- ========================================================= -->
+        <section id="workspace-pantry" class="hidden space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="pantrySummaryCards"></div>
+
+          <!-- My Pantry Sub-View A: Shelf (Live Stock Inventory) -->
+          <div id="view-pantry-shelf" class="view-panel hidden space-y-4">
+            <!-- Quick Add to Shelf Card -->
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-semibold">Add to Shelf</h3>
+                  <p class="text-[11px] text-[var(--muted-foreground)]">Restock ingredients you currently have on hand — updates Planner &amp; Nutrition Analysis immediately.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="navigate('planner', 'active')" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-medium flex items-center gap-1.5">
+                    <span>Active Plan</span>
+                    <span class="active-plan-count-badge text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-[var(--success)]/15 text-[var(--success)]"></span>
+                  </button>
+                  <button onclick="navigate('archive', 'pantry')" class="text-xs text-[var(--primary)] hover:underline font-medium">Pantry Log →</button>
+                </div>
+              </div>
+              <div id="pantryShelfAddBar"></div>
+            </div>
+
+            <!-- Stocked Items Shelf -->
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
+                <div class="flex flex-wrap items-center gap-1.5" id="pantryShelfCatPills"></div>
+                <span class="text-xs text-[var(--muted-foreground)]" id="pantryShelfCount"></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="pantryShelfSearch" type="text" placeholder="Search items on your shelf..." oninput="pantryPageState.search=this.value; renderPantryShelf()" class="flex-1 min-w-[200px] px-3 py-1.5 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--placeholder)]" />
+                <select id="pantryShelfFilter" onchange="pantryPageState.filter=this.value; renderPantryShelf()" class="px-2.5 py-1.5 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                  <option value="all">All In Stock</option>
+                  <option value="expiring">Expiring Soon</option>
+                </select>
+                <button onclick="navigate('pantry', 'nutrition')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)]/10 text-[var(--primary)] hover:bg-[var(--primary)]/20 transition">View Nutrition Analysis →</button>
+              </div>
+              <div id="pantryShelfList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+            </div>
+          </div>
+
+          <!-- My Pantry Sub-View B: Nutrition Analysis (Category Coverage, Multi-Gap Smart Buys & Checklist) -->
+          <div id="view-pantry-nutrition" class="view-panel hidden space-y-4">
+            <!-- 1. Food Category Coverage -->
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-semibold">Food Category Coverage</h3>
+                  <p class="text-[11px] text-[var(--muted-foreground)]">Live stock breakdown across all 6 pantry categories — missing or thin categories are highlighted below.</p>
+                </div>
+                <button onclick="navigate('pantry', 'shelf')" class="text-xs text-[var(--primary)] hover:underline font-medium">← Back to Shelf</button>
+              </div>
+              <div id="pantryCategoryCoverageGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+            </div>
+
+            <!-- 2. High-Impact Buys (Satisfy Multiple Requirements at Once) -->
+            <div id="pantryMultiGapCard" class="bg-[var(--card)] border border-[var(--primary)]/40 rounded-xl p-4 space-y-3"></div>
+
+            <!-- 3. Full Nutrition Checklist (Providers, Quality/Amount & Per-Nutrient Suggestions) -->
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
+                <div>
+                  <h3 class="text-sm font-semibold">Nutrition Checklist</h3>
+                  <p class="text-[11px] text-[var(--muted-foreground)]">See which stocked ingredients provide each nutrient, at what quality &amp; amount, and what fills each gap.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div class="inline-flex p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs" id="pantryAuditFilterBar"></div>
+                  <button onclick="navigate('planner', 'active')" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-medium flex items-center gap-1.5">
+                    <span>Shopping List</span>
+                    <span class="active-plan-count-badge text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-[var(--success)]/15 text-[var(--success)]"></span>
+                  </button>
+                </div>
+              </div>
+              <div id="pantryNutritionChecklistGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- WORKSPACE 3: DATABASE (Ingredients & Recipes)             -->
         <!-- ========================================================= -->
 
         <!-- Database -> Ingredients -->
@@ -301,9 +425,10 @@
               <div class="flex flex-wrap items-center gap-1.5" id="ingCatPills"></div>
               <div class="flex items-center gap-2">
                 <span class="text-xs text-[var(--muted-foreground)]" id="ingCount"></span>
-                <button onclick="openPantryDrawer()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] flex items-center gap-1.5">
+                <button onclick="openPantryDrawer()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)]/50 bg-[var(--primary)]/15 text-[var(--primary)] hover:bg-[var(--primary)]/25 shadow-sm flex items-center gap-1.5 transition">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                   <span>My Pantry</span>
-                  <span class="pantry-count-badge text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-[var(--primary)]/15 text-[var(--primary)]"></span>
+                  <span class="pantry-count-badge text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]"></span>
                 </button>
                 <button onclick="navigate('planner', 'active')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] flex items-center gap-1.5">
                   <span>Active Plan</span>
@@ -385,6 +510,7 @@
                 <option value="all">All Dish Formats</option>
                 <option value="all-in-one">All-in-One Dish</option>
                 <option value="multi-dish">Multiple Dishes</option>
+                <option value="assemble">Assemble Meal</option>
               </select>
               <select id="recDiffFilter" class="px-2.5 py-1.5 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
                 <option value="all">Any Difficulty</option>
@@ -420,9 +546,10 @@
               </select>
             </div>
             <div class="flex items-center gap-2">
-              <button onclick="openPantryDrawer()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] flex items-center gap-1.5">
+              <button onclick="openPantryDrawer()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)]/50 bg-[var(--primary)]/15 text-[var(--primary)] hover:bg-[var(--primary)]/25 shadow-sm flex items-center gap-1.5 transition">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                 <span>My Pantry</span>
-                <span class="pantry-count-badge text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-[var(--primary)]/15 text-[var(--primary)]"></span>
+                <span class="pantry-count-badge text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]"></span>
               </button>
               <button onclick="navigate('planner', 'active')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] flex items-center gap-1.5">
                 <span>Active Plan</span>
@@ -491,7 +618,7 @@
               </div>
               <div class="flex items-center gap-2">
                 <button onclick="openArchivePantryEditor(null)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">+ Add Event</button>
-                <button onclick="openPantryDrawer()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">My Pantry →</button>
+                <button onclick="openPantryDrawer()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)]/50 bg-[var(--primary)]/15 text-[var(--primary)] hover:bg-[var(--primary)]/25 shadow-sm flex items-center gap-1.5 transition">My Pantry →</button>
               </div>
             </div>
             <p class="text-[11px] text-[var(--muted-foreground)]">Click any event row to edit its date, action, or notes</p>
@@ -524,14 +651,17 @@
     // =========================================================================
     const ingredients = [
       { id: 'chicken', name: 'Chicken Breast', category: 'Protein', seasons: ['Year-round'], antiInflam: false, gi: 0, gasRisk: 'low', kcal: 165, protein: 31, carbs: 0, fat: 3.6, fiber: 0, sodium: 74, iron: 1.0, vitC: 0, tags: ['high-protein', 'gluten-free'] },
+      { id: 'chickenthigh', name: 'Chicken Thigh (skinless)', category: 'Protein', seasons: ['Year-round'], antiInflam: false, gi: 0, gasRisk: 'low', kcal: 177, protein: 24, carbs: 0, fat: 8.2, fiber: 0, sodium: 86, iron: 1.1, vitC: 0, tags: ['high-protein', 'gluten-free', 'batch-prep'] },
       { id: 'salmon', name: 'Atlantic Salmon', category: 'Protein', seasons: ['Summer', 'Fall'], antiInflam: true, gi: 0, gasRisk: 'low', kcal: 208, protein: 20, carbs: 0, fat: 13, fiber: 0, sodium: 59, iron: 0.8, vitC: 0, tags: ['high-protein', 'gluten-free', 'vit-D', 'omega-3'] },
       { id: 'eggs', name: 'Whole Eggs', category: 'Protein', seasons: ['Year-round'], antiInflam: false, gi: 0, gasRisk: 'moderate', kcal: 143, protein: 12.6, carbs: 0.7, fat: 9.5, fiber: 0, sodium: 142, iron: 1.8, vitC: 0, tags: ['vegetarian', 'gluten-free'] },
       { id: 'tofu', name: 'Firm Tofu', category: 'Protein', seasons: ['Year-round'], antiInflam: true, gi: 15, gasRisk: 'moderate', kcal: 144, protein: 17, carbs: 3, fat: 8.7, fiber: 2.3, sodium: 14, iron: 2.7, vitC: 0, tags: ['vegetarian', 'gluten-free', 'high-protein'] },
       { id: 'yogurt', name: 'Greek Yogurt (2%)', category: 'Dairy', seasons: ['Year-round'], antiInflam: false, gi: 11, gasRisk: 'moderate', kcal: 73, protein: 10, carbs: 3.9, fat: 1.9, fiber: 0, sodium: 36, iron: 0.1, vitC: 0, tags: ['vegetarian', 'high-protein', 'gluten-free'] },
+      { id: 'multigrainrice', name: 'Multigrain Rice (cooked)', category: 'Grain', seasons: ['Year-round'], antiInflam: true, gi: 52, gasRisk: 'moderate', kcal: 125, protein: 3.6, carbs: 24.5, fat: 1.2, fiber: 2.8, sodium: 3, iron: 0.9, vitC: 0, tags: ['vegetarian', 'gluten-free', 'high-fiber'] },
       { id: 'rice', name: 'Jasmine Rice (cooked)', category: 'Grain', seasons: ['Year-round'], antiInflam: false, gi: 73, gasRisk: 'low', kcal: 130, protein: 2.7, carbs: 28, fat: 0.3, fiber: 0.4, sodium: 1, iron: 0.2, vitC: 0, tags: ['vegetarian', 'gluten-free'] },
       { id: 'oats', name: 'Rolled Oats', category: 'Grain', seasons: ['Year-round'], antiInflam: true, gi: 55, gasRisk: 'moderate', kcal: 389, protein: 16.9, carbs: 66.3, fat: 6.9, fiber: 10.6, sodium: 2, iron: 4.7, vitC: 0, tags: ['vegetarian', 'high-fiber'] },
       { id: 'broccoli', name: 'Broccoli', category: 'Produce', seasons: ['Spring', 'Fall', 'Winter'], antiInflam: true, gi: 15, gasRisk: 'high', kcal: 34, protein: 2.8, carbs: 6.6, fat: 0.4, fiber: 2.6, sodium: 33, iron: 0.7, vitC: 89, tags: ['vegetarian', 'gluten-free', 'high-vitC'] },
       { id: 'spinach', name: 'Baby Spinach', category: 'Produce', seasons: ['Spring', 'Fall'], antiInflam: true, gi: 15, gasRisk: 'low', kcal: 23, protein: 2.9, carbs: 3.6, fat: 0.4, fiber: 2.2, sodium: 79, iron: 2.7, vitC: 28, tags: ['vegetarian', 'gluten-free', 'high-iron'] },
+      { id: 'mushrooms', name: 'Cremini & Shiitake Mushrooms', category: 'Produce', seasons: ['Fall', 'Winter', 'Year-round'], antiInflam: true, gi: 10, gasRisk: 'moderate', kcal: 28, protein: 2.6, carbs: 4.8, fat: 0.4, fiber: 1.8, sodium: 6, iron: 0.5, vitC: 2.1, tags: ['vegetarian', 'gluten-free', 'umami'] },
       { id: 'avocado', name: 'Avocado', category: 'Produce', seasons: ['Spring', 'Summer'], antiInflam: true, gi: 15, gasRisk: 'low', kcal: 160, protein: 2, carbs: 8.5, fat: 14.7, fiber: 6.7, sodium: 7, iron: 0.6, vitC: 10, tags: ['vegetarian', 'gluten-free', 'high-fiber'] },
       { id: 'berries', name: 'Blueberries', category: 'Produce', seasons: ['Summer'], antiInflam: true, gi: 53, gasRisk: 'low', kcal: 57, protein: 0.7, carbs: 14.5, fat: 0.3, fiber: 2.4, sodium: 1, iron: 0.3, vitC: 10, tags: ['vegetarian', 'gluten-free', 'antioxidant'] },
       { id: 'sweetpotato', name: 'Sweet Potato', category: 'Produce', seasons: ['Fall', 'Winter'], antiInflam: true, gi: 61, gasRisk: 'moderate', kcal: 86, protein: 1.6, carbs: 20.1, fat: 0.1, fiber: 3.0, sodium: 55, iron: 0.6, vitC: 2.4, tags: ['vegetarian', 'gluten-free', 'high-fiber'] },
@@ -541,7 +671,10 @@
       { id: 'ginger', name: 'Fresh Ginger', category: 'Seasoning', seasons: ['Fall', 'Winter'], antiInflam: true, gi: 15, gasRisk: 'low', kcal: 80, protein: 1.8, carbs: 17.8, fat: 0.8, fiber: 2.0, sodium: 13, iron: 0.6, vitC: 5, tags: ['vegetarian', 'gluten-free', 'aromatic'] },
       { id: 'garlic', name: 'Garlic', category: 'Seasoning', seasons: ['Summer', 'Fall'], antiInflam: true, gi: 30, gasRisk: 'high', kcal: 149, protein: 6.4, carbs: 33.1, fat: 0.5, fiber: 2.1, sodium: 17, iron: 1.7, vitC: 31, tags: ['vegetarian', 'gluten-free', 'aromatic'] },
       { id: 'soysauce', name: 'Soy Sauce (low-sodium)', category: 'Seasoning', seasons: ['Year-round'], antiInflam: false, gi: 10, gasRisk: 'low', kcal: 53, protein: 5.6, carbs: 4.9, fat: 0.1, fiber: 0.8, sodium: 3333, iron: 1.4, vitC: 0, tags: ['vegetarian', 'umami'] },
-      { id: 'blackpepper', name: 'Black Pepper', category: 'Seasoning', seasons: ['Year-round'], antiInflam: true, gi: 5, gasRisk: 'low', kcal: 251, protein: 10.4, carbs: 64.0, fat: 3.3, fiber: 25.3, sodium: 20, iron: 9.7, vitC: 0, tags: ['vegetarian', 'gluten-free', 'spice'] }
+      { id: 'blackpepper', name: 'Black Pepper', category: 'Seasoning', seasons: ['Year-round'], antiInflam: true, gi: 5, gasRisk: 'low', kcal: 251, protein: 10.4, carbs: 64.0, fat: 3.3, fiber: 25.3, sodium: 20, iron: 9.7, vitC: 0, tags: ['vegetarian', 'gluten-free', 'spice'] },
+      { id: 'sesameoil', name: 'Toasted Sesame Oil', category: 'Seasoning', seasons: ['Year-round'], antiInflam: true, gi: 0, gasRisk: 'low', kcal: 884, protein: 0, carbs: 0, fat: 100, fiber: 0, sodium: 0, iron: 0, vitC: 0, tags: ['vegetarian', 'gluten-free', 'aromatic'] },
+      { id: 'miso', name: 'White Miso Paste', category: 'Seasoning', seasons: ['Year-round'], antiInflam: true, gi: 15, gasRisk: 'moderate', kcal: 199, protein: 11.7, carbs: 26.5, fat: 6.0, fiber: 5.4, sodium: 3728, iron: 2.5, vitC: 0, tags: ['vegetarian', 'umami', 'fermented'] },
+      { id: 'lemon', name: 'Fresh Lemon Juice', category: 'Seasoning', seasons: ['Year-round'], antiInflam: true, gi: 20, gasRisk: 'low', kcal: 22, protein: 0.4, carbs: 6.9, fat: 0.2, fiber: 0.3, sodium: 1, iron: 0.1, vitC: 38.7, tags: ['vegetarian', 'gluten-free', 'bright'] }
     ];
 
     const recipes = [
@@ -757,6 +890,27 @@
           'Arrange baby spinach in a wide bowl and top with black beans, diced avocado, and chicken.',
           'Finish with a drizzle of olive oil just before eating.'
         ]
+      },
+      {
+        id: 'r11',
+        name: 'Ginger-Sesame Chicken Thigh, Spinach & Avocado Rice Bowl',
+        description: 'Gentle low-gas rice bowl with pan-seared chicken thigh, fresh ginger, wilted spinach, creamy avocado, and toasted sesame oil.',
+        mealType: 'Dinner',
+        dishFormat: 'all-in-one',
+        components: [],
+        keepsDays: 3,
+        reheat: 'Good',
+        prepMin: 16,
+        difficulty: 'Easy',
+        batchPrep: true,
+        servings: 2,
+        tags: ['high-protein', 'gluten-free', 'batch-prep'],
+        items: [{ id: 'chickenthigh', g: 300 }, { id: 'rice', g: 280 }, { id: 'spinach', g: 150 }, { id: 'avocado', g: 100 }, { id: 'ginger', g: 12 }, { id: 'soysauce', g: 16 }, { id: 'sesameoil', g: 10 }, { id: 'lemon', g: 10 }],
+        steps: [
+          'Pan-sear bite-sized chicken thigh with grated fresh ginger for 6 minutes until golden.',
+          'Wilt baby spinach in the same skillet for 90 seconds with low-sodium soy sauce.',
+          'Serve over warm jasmine rice, top with sliced avocado, and finish with toasted sesame oil and lemon juice.'
+        ]
       }
     ];
 
@@ -779,8 +933,266 @@
       broccoli: { have: false, expiring: false, qty: '—', updated: '—' },
       avocado: { have: false, expiring: false, qty: '—', updated: '—' },
       berries: { have: false, expiring: false, qty: '—', updated: '—' },
-      blackbeans: { have: false, expiring: false, qty: '—', updated: '—' }
+      blackbeans: { have: false, expiring: false, qty: '—', updated: '—' },
+      chickenthigh: { have: false, expiring: false, qty: '—', updated: '—' },
+      multigrainrice: { have: false, expiring: false, qty: '—', updated: '—' },
+      mushrooms: { have: false, expiring: false, qty: '—', updated: '—' },
+      sesameoil: { have: false, expiring: false, qty: '—', updated: '—' },
+      miso: { have: false, expiring: false, qty: '—', updated: '—' },
+      lemon: { have: false, expiring: false, qty: '—', updated: '—' }
     };
+
+    // Assemble Mode: Individually prepped, multi-category nutritious meal blueprints (Grain Bowls, Hearty Stews, Power Salads)
+    const ASSEMBLE_STYLE_META = {
+      bowl: { label: 'Grain Bowl', short: 'Bowl' },
+      stew: { label: 'Hearty Stew', short: 'Stew' },
+      salad: { label: 'Power Salad', short: 'Salad' }
+    };
+
+    const ASSEMBLE_SLOT_OPTIONS = {
+      protein: { label: 'Main Protein', ids: ['chickenthigh', 'salmon', 'chicken', 'tofu'] },
+      booster: { label: 'Protein / Fiber Boost', ids: ['eggs', 'blackbeans', 'tofu', 'yogurt'] },
+      grain: { label: 'Grain / Complex Base', ids: ['multigrainrice', 'sweetpotato', 'rice', 'oats'] },
+      greens: { label: 'Leafy / Cruciferous', ids: ['spinach', 'broccoli'] },
+      veg: { label: 'Second Produce', ids: ['mushrooms', 'avocado', 'berries', 'sweetpotato', 'broccoli'] }
+    };
+
+    const assembleTemplates = [
+      {
+        id: 'asm_bowl_chicken',
+        name: 'Multigrain Chicken Thigh, Spinach, Mushroom & Soft-Egg Bowl',
+        style: 'bowl',
+        mealType: 'Dinner',
+        prepMin: 20,
+        keepsDays: 4,
+        reheat: 'Great',
+        description: 'Prep each component individually and layer over nutty multigrain rice — hits Grain, Dual Protein, Leafy Greens, Umami Veg, and Savory Seasonings.',
+        components: [
+          { slot: 'grain', id: 'multigrainrice', g: 150, prep: 'Steam batch until fluffy', seasoning: 'Toss lightly with toasted sesame oil' },
+          { slot: 'protein', id: 'chickenthigh', g: 150, prep: 'Pan-sear 6 min/side until crisp', seasoning: 'Rub with turmeric & cracked black pepper' },
+          { slot: 'booster', id: 'eggs', g: 60, prep: 'Soft-boil 6.5 min, peel & halve', seasoning: 'Pinch of black pepper & drop of soy sauce' },
+          { slot: 'greens', id: 'spinach', g: 90, prep: 'Flash-sauté or blanch 90 sec', seasoning: 'Toss with minced garlic & olive oil' },
+          { slot: 'veg', id: 'mushrooms', g: 90, prep: 'Dry-brown 4 min for deep umami', seasoning: 'Deglaze with low-sodium soy sauce' }
+        ],
+        seasoningItems: [
+          { id: 'soysauce', g: 12 },
+          { id: 'sesameoil', g: 6 },
+          { id: 'ginger', g: 6 },
+          { id: 'garlic', g: 5 },
+          { id: 'turmeric', g: 2 },
+          { id: 'blackpepper', g: 1 },
+          { id: 'oliveoil', g: 5 }
+        ],
+        togetherSeasoning: {
+          name: 'Savory Soy-Ginger-Sesame Drizzle',
+          note: 'Whisk low-sodium soy sauce, finely grated fresh ginger, and toasted sesame oil; drizzle over the assembled bowl right before eating.'
+        }
+      },
+      {
+        id: 'asm_bowl_salmon',
+        name: 'Multigrain Salmon, Mushroom, Spinach & Egg Omega Bowl',
+        style: 'bowl',
+        mealType: 'Dinner',
+        prepMin: 18,
+        keepsDays: 3,
+        reheat: 'Good',
+        description: 'Omega-3 rich salmon paired with multigrain rice, browned mushrooms, wilted spinach, and soft-boiled egg — individually prepped and brought together with miso-lemon glaze.',
+        components: [
+          { slot: 'grain', id: 'multigrainrice', g: 150, prep: 'Steam batch warm', seasoning: 'Finish with a light brush of olive oil' },
+          { slot: 'protein', id: 'salmon', g: 150, prep: 'Bake or pan-sear 9 min until flaky', seasoning: 'Cracked black pepper & fresh lemon juice' },
+          { slot: 'booster', id: 'eggs', g: 60, prep: 'Soft-boil 6.5 min for jammy yolk', seasoning: 'Light crack of black pepper' },
+          { slot: 'greens', id: 'spinach', g: 90, prep: 'Wilt gently 90 sec in skillet', seasoning: 'Sauté with extra-virgin olive oil & garlic' },
+          { slot: 'veg', id: 'mushrooms', g: 85, prep: 'Roast or sear until golden edges', seasoning: 'Splash of low-sodium soy sauce' }
+        ],
+        seasoningItems: [
+          { id: 'miso', g: 10 },
+          { id: 'lemon', g: 10 },
+          { id: 'ginger', g: 8 },
+          { id: 'soysauce', g: 6 },
+          { id: 'oliveoil', g: 7 },
+          { id: 'blackpepper', g: 1 }
+        ],
+        togetherSeasoning: {
+          name: 'Warm Lemon-Ginger Miso Glaze',
+          note: 'Thin white miso paste with 1 tbsp warm water, fresh lemon juice, and grated ginger; spoon over salmon and rice when assembling.'
+        }
+      },
+      {
+        id: 'asm_bowl_lowgas',
+        name: 'Ginger-Sesame Chicken Thigh, Spinach, Avocado & Rice Bowl',
+        style: 'bowl',
+        mealType: 'Dinner',
+        prepMin: 16,
+        keepsDays: 3,
+        reheat: 'Good',
+        description: 'Ultra-gentle low-gas multi-category bowl — zero garlic, beans, or crucifers, pairing seared chicken thigh, jasmine rice, iron-rich spinach, creamy avocado, and bright ginger-sesame dressing.',
+        components: [
+          { slot: 'grain', id: 'rice', g: 150, prep: 'Steam fluffy and keep warm', seasoning: 'Light drizzle of toasted sesame oil' },
+          { slot: 'protein', id: 'chickenthigh', g: 155, prep: 'Pan-sear 6 min/side until golden', seasoning: 'Rub with turmeric, fresh ginger & black pepper' },
+          { slot: 'greens', id: 'spinach', g: 100, prep: 'Blanch or flash-sauté 90 sec', seasoning: 'Toss with olive oil & splash of low-sodium soy sauce' },
+          { slot: 'veg', id: 'avocado', g: 80, prep: 'Slice fresh right before assembling', seasoning: 'Squeeze of fresh lemon juice & cracked pepper' }
+        ],
+        seasoningItems: [
+          { id: 'ginger', g: 8 },
+          { id: 'soysauce', g: 10 },
+          { id: 'sesameoil', g: 6 },
+          { id: 'lemon', g: 10 },
+          { id: 'turmeric', g: 2 },
+          { id: 'oliveoil', g: 5 },
+          { id: 'blackpepper', g: 1 }
+        ],
+        togetherSeasoning: {
+          name: 'Gentle Ginger-Lemon Sesame Drizzle',
+          note: 'Whisk grated fresh ginger, low-sodium soy sauce, fresh lemon juice, and toasted sesame oil; spoon over the bowl just before eating.'
+        }
+      },
+      {
+        id: 'asm_stew_lowgas',
+        name: 'Golden Ginger-Turmeric Salmon, Spinach & Rice Broth Bowl',
+        style: 'stew',
+        mealType: 'Dinner',
+        prepMin: 18,
+        keepsDays: 3,
+        reheat: 'Good',
+        description: 'Soothing, low-gas anti-inflammatory broth assembly combining flaky omega-3 salmon, tender chicken breast, jasmine rice, baby spinach, and golden ginger-turmeric broth.',
+        components: [
+          { slot: 'protein', id: 'salmon', g: 140, prep: 'Pan-sear or poach gently 7 min', seasoning: 'Season with lemon juice & cracked black pepper' },
+          { slot: 'booster', id: 'chicken', g: 80, prep: 'Poach sliced chicken 5 min in ginger broth', seasoning: 'Dust with ground turmeric & black pepper' },
+          { slot: 'grain', id: 'rice', g: 135, prep: 'Steam separately and ladle warm broth over top', seasoning: 'Absorbs golden ginger broth naturally' },
+          { slot: 'greens', id: 'spinach', g: 100, prep: 'Fold into hot broth off-heat for 30 sec', seasoning: 'Finish with extra-virgin olive oil' },
+          { slot: 'veg', id: 'avocado', g: 65, prep: 'Cube fresh on top at serving', seasoning: 'Drop of fresh lemon juice' }
+        ],
+        seasoningItems: [
+          { id: 'ginger', g: 10 },
+          { id: 'turmeric', g: 3 },
+          { id: 'lemon', g: 12 },
+          { id: 'soysauce', g: 10 },
+          { id: 'oliveoil', g: 7 },
+          { id: 'blackpepper', g: 1 }
+        ],
+        togetherSeasoning: {
+          name: 'Soothing Golden Ginger-Turmeric Broth',
+          note: 'Simmer sliced fresh ginger, turmeric, cracked black pepper, and low-sodium soy sauce in water for 5 min; finish with lemon juice and olive oil.'
+        }
+      },
+      {
+        id: 'asm_stew_chicken',
+        name: 'Chicken Thigh, Tofu, Mushroom, Sweet Potato & Spinach Miso Pot',
+        style: 'stew',
+        mealType: 'Dinner',
+        prepMin: 25,
+        keepsDays: 5,
+        reheat: 'Great',
+        description: 'Prep protein and vegetables separately so every texture holds, then combine into a golden ginger-miso broth — ideal for 5-day batch prep.',
+        components: [
+          { slot: 'protein', id: 'chickenthigh', g: 155, prep: 'Sear bite-sized pieces first 5 min', seasoning: 'Coat with ground turmeric & black pepper' },
+          { slot: 'booster', id: 'tofu', g: 80, prep: 'Cube firm tofu; add during final simmer', seasoning: 'Absorbs miso broth naturally' },
+          { slot: 'grain', id: 'multigrainrice', g: 100, prep: 'Steam separately to prevent mushiness', seasoning: 'Serve alongside or fold in right before eating' },
+          { slot: 'veg', id: 'sweetpotato', g: 120, prep: 'Cube and simmer 10 min until tender', seasoning: 'Simmer with fresh ginger slices' },
+          { slot: 'veg', id: 'mushrooms', g: 90, prep: 'Brown lightly then simmer 5 min', seasoning: 'Boosts natural broth umami with garlic' },
+          { slot: 'greens', id: 'spinach', g: 85, prep: 'Fold in off-heat right before serving', seasoning: 'Keeps greens vibrant and crisp-tender' }
+        ],
+        seasoningItems: [
+          { id: 'miso', g: 14 },
+          { id: 'ginger', g: 10 },
+          { id: 'garlic', g: 6 },
+          { id: 'turmeric', g: 3 },
+          { id: 'sesameoil', g: 5 },
+          { id: 'blackpepper', g: 1 }
+        ],
+        togetherSeasoning: {
+          name: 'Golden Ginger-Miso Simmer Broth',
+          note: 'Simmer ginger, garlic, and turmeric in water; dissolve white miso off-heat so probiotics stay intact, and finish each bowl with toasted sesame oil.'
+        }
+      },
+      {
+        id: 'asm_stew_plant',
+        name: 'Crispy Tofu, Black Bean, Broccoli & Mushroom Ginger Broth Pot',
+        style: 'stew',
+        mealType: 'Lunch',
+        prepMin: 22,
+        keepsDays: 5,
+        reheat: 'Great',
+        description: 'High-fiber plant-powered simmer assembly hitting 5+ food groups with individually browned tofu, crisp-steamed broccoli, and deeply savory mushrooms.',
+        components: [
+          { slot: 'protein', id: 'tofu', g: 150, prep: 'Pan-brown cubes separately until golden', seasoning: 'Dust with turmeric & cracked black pepper' },
+          { slot: 'booster', id: 'blackbeans', g: 95, prep: 'Rinse and warm gently 4 min', seasoning: 'Pinch of garlic & olive oil' },
+          { slot: 'grain', id: 'multigrainrice', g: 115, prep: 'Batch-cook separately', seasoning: 'Keep plain to soak up ginger broth' },
+          { slot: 'greens', id: 'broccoli', g: 100, prep: 'Steam 3 min separately for bright crunch', seasoning: 'Drizzle with toasted sesame oil' },
+          { slot: 'veg', id: 'mushrooms', g: 85, prep: 'Sauté 4 min until browned', seasoning: 'Deglaze with low-sodium soy sauce' }
+        ],
+        seasoningItems: [
+          { id: 'soysauce', g: 12 },
+          { id: 'ginger', g: 8 },
+          { id: 'garlic', g: 6 },
+          { id: 'turmeric', g: 2 },
+          { id: 'sesameoil', g: 5 },
+          { id: 'oliveoil', g: 6 },
+          { id: 'blackpepper', g: 1 }
+        ],
+        togetherSeasoning: {
+          name: 'Umami Soy-Ginger-Garlic Broth',
+          note: 'Simmer grated ginger, garlic, turmeric, and low-sodium soy sauce in warm water; ladle over the assembled rice, tofu, beans, and greens.'
+        }
+      },
+      {
+        id: 'asm_salad_chicken',
+        name: 'Seared Chicken, Soft-Egg, Avocado, Berry & Spinach Harvest Salad',
+        style: 'salad',
+        mealType: 'Lunch',
+        prepMin: 15,
+        keepsDays: 2,
+        reheat: 'Best Fresh',
+        description: 'Gentle, low-gas nutrient powerhouse combining seared lean chicken, soft-boiled egg, raw spinach, creamy avocado, antioxidant berries, and toasted oats.',
+        components: [
+          { slot: 'protein', id: 'chicken', g: 150, prep: 'Sear sliced breast 5 min, cool slightly', seasoning: 'Rub with turmeric, olive oil & black pepper' },
+          { slot: 'booster', id: 'eggs', g: 60, prep: 'Soft-boil 6.5 min and quarter', seasoning: 'Cracked black pepper' },
+          { slot: 'greens', id: 'spinach', g: 100, prep: 'Wash dry and keep crisp raw', seasoning: 'Dressed right before eating' },
+          { slot: 'veg', id: 'avocado', g: 75, prep: 'Dice fresh at assembly', seasoning: 'Squeeze of fresh lemon juice to keep bright' },
+          { slot: 'veg', id: 'berries', g: 55, prep: 'Rinse cold and scatter on top', seasoning: 'Natural sweetness — no seasoning needed' },
+          { slot: 'grain', id: 'oats', g: 35, prep: 'Dry-toast 3 min in pan for warm crunch', seasoning: 'Light crack of black pepper' }
+        ],
+        seasoningItems: [
+          { id: 'lemon', g: 14 },
+          { id: 'oliveoil', g: 10 },
+          { id: 'turmeric', g: 2 },
+          { id: 'blackpepper', g: 2 }
+        ],
+        togetherSeasoning: {
+          name: 'Bright Lemon-Turmeric Olive Oil Vinaigrette',
+          note: 'Whisk fresh lemon juice, extra-virgin olive oil, a pinch of turmeric, and cracked black pepper; toss the assembled salad right before eating.'
+        }
+      },
+      {
+        id: 'asm_salad_salmon',
+        name: 'Roasted Salmon, Multigrain, Broccoli, Avocado & Yogurt Warm Salad',
+        style: 'salad',
+        mealType: 'Lunch',
+        prepMin: 20,
+        keepsDays: 3,
+        reheat: 'Good',
+        description: 'Warm-meets-crisp power salad hitting 6 distinct categories (Fish, Dairy, Grain, Leafy Greens, Cruciferous Veg, Healthy Fat) with creamy lemon-ginger dressing.',
+        components: [
+          { slot: 'protein', id: 'salmon', g: 145, prep: 'Bake or pan-sear 9 min until crisp', seasoning: 'Fresh lemon juice & cracked black pepper' },
+          { slot: 'booster', id: 'yogurt', g: 70, prep: 'Keep chilled as creamy protein base', seasoning: 'Swirl with grated ginger & lemon juice' },
+          { slot: 'grain', id: 'multigrainrice', g: 110, prep: 'Steam and serve warm underneath greens', seasoning: 'Toss lightly with olive oil' },
+          { slot: 'greens', id: 'spinach', g: 85, prep: 'Use raw as fresh green layer', seasoning: 'Toss with vinaigrette at the end' },
+          { slot: 'veg', id: 'broccoli', g: 95, prep: 'Steam-roast 5 min for lightly charred florets', seasoning: 'Olive oil & black pepper' },
+          { slot: 'veg', id: 'avocado', g: 70, prep: 'Slice fresh on top at assembly', seasoning: 'Drop of lemon juice' }
+        ],
+        seasoningItems: [
+          { id: 'lemon', g: 12 },
+          { id: 'oliveoil', g: 8 },
+          { id: 'ginger', g: 5 },
+          { id: 'blackpepper', g: 1 }
+        ],
+        togetherSeasoning: {
+          name: 'Creamy Lemon-Ginger Yogurt & Olive Oil Dressing',
+          note: 'Whisk Greek yogurt with lemon juice, finely grated ginger, and black pepper; dollop across the warm bowl and finish with extra-virgin olive oil.'
+        }
+      }
+    ];
+    const assembleMap = Object.fromEntries(assembleTemplates.map(a => [a.id, a]));
 
     const TODAY_ISO = '2026-12-18';
     function formatArchiveDate(iso) {
@@ -864,15 +1276,27 @@
     let activeWorkspace = 'planner';
     let activeSubViews = {
       planner: 'main',
+      pantry: 'shelf',
       database: 'ingredients',
       archive: 'meals'
     };
 
-    // Unified Planner State (1 Meal or Multi-Day Same-Meal Batch Prep)
+    const pantryPageState = {
+      cat: 'all',
+      filter: 'all',
+      search: '',
+      auditFilter: 'all'
+    };
+
+    // Unified Planner State (Assemble Mode OR Recipes Mode; 1 Meal or Multi-Day Same-Meal Batch Prep)
     let plannerConfig = {
-      days: 1,             // 1 (Single Meal) | 3 (3-Day Prep) | 5 (5-Day Prep)
-      mealType: 'all',     // 'all' | 'Breakfast' | 'Lunch' | 'Dinner'
-      dishFormat: 'all'    // 'all' | 'all-in-one' | 'multi-dish'
+      mode: 'assemble',        // 'assemble' | 'recipes'
+      days: 1,                 // 1 (Single Meal) | 3 (3-Day Prep) | 5 (5-Day Prep)
+      lowGasOnly: false,       // true -> exclude high-gas meals and prioritize gentle digestion
+      mealType: 'all',         // 'all' | 'Breakfast' | 'Lunch' | 'Dinner'
+      dishFormat: 'all',       // 'all' | 'all-in-one' | 'multi-dish'
+      assembleStyle: 'all',    // 'all' | 'bowl' | 'stew' | 'salad'
+      assembleFocus: 'balanced'// 'balanced' | 'protein' | 'anti-inflam' | 'fiber'
     };
 
     const DEFAULT_WEIGHTS = {
@@ -902,6 +1326,15 @@
         subs: [
           { id: 'main', label: 'Find Meals' },
           { id: 'active', label: 'Active Plan' }
+        ]
+      },
+      pantry: {
+        eyebrow: 'Live Kitchen Inventory',
+        title: 'My Pantry',
+        subtitle: 'Manage what is currently on your shelf and audit nutrition coverage to spot gaps and high-impact buys.',
+        subs: [
+          { id: 'shelf', label: 'Shelf' },
+          { id: 'nutrition', label: 'Nutrition Analysis' }
         ]
       },
       database: {
@@ -1032,14 +1465,98 @@
           (rec.dishFormat === 'all-in-one' ? 10 : 0)
         ));
 
-        const total = Math.round(
+        const gas = getRecipeGasInfo(rec);
+        const lowGasBonus = cfg.lowGasOnly ? (gas.key === 'low' ? 8 : (gas.key === 'moderate' ? 2 : -15)) : 0;
+
+        const total = Math.max(0, Math.min(100, Math.round(
           (pantryScore * w.pantry +
             nutritionScore * w.nutrition +
             preserveScore * w.preserve +
-            effortScore * w.effort) / totalW
-        );
+            effortScore * w.effort) / totalW + lowGasBonus
+        )));
 
-        return { rec, nut, missing, expiringUsed, pantryScore, nutritionScore, preserveScore, effortScore, total };
+        return { rec, nut, gas, missing, expiringUsed, pantryScore, nutritionScore, preserveScore, effortScore, total };
+      }).sort((a, b) => b.total - a.total);
+    }
+
+    function getAssembleAllItems(asm) {
+      const merged = {};
+      (asm.components || []).forEach(c => {
+        if (!ingMap[c.id]) return;
+        merged[c.id] = (merged[c.id] || 0) + c.g;
+      });
+      (asm.seasoningItems || []).forEach(s => {
+        if (!ingMap[s.id]) return;
+        merged[s.id] = (merged[s.id] || 0) + s.g;
+      });
+      return Object.entries(merged).map(([id, g]) => ({ id, g }));
+    }
+
+    function scoreAssembleMeals(cfgOverride) {
+      const cfg = cfgOverride || plannerConfig;
+      const days = cfg.days || 1;
+      const focus = cfg.assembleFocus || 'balanced';
+      const w = days > 1
+        ? { diversity: 25, nutrition: 35, pantry: 15, preserve: 25 }
+        : { diversity: 30, nutrition: 35, pantry: 20, preserve: 15 };
+      const totalW = w.diversity + w.nutrition + w.preserve + w.pantry;
+
+      return assembleTemplates.map(asm => {
+        const allItems = getAssembleAllItems(asm);
+        const coreItems = (asm.components || []).filter(c => ingMap[c.id]);
+        const nut = calcRecipeNutrition({ servings: 1, items: allItems });
+        const gas = getRecipeGasInfo({ items: allItems });
+
+        const categoriesHit = [...new Set(allItems.map(it => ingMap[it.id]?.category).filter(Boolean))];
+        const produceCount = coreItems.filter(c => ingMap[c.id]?.category === 'Produce').length;
+        const proteinCount = coreItems.filter(c => ingMap[c.id]?.category === 'Protein').length;
+
+        const diversityScore = Math.min(100, Math.round(
+          Math.min(1, categoriesHit.length / 5) * 65 +
+          Math.min(1, produceCount / 2) * 20 +
+          Math.min(1, proteinCount / 2) * 15
+        ));
+
+        const missingCore = coreItems.filter(c => !pantry[c.id]?.have);
+        const missingSeasonings = (asm.seasoningItems || []).filter(s => ingMap[s.id] && !pantry[s.id]?.have && !missingCore.some(c => c.id === s.id));
+        const missing = [
+          ...missingCore.map(c => ({ id: c.id, g: allItems.find(a => a.id === c.id)?.g || c.g, isSeasoning: false })),
+          ...missingSeasonings.map(s => ({ id: s.id, g: allItems.find(a => a.id === s.id)?.g || s.g, isSeasoning: true }))
+        ];
+        const haveCount = allItems.length - missing.length;
+        const expiringUsed = allItems.filter(it => pantry[it.id]?.have && pantry[it.id]?.expiring).map(it => ingMap[it.id].name);
+        const pantryScore = Math.min(100, Math.round((allItems.length ? haveCount / allItems.length : 0) * 85 + (expiringUsed.length > 0 ? 15 : 0)));
+
+        const giBonus = nut.peakGi <= 55 ? 18 : (nut.peakGi <= 69 ? 9 : 0);
+        const microBonus = (nut.iron >= 4 ? 6 : 3) + (nut.vitC >= 20 ? 6 : 2);
+        const nutritionScore = Math.min(100, Math.round(
+          Math.min(1, nut.protein / 40) * 36 +
+          Math.min(1, nut.fiber / 10) * 20 +
+          (nut.antiPct / 100) * 14 +
+          giBonus +
+          microBonus
+        ));
+
+        const reheatBonus = asm.reheat === 'Great' ? 15 : (asm.reheat === 'Good' ? 6 : -8);
+        const shelfFitPenalty = days > 1 && (asm.keepsDays || 1) < days ? -25 : 0;
+        const preserveScore = Math.max(0, Math.min(100, Math.round(
+          Math.min(1, (asm.keepsDays || 1) / 5) * 80 + reheatBonus + 10 + shelfFitPenalty
+        )));
+
+        let focusBonus = 0;
+        if (focus === 'protein') focusBonus = nut.protein >= 42 ? 8 : (nut.protein >= 32 ? 3 : -4);
+        else if (focus === 'anti-inflam') focusBonus = (nut.antiPct >= 80 && nut.peakGi <= 55) ? 8 : (nut.antiPct >= 65 ? 3 : -4);
+        else if (focus === 'fiber') focusBonus = nut.fiber >= 12 ? 8 : (nut.fiber >= 8 ? 4 : -4);
+        const lowGasBonus = cfg.lowGasOnly ? (gas.key === 'low' ? 10 : (gas.key === 'moderate' ? 2 : -15)) : 0;
+
+        const total = Math.max(0, Math.min(100, Math.round(
+          (diversityScore * w.diversity +
+            nutritionScore * w.nutrition +
+            pantryScore * w.pantry +
+            preserveScore * w.preserve) / totalW + focusBonus + lowGasBonus
+        )));
+
+        return { asm, allItems, nut, gas, categoriesHit, missing, missingCore, missingSeasonings, expiringUsed, diversityScore, nutritionScore, pantryScore, preserveScore, total };
       }).sort((a, b) => b.total - a.total);
     }
 
@@ -1060,12 +1577,28 @@
 
       document.querySelectorAll('.ws-btn').forEach(btn => {
         const active = btn.dataset.workspace === activeWorkspace;
-        btn.className = `ws-btn flex-1 md:flex-none text-left px-3 py-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
+        const isPantry = btn.dataset.workspace === 'pantry';
+        btn.className = `ws-btn flex-1 md:flex-none text-left px-3 ${isPantry ? 'py-3' : 'py-2.5'} rounded-xl border transition flex items-center justify-between gap-2 ${
           active
             ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent shadow-sm'
-            : 'bg-transparent border-transparent text-[var(--foreground)] hover:bg-[var(--secondary)]'
+            : (isPantry
+              ? 'bg-[var(--primary)]/12 border-[var(--primary)]/45 text-[var(--foreground)] hover:bg-[var(--primary)]/20 shadow-sm'
+              : 'bg-transparent border-transparent text-[var(--foreground)] hover:bg-[var(--secondary)]')
         }`;
       });
+      const pantryActive = activeWorkspace === 'pantry';
+      const pantryIconWrap = document.getElementById('sidebarPantryIconWrap');
+      if (pantryIconWrap) {
+        pantryIconWrap.className = `w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 transition ${
+          pantryActive ? 'bg-white/20 text-[var(--primary-foreground)]' : 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+        }`;
+      }
+      const pantryCountPill = document.getElementById('sidebarPantryCountPill');
+      if (pantryCountPill) {
+        pantryCountPill.className = `pantry-count-badge text-[11px] font-mono font-bold px-2 py-0.5 rounded-full shrink-0 ${
+          pantryActive ? 'bg-white/20 text-[var(--primary-foreground)]' : 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+        }`;
+      }
 
       document.getElementById('wsEyebrow').textContent = ws.eyebrow;
       document.getElementById('wsTitle').textContent = ws.title;
@@ -1077,8 +1610,11 @@
       const activePlanCount = activePlan.meals.length + activePlan.groceries.length;
       document.querySelectorAll('.active-plan-count-badge').forEach(el => { el.textContent = activePlanCount; });
 
+      const auditSnap = computePantryNutritionAudit();
       const counts = {
         'planner-active': activePlan.meals.length + activePlan.groceries.length,
+        'pantry-shelf': inStockCount,
+        'pantry-nutrition': auditSnap.gapCount > 0 ? `${auditSnap.gapCount} gaps` : 'All strong',
         'database-ingredients': ingredients.length,
         'database-recipes': recipes.length,
         'archive-meals': savedMealPlans.length + cookedMeals.length,
@@ -1109,6 +1645,7 @@
       }
 
       document.getElementById('workspace-planner').classList.toggle('hidden', activeWorkspace !== 'planner');
+      document.getElementById('workspace-pantry').classList.toggle('hidden', activeWorkspace !== 'pantry');
       document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
       const target = document.getElementById(`view-${activeWorkspace}-${currentSub}`);
       if (target) target.classList.remove('hidden');
@@ -1147,6 +1684,16 @@
     // =========================================================================
     // RENDERERS: UNIFIED PLANNER (CLEAN LIVE SUGGESTIONS)
     // =========================================================================
+    function setPlannerMode(mode) {
+      plannerConfig.mode = mode === 'assemble' ? 'assemble' : 'recipes';
+      renderPlanner();
+    }
+
+    function togglePlannerLowGas() {
+      plannerConfig.lowGasOnly = !plannerConfig.lowGasOnly;
+      renderPlanner();
+    }
+
     function setPrepDays(days) {
       const wasMulti = plannerConfig.days > 1;
       const isMulti = days > 1;
@@ -1170,6 +1717,28 @@
     function renderPlanner() {
       const days = plannerConfig.days;
       const isBatch = days > 1;
+      const isAssemble = plannerConfig.mode === 'assemble';
+
+      // Mode toggle, Low Gas toggle & control visibility
+      document.querySelectorAll('.planner-mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === plannerConfig.mode;
+        btn.className = `planner-mode-btn px-3 py-1 rounded-md font-medium transition ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+      });
+      const lowGasBtn = document.getElementById('plannerLowGasBtn');
+      if (lowGasBtn) {
+        const lg = Boolean(plannerConfig.lowGasOnly);
+        lowGasBtn.className = `px-3 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition ${
+          lg
+            ? 'bg-[var(--success)] text-white border-transparent shadow-sm'
+            : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--secondary)]'
+        }`;
+        lowGasBtn.innerHTML = lg ? '<span>✓ Low Gas</span>' : '<span>Low Gas</span>';
+      }
+      document.getElementById('plannerRecipesControls').classList.toggle('hidden', isAssemble);
+      document.getElementById('plannerAssembleControls').classList.toggle('hidden', !isAssemble);
+      document.getElementById('plannerPrefsSubtitle').textContent = isAssemble
+        ? 'Process ingredients individually and assemble at the end — nutrition-first multi-category meals with per-ingredient & finishing seasonings.'
+        : 'Select your duration, meal slot, and dish format — each meal shows its parameters on the left and its groceries to buy on the right.';
 
       // Update selection button styles
       document.querySelectorAll('.days-btn').forEach(btn => {
@@ -1183,6 +1752,14 @@
       document.querySelectorAll('.format-btn').forEach(btn => {
         const active = btn.dataset.val === plannerConfig.dishFormat;
         btn.className = `format-btn py-2 px-2 rounded-md text-center font-medium transition ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+      });
+      document.querySelectorAll('.assemble-style-btn').forEach(btn => {
+        const active = btn.dataset.val === plannerConfig.assembleStyle;
+        btn.className = `assemble-style-btn py-2 px-1.5 rounded-md text-center font-medium transition ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+      });
+      document.querySelectorAll('.assemble-focus-btn').forEach(btn => {
+        const active = btn.dataset.val === plannerConfig.assembleFocus;
+        btn.className = `assemble-focus-btn py-2 px-1.5 rounded-md text-center font-medium transition ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
       });
 
       // Active Plan Banner (shown on Find Meals when anything is in Active Plan)
@@ -1198,24 +1775,237 @@
         activeBanner.classList.add('hidden');
       }
 
-      // Single ranked recipe list filtered by meal slot & dish format
-      const matched = scoreRecipes().filter(s => {
-        if (plannerConfig.dishFormat !== 'all' && s.rec.dishFormat !== plannerConfig.dishFormat) return false;
-        if (plannerConfig.mealType !== 'all' && s.rec.mealType !== plannerConfig.mealType) return false;
-        return true;
-      });
+      if (isAssemble) {
+        const matchedAsm = scoreAssembleMeals().filter(s => {
+          if (plannerConfig.assembleStyle !== 'all' && s.asm.style !== plannerConfig.assembleStyle) return false;
+          if (plannerConfig.lowGasOnly && s.gas.key === 'high') return false;
+          return true;
+        });
 
-      // Unified Suggested Recipes List (Left: Parameters | Right: Per-Meal Grocery List)
-      document.getElementById('suggestedRecipesSubtitle').textContent = isBatch
-        ? `Ranked by pantry fit, nutrition & preservability · grocery quantities scaled for ${days} days`
-        : `Ranked by pantry fit & nutrition · click any meal to open full recipe`;
-      document.getElementById('suggestedRecipesCount').textContent = `${matched.length} recipe${matched.length === 1 ? '' : 's'}`;
+        document.getElementById('suggestedRecipesHeading').textContent = 'Suggested Assemble Meals';
+        document.getElementById('suggestedRecipesSubtitle').textContent = (isBatch
+          ? `Prep each ingredient individually, then assemble · ranked for multi-category nutrition & preservability · scaled for ${days} days`
+          : `Prep each ingredient individually, then assemble · ranked for multi-category nutrition & seasoning balance · click any meal to swap items`)
+          + (plannerConfig.lowGasOnly ? ' · Low Gas filter active (high-gas meals hidden)' : '');
+        document.getElementById('suggestedRecipesCount').textContent = `${matchedAsm.length} assemble meal${matchedAsm.length === 1 ? '' : 's'}`;
+        document.getElementById('suggestedLeftColHeader').textContent = 'Ingredients, Processing & Nutrients';
+        document.getElementById('suggestedRightColHeader').textContent = 'Finishing Seasoning & Shopping';
 
-      document.getElementById('suggestedRecipesList').innerHTML = matched.length
-        ? matched.map(s => renderPlannerRecipeRow(s)).join('')
-        : `<div class="p-4 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">No recipes match these selections. Try broadening <strong>Meal Slot</strong> or <strong>Dish Format</strong>.</div>`;
+        document.getElementById('suggestedRecipesList').innerHTML = matchedAsm.length
+          ? matchedAsm.map(s => renderPlannerAssembleRow(s)).join('')
+          : `<div class="p-4 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">No assemble meals match these filters. Try broadening <strong>Assemble Style</strong> or toggling off <strong>Low Gas</strong>.</div>`;
+      } else {
+        // Single ranked recipe list filtered by meal slot, dish format & optional Low Gas
+        const matched = scoreRecipes().filter(s => {
+          if (plannerConfig.dishFormat !== 'all' && s.rec.dishFormat !== plannerConfig.dishFormat) return false;
+          if (plannerConfig.mealType !== 'all' && s.rec.mealType !== plannerConfig.mealType) return false;
+          if (plannerConfig.lowGasOnly && s.gas.key === 'high') return false;
+          return true;
+        });
+
+        document.getElementById('suggestedRecipesHeading').textContent = 'Suggested Recipes';
+        document.getElementById('suggestedRecipesSubtitle').textContent = (isBatch
+          ? `Ranked by pantry fit, nutrition & preservability · grocery quantities scaled for ${days} days`
+          : `Ranked by pantry fit & nutrition · click any meal to open full recipe`)
+          + (plannerConfig.lowGasOnly ? ' · Low Gas filter active (high-gas recipes hidden)' : '');
+        document.getElementById('suggestedRecipesCount').textContent = `${matched.length} recipe${matched.length === 1 ? '' : 's'}`;
+        document.getElementById('suggestedLeftColHeader').textContent = 'Meal & Parameters';
+        document.getElementById('suggestedRightColHeader').textContent = 'Groceries to Buy';
+
+        document.getElementById('suggestedRecipesList').innerHTML = matched.length
+          ? matched.map(s => renderPlannerRecipeRow(s)).join('')
+          : `<div class="p-4 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">No recipes match these selections. Try broadening <strong>Meal Slot</strong>, <strong>Dish Format</strong>, or toggling off <strong>Low Gas</strong>.</div>`;
+      }
 
       renderActivePlan();
+    }
+
+    function getIngredientNutrientHighlights(ing, grams) {
+      if (!ing) return [];
+      const f = (grams || 100) / 100;
+      const chips = [];
+      const protein = +(ing.protein * f).toFixed(1);
+      const fiber = +(ing.fiber * f).toFixed(1);
+      const carbs = Math.round(ing.carbs * f);
+      const fat = +(ing.fat * f).toFixed(1);
+      const iron = +(ing.iron * f).toFixed(1);
+      const vitC = Math.round(ing.vitC * f);
+      const tags = ing.tags || [];
+
+      if (protein >= 3) chips.push(`${protein >= 10 ? Math.round(protein) : protein}g protein`);
+      if (tags.includes('omega-3')) chips.push(`Omega-3 (${fat}g fat)`);
+      else if (ing.antiInflam && fat >= 6) chips.push(`Healthy fats (${fat}g)`);
+      if (fiber >= 1.5) chips.push(`${fiber}g fiber`);
+      if ((ing.category === 'Grain' || carbs >= 15) && carbs >= 10) {
+        chips.push(`${carbs}g carbs${ing.gi <= 55 ? ` (Low GI ${ing.gi})` : ''}`);
+      }
+      if (vitC >= 5) chips.push(`${vitC}mg Vit C`);
+      if (iron >= 0.8) chips.push(`${iron}mg iron`);
+      if (tags.includes('vit-D')) chips.push('Vit D');
+      if (tags.includes('antioxidant')) chips.push('Antioxidants');
+      if (tags.includes('fermented')) chips.push('Fermented');
+      if (ing.antiInflam && chips.length < 5) chips.push('Anti-inflam');
+
+      return chips.slice(0, 5);
+    }
+
+    function renderPlannerAssembleRow(s) {
+      const days = plannerConfig.days;
+      const isBatch = days > 1;
+      const styleMeta = ASSEMBLE_STYLE_META[s.asm.style] || ASSEMBLE_STYLE_META.bowl;
+      const pres = getPreservabilityBadge(s.asm);
+      const fitsDuration = !isBatch || (s.asm.keepsDays || 1) >= days;
+      const isSelected = activePlan.meals.some(m => m.assembleId === s.asm.id && m.days === days);
+      const safeName = s.asm.name.replace(/'/g, "\\'");
+      const totalItemsCount = s.allItems.length;
+      const inPantryCount = totalItemsCount - s.missing.length;
+
+      return `
+        <div class="rounded-xl bg-[var(--background)] border ${isSelected ? 'border-[var(--primary)] bg-[var(--primary)]/5' : 'border-[var(--border)] hover:border-[var(--primary)]/60'} grid grid-cols-1 md:grid-cols-12 overflow-hidden text-xs transition">
+          <!-- Left Column: Vertical Ingredients (Status, Processing & Nutrients Provided) -->
+          <div onclick="openAssembleDetail('${s.asm.id}', ${days})" class="md:col-span-7 p-4 flex flex-col justify-between gap-3 cursor-pointer">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-semibold text-[14px] leading-snug">${s.asm.name}</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)] mt-1 flex flex-wrap items-center gap-1.5">
+                    <span class="px-1.5 py-0.2 rounded bg-[var(--primary)]/15 text-[var(--primary)] font-medium">Assemble · ${styleMeta.label}</span>
+                    <span class="px-1.5 py-0.2 rounded bg-[var(--success)]/15 text-[var(--success)] font-medium">${s.categoriesHit.length} Categories</span>
+                    <span>${s.asm.prepMin}m prep</span>
+                    ${isBatch
+                      ? (fitsDuration
+                          ? `<span class="px-1.5 py-0.2 rounded bg-[var(--success)]/15 text-[var(--success)] font-medium">Fits ${days}d · Keeps ${s.asm.keepsDays}d (${s.asm.reheat})</span>`
+                          : `<span class="px-1.5 py-0.2 rounded bg-[var(--warning)]/15 text-[var(--warning)] font-medium">Short for ${days}d · Keeps ${s.asm.keepsDays}d</span>`)
+                      : `<span class="px-1.5 py-0.2 rounded ${pres.cls}">${pres.text}</span>`
+                    }
+                  </div>
+                </div>
+                <span class="font-mono font-semibold px-2 py-0.5 rounded bg-[var(--primary)]/15 text-[var(--primary)] shrink-0">${s.total}/100</span>
+              </div>
+
+              <!-- Vertical Ingredient List: Pantry/Shop Status + Processing + Nutrients Provided -->
+              <div class="divide-y divide-[var(--border)] border border-[var(--border)] rounded-xl bg-[var(--card)] overflow-hidden">
+                ${s.asm.components.map(c => {
+                  const ing = ingMap[c.id];
+                  if (!ing) return '';
+                  const st = pantry[c.id];
+                  const have = Boolean(st?.have);
+                  const expiring = Boolean(st?.have && st?.expiring);
+                  const scaledG = Math.max(1, Math.round(c.g * days));
+                  const onList = activePlan.groceries.some(item => item.id === c.id);
+                  const highlights = getIngredientNutrientHighlights(ing, c.g);
+                  return `
+                    <div class="p-2.5 space-y-1.5 text-[11px]">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                          <span class="px-1.5 py-0.2 rounded bg-[var(--secondary)] text-[var(--muted-foreground)] text-[10px] font-medium shrink-0">${ing.category}</span>
+                          <span class="font-semibold text-[var(--foreground)] text-xs truncate">${ing.name}</span>
+                          <span class="text-[var(--muted-foreground)] font-mono shrink-0">${isBatch ? `~${scaledG}g (${days}d)` : `${c.g}g`}</span>
+                        </div>
+                        <div class="shrink-0" onclick="event.stopPropagation()">
+                          ${have
+                            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium ${expiring ? 'bg-[var(--warning)]/15 text-[var(--warning)]' : 'bg-[var(--success)]/15 text-[var(--success)]'}">${expiring ? 'In Pantry · Expiring' : 'Already in Pantry'}</span>`
+                            : `<button onclick="toggleGroceryInActivePlan('${c.id}', ${scaledG}, '${safeName}')" class="px-2 py-0.5 rounded-md text-[10px] font-medium transition ${onList ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80'}">${onList ? 'On Shopping List ✓' : '+ Add to Shopping List'}</button>`
+                          }
+                        </div>
+                      </div>
+                      <div class="text-[var(--muted-foreground)] leading-snug">
+                        <strong class="text-[var(--foreground)]">Process:</strong> ${c.prep} <span class="text-[var(--primary)]">· Season:</span> ${c.seasoning}
+                      </div>
+                      <div class="flex flex-wrap items-center gap-1">
+                        <span class="text-[10px] uppercase tracking-wider text-[var(--muted-foreground)] mr-0.5">Provides:</span>
+                        ${highlights.map(h => `<span class="px-1.5 py-0.2 rounded bg-[var(--background)] border border-[var(--border)] text-[10px] text-[var(--foreground)]">${h}</span>`).join('')}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Meal Total Nutrition Strip -->
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--muted-foreground)]">
+                <div class="flex flex-wrap gap-x-3 gap-y-1">
+                  <span><strong class="text-[var(--foreground)] font-mono">${s.nut.kcal}</strong> kcal</span>
+                  <span><strong class="text-[var(--foreground)] font-mono">${s.nut.protein}g</strong> P</span>
+                  <span><strong class="text-[var(--foreground)] font-mono">${s.nut.fiber}g</strong> fiber</span>
+                  <span>Anti-inflam: <strong class="text-[var(--foreground)]">${s.nut.antiPct}%</strong></span>
+                  <span>Peak GI: <strong class="text-[var(--foreground)] font-mono">${s.nut.peakGi}</strong></span>
+                  <span title="${s.gas.triggers.length ? `From: ${s.gas.triggers.join(', ')}` : 'Gentle on digestion'}">Gas: <span class="px-1.5 py-0.2 rounded font-medium ${s.gas.cls}">${s.gas.label}</span></span>
+                </div>
+                <span class="text-[10px] text-[var(--primary)] font-medium">Click to swap items →</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1.5 text-center bg-[var(--card)] border border-[var(--border)] rounded-lg p-1.5 text-[11px]">
+              <div><span class="text-[var(--muted-foreground)]">Diversity</span> <strong class="font-mono text-[var(--foreground)]">${s.diversityScore}</strong></div>
+              <div><span class="text-[var(--muted-foreground)]">Nutrition</span> <strong class="font-mono text-[var(--foreground)]">${s.nutritionScore}</strong></div>
+              <div><span class="text-[var(--muted-foreground)]">Pantry</span> <strong class="font-mono text-[var(--foreground)]">${s.pantryScore}</strong></div>
+              <div><span class="text-[var(--muted-foreground)]">Preserv.</span> <strong class="font-mono text-[var(--foreground)]">${s.preserveScore}</strong></div>
+            </div>
+          </div>
+
+          <!-- Right Column: Finishing Seasoning & Vertical Seasoning Status + Select -->
+          <div class="md:col-span-5 p-4 border-t md:border-t-0 md:border-l border-[var(--border)] bg-[var(--card)]/50 flex flex-col justify-between gap-3">
+            <div class="space-y-3">
+              <!-- Bring Together Finishing Seasoning -->
+              <div class="p-3 rounded-xl bg-[var(--primary)]/5 border border-[var(--primary)]/25 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--primary)]">Bring Together · Seasoning</span>
+                  <span class="text-[10px] text-[var(--muted-foreground)]">${isBatch ? `${days}-day qty` : '1-meal qty'}</span>
+                </div>
+                <div class="font-semibold text-xs text-[var(--foreground)]">${s.asm.togetherSeasoning.name}</div>
+                <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">${s.asm.togetherSeasoning.note}</p>
+              </div>
+
+              <!-- Vertical Seasonings List (Already in Pantry vs Add to Shopping List) -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-semibold text-[var(--foreground)]">Seasonings &amp; Oils (${s.asm.seasoningItems.length})</span>
+                  <span class="text-[var(--muted-foreground)]">${s.missingSeasonings.length === 0 ? 'All in pantry' : `${s.missingSeasonings.length} to buy`}</span>
+                </div>
+                <div class="divide-y divide-[var(--border)] border border-[var(--border)] rounded-xl bg-[var(--background)] overflow-hidden">
+                  ${s.asm.seasoningItems.map(se => {
+                    const ing = ingMap[se.id];
+                    if (!ing) return '';
+                    const have = Boolean(pantry[se.id]?.have);
+                    const scaledG = Math.max(1, Math.round(se.g * days));
+                    const onList = activePlan.groceries.some(item => item.id === se.id);
+                    const seHighlights = getIngredientNutrientHighlights(ing, se.g);
+                    return `
+                      <div class="px-2.5 py-2 flex items-center justify-between gap-2 text-[11px]">
+                        <div class="min-w-0">
+                          <div class="font-medium text-[var(--foreground)] truncate">${ing.name} <span class="text-[var(--muted-foreground)] font-mono">~${scaledG}g</span></div>
+                          ${seHighlights.length ? `<div class="text-[10px] text-[var(--muted-foreground)] truncate">${seHighlights.slice(0, 2).join(' · ')}</div>` : ''}
+                        </div>
+                        <div class="shrink-0" onclick="event.stopPropagation()">
+                          ${have
+                            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[var(--success)]/15 text-[var(--success)]">In Pantry</span>`
+                            : `<button onclick="toggleGroceryInActivePlan('${se.id}', ${scaledG}, '${safeName}')" class="px-2 py-0.5 rounded-md text-[10px] font-medium transition ${onList ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80'}">${onList ? 'On List ✓' : '+ Shop'}</button>`
+                          }
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Summary & Select Footer -->
+            <div class="pt-2.5 border-t border-[var(--border)] space-y-2">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-[var(--muted-foreground)]">
+                  <strong class="text-[var(--success)] font-mono">${inPantryCount}</strong> in pantry · <strong class="${s.missing.length ? 'text-[var(--foreground)]' : 'text-[var(--success)]'} font-mono">${s.missing.length}</strong> to buy
+                </span>
+                <span class="text-[10px] text-[var(--muted-foreground)]">${s.missing.length ? 'Select adds missing items' : 'Ready to assemble'}</span>
+              </div>
+              <button onclick="event.stopPropagation(); toggleAssembleInActivePlan('${s.asm.id}')" class="w-full py-2 px-3 rounded-lg text-xs font-medium transition ${
+                isSelected
+                  ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+                  : 'bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80'
+              }">${isSelected ? 'In Active Plan ✓' : (isBatch ? `+ Select Assemble Meal (${days}d)` : '+ Select Assemble Meal')}</button>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function renderPlannerRecipeRow(s) {
@@ -1224,7 +2014,7 @@
       const pres = getPreservabilityBadge(s.rec);
       const gas = getRecipeGasInfo(s.rec);
       const fitsDuration = !isBatch || (s.rec.keepsDays || 1) >= days;
-      const formatLabel = s.rec.dishFormat === 'multi-dish' ? 'Multi-Dish' : 'All-in-One';
+      const formatLabel = s.rec.dishFormat === 'multi-dish' ? 'Multi-Dish' : (s.rec.dishFormat === 'assemble' ? 'Assemble' : 'All-in-One');
       const isSelected = activePlan.meals.some(m => m.recipeId === s.rec.id && m.days === days);
       const safeName = s.rec.name.replace(/'/g, "\\'");
 
@@ -1339,6 +2129,53 @@
 
       // Selected Meals List
       document.getElementById('activeMealsList').innerHTML = activePlan.meals.length ? activePlan.meals.map(entry => {
+        if (entry.assembleId) {
+          const asm = assembleMap[entry.assembleId];
+          if (!asm) return '';
+          const allItems = getAssembleAllItems(asm);
+          const nut = calcRecipeNutrition({ servings: 1, items: allItems });
+          const pres = getPreservabilityBadge(asm);
+          const styleMeta = ASSEMBLE_STYLE_META[asm.style] || ASSEMBLE_STYLE_META.bowl;
+          const missing = allItems.filter(it => !pantry[it.id]?.have);
+          const isBatch = entry.days > 1;
+          return `
+            <div onclick="openAssembleDetail('${asm.id}', ${entry.days})" class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]/60 space-y-2.5 text-xs cursor-pointer transition">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-semibold text-[13px] truncate">${asm.name}</span>
+                    <span class="px-2 py-0.2 rounded-full text-[10px] font-medium bg-[var(--primary)]/15 text-[var(--primary)]">${isBatch ? `${entry.days}-Day Prep` : '1 Meal'}</span>
+                  </div>
+                  <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5 flex flex-wrap items-center gap-1.5">
+                    <span class="px-1.5 py-0.2 rounded bg-[var(--primary)]/15 text-[var(--primary)] font-medium">Assemble · ${styleMeta.label}</span>
+                    <span>${asm.prepMin}m prep</span>
+                    <span class="px-1.5 py-0.2 rounded ${pres.cls}">${pres.text}</span>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0 ${missing.length === 0 ? 'bg-[var(--success)]/15 text-[var(--success)]' : 'bg-[var(--warning)]/15 text-[var(--warning)]'}">
+                  ${missing.length === 0 ? 'Ready to Assemble' : `Need ${missing.length}`}
+                </span>
+              </div>
+
+              <div class="flex flex-wrap gap-x-3.5 gap-y-1 text-[11px] text-[var(--muted-foreground)]">
+                <span><strong class="text-[var(--foreground)] font-mono">${nut.kcal}</strong> kcal/serv</span>
+                <span><strong class="text-[var(--foreground)] font-mono">${nut.protein}g</strong> P</span>
+                <span><strong class="text-[var(--foreground)] font-mono">${nut.fiber}g</strong> fiber</span>
+                <span>Anti-inflam: <strong class="text-[var(--foreground)]">${nut.antiPct}%</strong></span>
+                <span>Seasoning: <strong class="text-[var(--foreground)]">${asm.togetherSeasoning.name}</strong></span>
+              </div>
+
+              ${missing.length > 0 ? `
+                <div class="text-[11px] text-[var(--warning)]">Waiting on groceries: ${missing.map(m => `${ingMap[m.id]?.name || m.id} (${Math.round(m.g * entry.days)}g)`).join(', ')}</div>
+              ` : ''}
+
+              <div class="pt-2 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+                <button onclick="event.stopPropagation(); removeActiveMeal('${entry.id}')" class="text-[11px] text-[var(--muted-foreground)] hover:text-[var(--danger)]">Remove</button>
+                <button onclick="event.stopPropagation(); completeActiveMealAndArchive('${entry.id}')" class="px-3 py-1 rounded-lg bg-[var(--success)] text-white hover:opacity-90 text-[11px] font-medium">Done & Archive →</button>
+              </div>
+            </div>
+          `;
+        }
         const rec = recMap[entry.recipeId];
         if (!rec) return '';
         const nut = calcRecipeNutrition(rec);
@@ -1354,7 +2191,7 @@
                   <span class="px-2 py-0.2 rounded-full text-[10px] font-medium bg-[var(--primary)]/15 text-[var(--primary)]">${isBatch ? `${entry.days}-Day Prep` : '1 Meal'}</span>
                 </div>
                 <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5 flex flex-wrap items-center gap-1.5">
-                  <span>${rec.mealType} · ${rec.prepMin}m · ${rec.dishFormat === 'multi-dish' ? 'Multi-Dish' : 'All-in-One'}</span>
+                  <span>${rec.mealType} · ${rec.prepMin}m · ${rec.dishFormat === 'multi-dish' ? 'Multi-Dish' : (rec.dishFormat === 'assemble' ? 'Assemble' : 'All-in-One')}</span>
                   <span class="px-1.5 py-0.2 rounded ${pres.cls}">${pres.text}</span>
                 </div>
               </div>
@@ -1580,7 +2417,7 @@
               <h3 class="text-sm font-semibold group-hover:text-[var(--primary)] transition">${rec.name}</h3>
               <p class="text-xs text-[var(--muted-foreground)] mt-0.5 flex flex-wrap items-center gap-1.5">
                 <span>${rec.mealType} · ${rec.prepMin}m · ${rec.difficulty}</span>
-                <span class="px-1.5 py-0.2 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] text-[11px]">${rec.dishFormat === 'multi-dish' ? 'Multi-Dish' : 'All-in-One'}</span>
+                <span class="px-1.5 py-0.2 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] text-[11px]">${rec.dishFormat === 'multi-dish' ? 'Multi-Dish' : (rec.dishFormat === 'assemble' ? 'Assemble' : 'All-in-One')}</span>
                 <span class="px-1.5 py-0.2 rounded text-[11px] ${pres.cls}">${pres.text}</span>
                 <span title="${gas.triggers.length ? `From: ${gas.triggers.join(', ')}` : 'Gentle on digestion'}" class="px-1.5 py-0.2 rounded text-[11px] font-medium ${gas.cls}">${gas.short}</span>
               </p>
@@ -1796,6 +2633,7 @@
       renderNavigation();
       renderAll();
       if (editorState.mode === 'recipe-detail' && editorState.id) renderRecipeDetailContent();
+      if (editorState.mode === 'assemble-detail' && editorState.id) renderAssembleDetailContent();
       if (editorState.mode === 'pantry-drawer') renderPantryDrawerBody();
 
       const itemName = ingMap[id]?.name || id;
@@ -1807,6 +2645,7 @@
           renderNavigation();
           renderAll();
           if (editorState.mode === 'recipe-detail' && editorState.id) renderRecipeDetailContent();
+          if (editorState.mode === 'assemble-detail' && editorState.id) renderAssembleDetailContent();
           if (editorState.mode === 'pantry-drawer') renderPantryDrawerBody();
         });
       }
@@ -1906,6 +2745,39 @@
       renderNavigation();
       renderAll();
       if (editorState.mode === 'recipe-detail' && editorState.id) renderRecipeDetailContent();
+      if (editorState.mode === 'assemble-detail' && editorState.id) renderAssembleDetailContent();
+    }
+
+    function toggleAssembleInActivePlan(asmId, overrideDays, autoAddMissing = true) {
+      const asm = assembleMap[asmId];
+      if (!asm) return;
+      const days = overrideDays ? Number(overrideDays) : plannerConfig.days;
+      const existingIdx = overrideDays
+        ? activePlan.meals.findIndex(m => m.assembleId === asmId)
+        : activePlan.meals.findIndex(m => m.assembleId === asmId && m.days === days);
+
+      const allItems = getAssembleAllItems(asm);
+      if (existingIdx !== -1 && activePlan.meals[existingIdx].days === days) {
+        activePlan.meals.splice(existingIdx, 1);
+        showToast(`Removed "${asm.name}" from Active Plan.`);
+      } else if (existingIdx !== -1) {
+        activePlan.meals[existingIdx].days = days;
+        const missing = autoAddMissing ? allItems.filter(it => !pantry[it.id]?.have) : [];
+        missing.forEach(it => addOrUpdateShoppingItem(it.id, Math.max(1, Math.round(it.g * days)), asm.name));
+        showToast(`Updated "${asm.name}" in Active Plan to ${days > 1 ? `${days} Days` : '1 Meal'}.`);
+      } else {
+        activePlan.meals.unshift({ id: 'am_' + Date.now(), assembleId: asmId, days, addedAt: 'Just now' });
+        const missing = autoAddMissing ? allItems.filter(it => !pantry[it.id]?.have) : [];
+        missing.forEach(it => addOrUpdateShoppingItem(it.id, Math.max(1, Math.round(it.g * days)), asm.name));
+        showToast(
+          missing.length > 0
+            ? `Added "${asm.name}" (${days > 1 ? `${days}d` : '1 meal'}) + ${missing.length} missing item${missing.length > 1 ? 's' : ''} to Active Plan.`
+            : `Added "${asm.name}" (${days > 1 ? `${days}d` : '1 meal'}) to Active Plan.`
+        );
+      }
+      renderNavigation();
+      renderAll();
+      if (editorState.mode === 'assemble-detail' && editorState.id) renderAssembleDetailContent();
     }
 
     function addMealDirectlyFromActivePlan() {
@@ -1983,6 +2855,7 @@
       if (qtyEl) qtyEl.value = '';
       renderNavigation();
       renderAll();
+      if (editorState.mode === 'pantry-drawer') renderPantryDrawerBody();
     }
 
     function addOrUpdateShoppingItem(ingId, g, recipeName) {
@@ -2006,6 +2879,7 @@
       }
       renderNavigation();
       renderAll();
+      if (editorState.mode === 'pantry-drawer') renderPantryDrawerBody();
     }
 
     function toggleShoppingItemChecked(ingId) {
@@ -2025,6 +2899,7 @@
       if (idx !== -1) activePlan.groceries.splice(idx, 1);
       renderNavigation();
       renderAll();
+      if (editorState.mode === 'pantry-drawer') renderPantryDrawerBody();
     }
 
     function completeShoppingAndArchive() {
@@ -2065,7 +2940,7 @@
         id: createdTripId,
         date: TODAY_ISO,
         label: `Shopping Run (${tripItems.length} item${tripItems.length === 1 ? '' : 's'})`,
-        goal: activePlan.meals.length ? activePlan.meals.map(m => recMap[m.recipeId]?.name).filter(Boolean).slice(0, 2).join(', ') : 'Active Plan Restock',
+        goal: activePlan.meals.length ? activePlan.meals.map(m => m.assembleId ? assembleMap[m.assembleId]?.name : recMap[m.recipeId]?.name).filter(Boolean).slice(0, 2).join(', ') : 'Active Plan Restock',
         items: tripItems
       });
 
@@ -2098,9 +2973,10 @@
       const idx = activePlan.meals.findIndex(m => m.id === activeMealId);
       if (idx === -1) return;
       const removed = activePlan.meals.splice(idx, 1)[0];
+      const mealName = removed.assembleId ? (assembleMap[removed.assembleId]?.name || 'assemble meal') : (recMap[removed.recipeId]?.name || 'meal');
       renderNavigation();
       renderAll();
-      showToast(`Removed "${recMap[removed.recipeId]?.name || 'meal'}" from Active Plan.`, () => {
+      showToast(`Removed "${mealName}" from Active Plan.`, () => {
         activePlan.meals.splice(idx, 0, removed);
         renderNavigation();
         renderAll();
@@ -2108,11 +2984,53 @@
       });
     }
 
+    function ensureRecipeForAssemble(asm) {
+      const existing = recipes.find(r => r.sourceAssembleId === asm.id);
+      if (existing) return existing;
+      const allItems = getAssembleAllItems(asm);
+      const styleMeta = ASSEMBLE_STYLE_META[asm.style] || ASSEMBLE_STYLE_META.bowl;
+      const newId = 'r_asm_' + Date.now().toString().slice(-5);
+      const newRec = {
+        id: newId,
+        sourceAssembleId: asm.id,
+        name: asm.name,
+        description: asm.description,
+        mealType: asm.mealType || 'Dinner',
+        dishFormat: 'assemble',
+        components: asm.components.map(c => `${ingMap[c.id]?.name || c.id}: ${c.prep} (${c.seasoning})`),
+        seasoningGuide: {
+          perIngredient: asm.components.map(c => ({ id: c.id, prep: c.prep, seasoning: c.seasoning })),
+          together: { ...asm.togetherSeasoning }
+        },
+        keepsDays: asm.keepsDays || 3,
+        reheat: asm.reheat || 'Good',
+        prepMin: asm.prepMin || 20,
+        difficulty: 'Easy',
+        batchPrep: (asm.keepsDays || 1) >= 3,
+        servings: 1,
+        tags: ['assemble', styleMeta.short.toLowerCase(), 'high-protein'],
+        items: allItems,
+        steps: [
+          ...asm.components.map(c => `${ingMap[c.id]?.name || c.id} (${c.g}g): ${c.prep}. Season: ${c.seasoning}.`),
+          `Assemble & Finish (${asm.togetherSeasoning.name}): ${asm.togetherSeasoning.note}`
+        ]
+      };
+      recipes.push(newRec);
+      recMap[newId] = newRec;
+      return newRec;
+    }
+
     function completeActiveMealAndArchive(activeMealId) {
       const idx = activePlan.meals.findIndex(m => m.id === activeMealId);
       if (idx === -1) return;
       const entry = activePlan.meals.splice(idx, 1)[0];
-      const rec = recMap[entry.recipeId];
+      let rec = entry.recipeId ? recMap[entry.recipeId] : null;
+      let createdAutoRecipeId = null;
+      if (!rec && entry.assembleId && assembleMap[entry.assembleId]) {
+        const alreadyExisted = recipes.some(r => r.sourceAssembleId === entry.assembleId);
+        rec = ensureRecipeForAssemble(assembleMap[entry.assembleId]);
+        if (!alreadyExisted) createdAutoRecipeId = rec.id;
+      }
       if (!rec) return;
 
       let createdPlanId = null;
@@ -2125,11 +3043,11 @@
           days: entry.days,
           mealType: rec.mealType,
           recipeId: rec.id,
-          notes: ''
+          notes: entry.assembleId ? 'Assemble meal (individually prepped components).' : ''
         });
       }
       const createdCookedId = 'cm_' + Date.now();
-      cookedMeals.unshift({ id: createdCookedId, date: TODAY_ISO, meal: rec.mealType, recipeId: rec.id, notes: '' });
+      cookedMeals.unshift({ id: createdCookedId, date: TODAY_ISO, meal: rec.mealType, recipeId: rec.id, notes: entry.assembleId ? 'Assemble meal' : '' });
 
       renderNavigation();
       renderAll();
@@ -2144,6 +3062,11 @@
           }
           const cIdx = cookedMeals.findIndex(c => c.id === createdCookedId);
           if (cIdx !== -1) cookedMeals.splice(cIdx, 1);
+          if (createdAutoRecipeId) {
+            const rIdx = recipes.findIndex(r => r.id === createdAutoRecipeId);
+            if (rIdx !== -1) recipes.splice(rIdx, 1);
+            delete recMap[createdAutoRecipeId];
+          }
           renderNavigation();
           renderAll();
           showToast(`Undid archive — "${rec.name}" is back in Active Plan.`);
@@ -2567,6 +3490,7 @@
     }
 
     function renderAll() {
+      renderPantryPage();
       renderDatabaseIngredients();
       renderDatabaseRecipes();
       renderPlanner();
@@ -2581,96 +3505,724 @@
     let editorState = { mode: null, id: null, seasons: [], recipeItems: [], viewServings: 1, pantryFilter: 'all', pantrySearch: '' };
 
     function closeEditor() {
+      const drawer = document.getElementById('editorDrawer');
+      drawer.classList.remove('max-w-xl');
+      drawer.classList.add('max-w-md');
       document.getElementById('editorBackdrop').classList.add('hidden');
-      document.getElementById('editorDrawer').classList.add('hidden');
+      drawer.classList.add('hidden');
       editorState = { mode: null, id: null, seasons: [], recipeItems: [], viewServings: 1, pantryFilter: 'all', pantrySearch: '' };
     }
 
-    // ---- Live My Pantry Drawer (accessible from Sidebar, Planner & Database — shows stocked items only) ----
-    function openPantryDrawer() {
-      editorState = { mode: 'pantry-drawer', id: null, seasons: [], recipeItems: [], viewServings: 1, pantryFilter: 'all', pantryCat: 'all', pantrySearch: '' };
-      document.getElementById('editorEyebrow').textContent = 'Live Kitchen Stock · Items You Have';
-      document.getElementById('editorTitle').textContent = 'My Pantry';
+    function computePantryNutritionAudit() {
+      const stocked = ingredients.filter(i => pantry[i.id]?.have);
+      const unstocked = ingredients.filter(i => !pantry[i.id]?.have);
+      const wholeStocked = stocked.filter(i => i.category !== 'Seasoning');
+      const wholeUnstocked = unstocked.filter(i => i.category !== 'Seasoning');
 
-      document.getElementById('editorBody').innerHTML = `
-        <div id="drawerPantryStats" class="grid grid-cols-2 gap-2 text-center"></div>
-        <div id="drawerPantryAddBar" class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5"></div>
-        <div class="space-y-2">
-          <input id="drawerPantrySearch" type="text" placeholder="Search items in your pantry..." oninput="editorState.pantrySearch=this.value; renderPantryDrawerBody()" class="w-full px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
-          <div class="grid grid-cols-2 gap-2">
-            <select id="drawerPantryFilter" onchange="editorState.pantryFilter=this.value; renderPantryDrawerBody()" class="px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
-              <option value="all">All In Stock</option>
-              <option value="expiring">Expiring Soon</option>
-            </select>
-            <select id="drawerPantryCat" onchange="editorState.pantryCat=this.value; renderPantryDrawerBody()" class="px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
-              <option value="all">All Categories</option>
-              ${INGREDIENT_CATEGORIES.filter(c => c !== 'all').map(c => `<option value="${c}">${c}</option>`).join('')}
-            </select>
-          </div>
-        </div>
-        <div id="drawerPantryList" class="divide-y divide-[var(--border)] border border-[var(--border)] rounded-xl bg-[var(--background)]"></div>
-      `;
+      const fmtProvider = (ing, metric, quality) => ({
+        id: ing.id,
+        name: ing.name,
+        metric,
+        quality,
+        stockQty: pantry[ing.id]?.qty || 'In stock',
+        expiring: Boolean(pantry[ing.id]?.expiring)
+      });
 
-      document.getElementById('editorFooter').innerHTML = `
-        <button onclick="closeEditor(); navigate('archive', 'pantry');" class="text-xs text-[var(--primary)] hover:underline font-medium">View Pantry Log in Archive →</button>
-        <button onclick="closeEditor()" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">Done</button>
-      `;
+      const fmtSuggestion = (ing, metric, buyG = 300) => ({
+        id: ing.id,
+        name: ing.name,
+        category: ing.category,
+        metric,
+        buyG
+      });
 
-      renderPantryDrawerBody();
-      document.getElementById('editorBackdrop').classList.remove('hidden');
-      document.getElementById('editorDrawer').classList.remove('hidden');
+      // 1. Lean & Complete Protein
+      const proteinHave = wholeStocked
+        .filter(i => i.protein >= 10)
+        .sort((a, b) => b.protein - a.protein)
+        .map(i => fmtProvider(
+          i,
+          `${i.protein}g / 100g`,
+          i.protein >= 20 ? 'High · Complete' : 'Moderate'
+        ));
+      const proteinStatus = (proteinHave.length >= 2 && wholeStocked.some(i => i.protein >= 20))
+        ? 'strong' : (proteinHave.length >= 1 ? 'light' : 'missing');
+      const proteinSuggest = wholeUnstocked
+        .filter(i => i.protein >= 10)
+        .sort((a, b) => (Number(b.antiInflam) - Number(a.antiInflam)) || (b.protein - a.protein))
+        .slice(0, 3)
+        .map(i => fmtSuggestion(i, `${i.protein}g P/100g${i.tags.includes('omega-3') ? ' · Omega-3' : ''}`, 400));
+
+      // 2. Omega-3 & Healthy Fats
+      const fatHave = stocked
+        .filter(i => i.tags.includes('omega-3') || (i.antiInflam && i.fat >= 8 && i.category !== 'Seasoning'))
+        .sort((a, b) => Number(b.tags.includes('omega-3')) - Number(a.tags.includes('omega-3')) || b.fat - a.fat)
+        .map(i => fmtProvider(
+          i,
+          i.tags.includes('omega-3') ? `${i.fat}g fat / 100g` : `${i.fat}g / 100g`,
+          i.tags.includes('omega-3') ? 'Omega-3 (EPA/DHA)' : (i.id === 'oliveoil' ? 'Cooking oil (MUFA)' : 'Whole-food MUFA')
+        ));
+      const hasOmega3 = stocked.some(i => i.tags.includes('omega-3'));
+      const hasWholeFat = stocked.some(i => i.antiInflam && i.fat >= 8 && i.category !== 'Seasoning' && i.id !== 'oliveoil');
+      const fatStatus = (hasOmega3 || fatHave.length >= 2)
+        ? 'strong' : (fatHave.length >= 1 ? 'light' : 'missing');
+      const fatSummary = hasOmega3
+        ? 'Marine Omega-3 covered'
+        : (fatHave.length > 0 && !hasWholeFat ? 'Oil only — missing Omega-3 fish or avocado' : (fatHave.length ? 'Add Omega-3 fish for full coverage' : 'No healthy-fat sources stocked'));
+      const fatSuggest = unstocked
+        .filter(i => i.tags.includes('omega-3') || (i.antiInflam && i.fat >= 8 && i.category !== 'Seasoning'))
+        .sort((a, b) => Number(b.tags.includes('omega-3')) - Number(a.tags.includes('omega-3')) || b.fat - a.fat)
+        .slice(0, 3)
+        .map(i => fmtSuggestion(i, i.tags.includes('omega-3') ? `Omega-3 · ${i.fat}g fat` : `Healthy fat · ${i.fat}g`, i.id === 'salmon' ? 400 : 250));
+
+      // 3. Dietary Fiber & Gut Health
+      const fiberHave = wholeStocked
+        .filter(i => i.fiber >= 2.0)
+        .sort((a, b) => b.fiber - a.fiber)
+        .map(i => fmtProvider(
+          i,
+          `${i.fiber}g / 100g`,
+          i.fiber >= 6 ? 'High · Prebiotic' : 'Good'
+        ));
+      const fiberStatus = (fiberHave.length >= 3 || (fiberHave.length >= 2 && wholeStocked.some(i => i.fiber >= 6)))
+        ? 'strong' : (fiberHave.length >= 1 ? 'light' : 'missing');
+      const fiberSuggest = wholeUnstocked
+        .filter(i => i.fiber >= 2.2)
+        .sort((a, b) => b.fiber - a.fiber)
+        .slice(0, 3)
+        .map(i => fmtSuggestion(i, `${i.fiber}g fiber/100g`, 350));
+
+      // 4. Low-GI Complex Carbs
+      const lowGiCarbsHave = wholeStocked
+        .filter(i => i.carbs >= 15 && i.gi <= 55)
+        .sort((a, b) => a.gi - b.gi)
+        .map(i => fmtProvider(i, `GI ${i.gi} · ${i.carbs}g carbs`, 'Low GI · Steady energy'));
+      const highGiCarbsOnly = wholeStocked.filter(i => i.carbs >= 15 && i.gi > 55);
+      const lowGiStatus = lowGiCarbsHave.length >= 2 ? 'strong' : (lowGiCarbsHave.length === 1 ? 'light' : 'missing');
+      const lowGiSummary = lowGiCarbsHave.length >= 2
+        ? 'Multiple steady-energy carb bases'
+        : (lowGiCarbsHave.length === 1
+          ? `1 low-GI grain${highGiCarbsOnly.length ? ` (${highGiCarbsOnly[0].name} is GI ${highGiCarbsOnly[0].gi})` : ''} — add savory base`
+          : (highGiCarbsOnly.length ? `Only higher-GI carbs stocked (${highGiCarbsOnly.map(c => `${c.name} GI ${c.gi}`).join(', ')})` : 'No complex carb base stocked'));
+      const lowGiSuggest = wholeUnstocked
+        .filter(i => i.carbs >= 15 && i.gi <= 62)
+        .sort((a, b) => a.gi - b.gi)
+        .slice(0, 3)
+        .map(i => fmtSuggestion(i, `GI ${i.gi} · ${i.fiber}g fiber`, 500));
+
+      // 5. Vitamin C & Antioxidants
+      const vitCHave = stocked
+        .filter(i => (i.category !== 'Seasoning' || i.id === 'lemon') && (i.vitC >= 10 || i.tags.includes('antioxidant')))
+        .sort((a, b) => b.vitC - a.vitC)
+        .map(i => fmtProvider(
+          i,
+          i.vitC >= 10 ? `${i.vitC}mg / 100g` : 'Polyphenols',
+          i.vitC >= 60 ? 'Very High' : (i.tags.includes('antioxidant') ? 'Antioxidant-rich' : 'Moderate')
+        ));
+      const vitCStatus = (vitCHave.length >= 2 || stocked.some(i => i.category !== 'Seasoning' && i.vitC >= 60))
+        ? 'strong' : (vitCHave.length >= 1 ? 'light' : 'missing');
+      const vitCSuggest = unstocked
+        .filter(i => (i.category !== 'Seasoning' || i.id === 'lemon') && (i.vitC >= 10 || i.tags.includes('antioxidant')))
+        .sort((a, b) => b.vitC - a.vitC)
+        .slice(0, 3)
+        .map(i => fmtSuggestion(i, i.vitC >= 20 ? `${i.vitC}mg Vit C/100g` : `Antioxidants · ${i.vitC}mg Vit C`, 300));
+
+      // 6. Iron & Essential Minerals
+      const ironHave = wholeStocked
+        .filter(i => i.iron >= 1.5)
+        .sort((a, b) => b.iron - a.iron)
+        .map(i => fmtProvider(
+          i,
+          `${i.iron}mg / 100g`,
+          i.category === 'Protein' && i.id !== 'tofu' ? 'Bioavailable' : 'Plant (pair w/ Vit C)'
+        ));
+      const ironStatus = ironHave.length >= 2 ? 'strong' : (ironHave.length === 1 ? 'light' : 'missing');
+      const ironSuggest = wholeUnstocked
+        .filter(i => i.iron >= 1.1)
+        .sort((a, b) => b.iron - a.iron)
+        .slice(0, 3)
+        .map(i => fmtSuggestion(i, `${i.iron}mg iron/100g`, 350));
+
+      // 7. Vitamin D & Bone Support (Fish, Mushrooms, Dairy, Calcium-set Tofu, Eggs)
+      const vitDBoneIds = new Set(['salmon', 'eggs', 'mushrooms', 'yogurt', 'tofu']);
+      const vitDHave = stocked
+        .filter(i => vitDBoneIds.has(i.id) || i.tags.includes('vit-D') || i.category === 'Dairy')
+        .sort((a, b) => Number(b.tags.includes('vit-D')) - Number(a.tags.includes('vit-D')))
+        .map(i => fmtProvider(
+          i,
+          i.tags.includes('vit-D') ? 'High Vit D' : (i.category === 'Dairy' ? 'Calcium + Probiotic' : (i.id === 'tofu' ? 'Calcium-set' : 'Moderate Vit D')),
+          i.tags.includes('vit-D') || i.category === 'Dairy' ? 'Strong source' : 'Supporting'
+        ));
+      const hasStrongVitDOrDairy = stocked.some(i => i.tags.includes('vit-D') || i.category === 'Dairy');
+      const vitDStatus = (vitDHave.length >= 2 && hasStrongVitDOrDairy)
+        ? 'strong' : (vitDHave.length >= 1 ? 'light' : 'missing');
+      const vitDSuggest = unstocked
+        .filter(i => vitDBoneIds.has(i.id) || i.tags.includes('vit-D') || i.category === 'Dairy')
+        .sort((a, b) => Number(b.tags.includes('vit-D')) - Number(a.tags.includes('vit-D')))
+        .slice(0, 3)
+        .map(i => fmtSuggestion(i, i.tags.includes('vit-D') ? 'High Vit D + Omega-3' : (i.category === 'Dairy' ? 'Calcium · Dairy' : 'Vit D / Minerals'), 400));
+
+      // 8. Anti-Inflammatory Produce Variety
+      const produceHave = stocked
+        .filter(i => i.category === 'Produce')
+        .map(i => fmtProvider(i, `${i.fiber}g fiber · GI ${i.gi}`, i.antiInflam ? 'Anti-inflammatory' : 'Fresh produce'));
+      const produceStatus = produceHave.length >= 3 ? 'strong' : (produceHave.length >= 1 ? 'light' : 'missing');
+      const produceSuggest = unstocked
+        .filter(i => i.category === 'Produce')
+        .sort((a, b) => (Number(b.antiInflam) - Number(a.antiInflam)) || (b.vitC + b.fiber * 10) - (a.vitC + a.fiber * 10))
+        .slice(0, 3)
+        .map(i => fmtSuggestion(i, `${i.antiInflam ? 'Anti-inflam · ' : ''}${i.vitC >= 10 ? `${i.vitC}mg Vit C` : `${i.fiber}g fiber`}`, 300));
+
+      const categories = INGREDIENT_CATEGORIES.filter(c => c !== 'all').map(cat => ({
+        name: cat,
+        have: stocked.filter(i => i.category === cat).length,
+        total: ingredients.filter(i => i.category === cat).length
+      }));
+
+      const checks = [
+        {
+          id: 'protein',
+          name: 'Lean & Complete Protein',
+          status: proteinStatus,
+          summary: proteinStatus === 'strong' ? `${proteinHave.length} solid protein sources ready` : (proteinHave.length ? 'Low variety — add another protein' : 'No protein sources in pantry'),
+          providers: proteinHave,
+          suggestions: proteinSuggest
+        },
+        {
+          id: 'omega3',
+          name: 'Omega-3 & Healthy Fats',
+          status: fatStatus,
+          summary: fatSummary,
+          providers: fatHave,
+          suggestions: fatSuggest
+        },
+        {
+          id: 'fiber',
+          name: 'Dietary Fiber & Gut Health',
+          status: fiberStatus,
+          summary: fiberStatus === 'strong' ? 'Good fiber variety across pantry' : (fiberHave.length ? `Only ${fiberHave.length} fiber-rich whole food${fiberHave.length > 1 ? 's' : ''}` : 'Missing high-fiber whole foods'),
+          providers: fiberHave,
+          suggestions: fiberSuggest
+        },
+        {
+          id: 'lowgi',
+          name: 'Low-GI Complex Carbs',
+          status: lowGiStatus,
+          summary: lowGiSummary,
+          providers: lowGiCarbsHave,
+          suggestions: lowGiSuggest
+        },
+        {
+          id: 'vitc',
+          name: 'Vitamin C & Antioxidants',
+          status: vitCStatus,
+          summary: vitCStatus === 'strong' ? 'Strong antioxidant & Vit C supply' : (vitCHave.length ? 'Single source — add fresh colorful produce' : 'Missing Vitamin C & antioxidants'),
+          providers: vitCHave,
+          suggestions: vitCSuggest
+        },
+        {
+          id: 'iron',
+          name: 'Iron & Essential Minerals',
+          status: ironStatus,
+          summary: ironStatus === 'strong' ? `${ironHave.length} iron-rich whole foods stocked` : (ironHave.length ? 'Light coverage — add tofu, beans, or greens' : 'Missing iron-rich foods'),
+          providers: ironHave,
+          suggestions: ironSuggest
+        },
+        {
+          id: 'vitd',
+          name: 'Vitamin D & Bone Support',
+          status: vitDStatus,
+          summary: vitDStatus === 'strong' ? 'Vit D & calcium sources covered' : (vitDHave.length ? 'Light — missing fatty fish, mushrooms, or dairy' : 'No Vit D or calcium sources stocked'),
+          providers: vitDHave,
+          suggestions: vitDSuggest
+        },
+        {
+          id: 'produce',
+          name: 'Anti-Inflammatory Produce',
+          status: produceStatus,
+          summary: produceStatus === 'strong' ? `${produceHave.length} fresh produce varieties stocked` : (produceHave.length ? `Only ${produceHave.length} produce item — low color variety` : 'No fresh produce in stock'),
+          providers: produceHave,
+          suggestions: produceSuggest
+        }
+      ];
+
+      const strongCount = checks.filter(c => c.status === 'strong').length;
+      const gapCount = checks.filter(c => c.status !== 'strong').length;
+
+      // Multi-Gap Smart Buys: find unstocked ingredients that satisfy multiple unmet requirements at once
+      const unmetChecks = checks.filter(c => c.status !== 'strong');
+      const missingCats = categories.filter(c => c.have === 0).map(c => c.name);
+      const totalUnmetReqs = unmetChecks.length + missingCats.length;
+
+      const satisfiesCheck = (ing, checkId) => {
+        if (checkId === 'protein') return ing.category !== 'Seasoning' && ing.protein >= 10;
+        if (checkId === 'omega3') return ing.tags.includes('omega-3') || (ing.antiInflam && ing.fat >= 8 && ing.category !== 'Seasoning');
+        if (checkId === 'fiber') return ing.category !== 'Seasoning' && ing.fiber >= 2.2;
+        if (checkId === 'lowgi') return ing.category !== 'Seasoning' && ing.carbs >= 15 && ing.gi <= 62;
+        if (checkId === 'vitc') return (ing.category !== 'Seasoning' || ing.id === 'lemon') && (ing.vitC >= 10 || ing.tags.includes('antioxidant'));
+        if (checkId === 'iron') return ing.category !== 'Seasoning' && ing.iron >= 1.1;
+        if (checkId === 'vitd') return vitDBoneIds.has(ing.id) || ing.tags.includes('vit-D') || ing.category === 'Dairy';
+        if (checkId === 'produce') return ing.category === 'Produce';
+        return false;
+      };
+
+      const checkMetricForIng = (ing, checkId) => {
+        if (checkId === 'protein') return `${ing.protein}g P/100g`;
+        if (checkId === 'omega3') return ing.tags.includes('omega-3') ? `Omega-3 · ${ing.fat}g fat` : `Healthy fat · ${ing.fat}g`;
+        if (checkId === 'fiber') return `${ing.fiber}g fiber/100g`;
+        if (checkId === 'lowgi') return `GI ${ing.gi}`;
+        if (checkId === 'vitc') return ing.vitC >= 10 ? `${ing.vitC}mg Vit C` : 'Antioxidants';
+        if (checkId === 'iron') return `${ing.iron}mg iron`;
+        if (checkId === 'vitd') return ing.tags.includes('vit-D') ? 'High Vit D' : (ing.category === 'Dairy' ? 'Calcium + Probiotic' : 'Vit D / Minerals');
+        if (checkId === 'produce') return ing.antiInflam ? 'Anti-inflam produce' : 'Fresh produce';
+        return '';
+      };
+
+      const candidates = unstocked
+        .filter(i => i.category !== 'Seasoning' || i.id === 'lemon')
+        .map(ing => {
+          const reqs = [];
+          if (missingCats.includes(ing.category)) {
+            reqs.push({ key: `cat:${ing.category}`, label: `Missing Category: ${ing.category}`, detail: 'Fills empty category', isMissingCat: true });
+          }
+          unmetChecks.forEach(ch => {
+            if (satisfiesCheck(ing, ch.id)) {
+              reqs.push({ key: `chk:${ch.id}`, label: ch.name, detail: checkMetricForIng(ing, ch.id), isMissingCat: false });
+            }
+          });
+          const buyG = ing.category === 'Protein' || ing.category === 'Dairy' ? 400 : (ing.category === 'Grain' ? 500 : 300);
+          return { ing, reqs, buyG };
+        })
+        .filter(c => c.reqs.length > 0);
+
+      // Greedy set-cover pass to pick up to 4 high-impact buys maximizing unique unmet requirements covered
+      const coveredKeys = new Set();
+      const multiGapPicks = [];
+      const pool = [...candidates];
+      while (multiGapPicks.length < 4 && pool.length > 0) {
+        pool.sort((a, b) => {
+          const aNew = a.reqs.filter(r => !coveredKeys.has(r.key)).length;
+          const bNew = b.reqs.filter(r => !coveredKeys.has(r.key)).length;
+          if (bNew !== aNew) return bNew - aNew;
+          if (b.reqs.length !== a.reqs.length) return b.reqs.length - a.reqs.length;
+          if (Number(b.ing.antiInflam) !== Number(a.ing.antiInflam)) return Number(b.ing.antiInflam) - Number(a.ing.antiInflam);
+          return (a.ing.gasRisk === 'low' ? 1 : 0) < (b.ing.gasRisk === 'low' ? 1 : 0) ? 1 : -1;
+        });
+        const best = pool[0];
+        const newCount = best.reqs.filter(r => !coveredKeys.has(r.key)).length;
+        if (newCount === 0) break;
+        best.reqs.forEach(r => coveredKeys.add(r.key));
+        multiGapPicks.push({ ...best, newReqsCovered: newCount });
+        pool.shift();
+      }
+
+      const multiGapIds = new Set(multiGapPicks.filter(p => p.reqs.length >= 2).map(p => p.ing.id));
+
+      return {
+        checks,
+        categories,
+        strongCount,
+        gapCount,
+        missingCats,
+        multiGapPicks,
+        multiGapIds,
+        totalUniqueGapsCovered: coveredKeys.size,
+        totalUnmetReqs
+      };
     }
 
-    function renderPantryDrawerBody() {
+    function openPantryDrawer(sub) {
+      navigate('pantry', sub || 'shelf');
+    }
+
+    function setPantryShelfCategory(cat) {
+      pantryPageState.cat = cat;
+      renderPantryShelf();
+    }
+
+    function setPantryAuditFilter(filterVal) {
+      pantryPageState.auditFilter = filterVal;
+      renderPantryNutrition();
+    }
+
+    function addItemToPantryFromShelf() {
+      const sel = document.getElementById('pantryShelfAddSelect');
+      const qtyInput = document.getElementById('pantryShelfAddQty');
+      const expCheck = document.getElementById('pantryShelfAddExp');
+      const id = sel?.value;
+      if (!id || !pantry[id]) return;
+      const qty = (qtyInput?.value || '').trim() || '300g';
+      const expiring = Boolean(expCheck?.checked);
+      pantry[id].have = true;
+      pantry[id].expiring = expiring;
+      pantry[id].qty = qty;
+      pantry[id].updated = 'Just now';
+      pantryHistory.unshift({
+        id: 'pe_' + Date.now() + Math.random().toString(36).slice(2, 5),
+        date: TODAY_ISO,
+        ingredientId: id,
+        action: 'restocked',
+        detail: `Added (${qty}) to My Pantry Shelf`
+      });
+      renderNavigation();
+      renderAll();
+      showToast(`Added "${ingMap[id]?.name || id}" (${qty}) to My Pantry.`);
+    }
+
+    function addMultiGapPicksToShoppingList() {
+      const audit = computePantryNutritionAudit();
+      if (!audit.multiGapPicks.length) return;
+      let added = 0;
+      audit.multiGapPicks.forEach(p => {
+        const already = activePlan.groceries.some(g => g.id === p.ing.id);
+        addOrUpdateShoppingItem(p.ing.id, p.buyG, 'Pantry Multi-Gap Restock');
+        if (!already) added++;
+      });
+      renderNavigation();
+      renderAll();
+      showToast(added > 0
+        ? `Added ${added} high-impact item${added === 1 ? '' : 's'} to Active Plan → Shopping List.`
+        : 'All recommended high-impact items are already on your Shopping List.'
+      );
+    }
+
+    function renderPantryPage() {
       const inStock = Object.values(pantry).filter(p => p.have).length;
       const expiring = Object.values(pantry).filter(p => p.have && p.expiring).length;
-      document.getElementById('drawerPantryStats').innerHTML = `
-        <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]"><div class="text-[10px] text-[var(--muted-foreground)]">In Stock</div><div class="font-mono font-semibold text-sm text-[var(--success)]">${inStock}</div></div>
-        <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]"><div class="text-[10px] text-[var(--muted-foreground)]">Expiring Soon</div><div class="font-mono font-semibold text-sm text-[var(--warning)]">${expiring}</div></div>
-      `;
+      const audit = computePantryNutritionAudit();
 
-      // Quick Add bar for restocking an ingredient not currently in pantry
+      const summaryEl = document.getElementById('pantrySummaryCards');
+      if (summaryEl) {
+        summaryEl.innerHTML = [
+          {
+            label: 'On Your Shelf',
+            val: inStock,
+            sub: `of ${ingredients.length} database items`,
+            action: `navigate('pantry', 'shelf')`,
+            actionLabel: 'Shelf →'
+          },
+          {
+            label: 'Expiring Soon',
+            val: expiring,
+            sub: expiring ? 'Use first in Planner' : 'All stocked items fresh',
+            tone: expiring ? 'text-[var(--warning)]' : 'text-[var(--success)]',
+            action: `pantryPageState.filter='expiring'; navigate('pantry', 'shelf')`,
+            actionLabel: expiring ? 'Filter →' : ''
+          },
+          {
+            label: 'Nutrition Strong',
+            val: `${audit.strongCount} / ${audit.checks.length}`,
+            sub: audit.gapCount ? `${audit.gapCount} gap${audit.gapCount === 1 ? '' : 's'} to improve` : 'All 8 pillars strong',
+            tone: audit.strongCount >= 6 ? 'text-[var(--success)]' : 'text-[var(--primary)]',
+            action: `navigate('pantry', 'nutrition')`,
+            actionLabel: 'Analyze →'
+          },
+          {
+            label: 'Missing Categories',
+            val: audit.missingCats.length ? audit.missingCats.join(', ') : 'None',
+            sub: audit.missingCats.length ? `${audit.missingCats.length} of 6 categories empty` : 'All 6 categories stocked',
+            tone: audit.missingCats.length ? 'text-[var(--danger)]' : 'text-[var(--success)]',
+            action: `navigate('pantry', 'nutrition')`,
+            actionLabel: audit.missingCats.length ? 'Fill Gaps →' : ''
+          }
+        ].map(c => `
+          <button onclick="${c.action}" class="text-left bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-3 transition group">
+            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+              <span>${c.label}</span>
+              ${c.actionLabel ? `<span class="text-[11px] font-medium text-[var(--primary)] group-hover:underline">${c.actionLabel}</span>` : ''}
+            </div>
+            <div class="text-xl font-semibold mt-0.5 tabular-nums truncate ${c.tone || ''}">${c.val}</div>
+            <div class="text-[11px] text-[var(--muted-foreground)] truncate">${c.sub}</div>
+          </button>
+        `).join('');
+      }
+
+      renderPantryShelf(audit);
+      renderPantryNutrition(audit);
+    }
+
+    function renderPantryShelf(auditOverride) {
+      const addBarEl = document.getElementById('pantryShelfAddBar');
+      if (!addBarEl) return;
       const unstocked = ingredients.filter(i => !pantry[i.id]?.have).sort((a, b) => a.name.localeCompare(b.name));
-      document.getElementById('drawerPantryAddBar').innerHTML = unstocked.length ? `
-        <div class="text-[10px] font-medium uppercase tracking-wider text-[var(--muted-foreground)]">Add to Pantry</div>
-        <div class="flex items-center gap-1.5">
-          <select id="drawerPantryAddSelect" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] text-xs">
+      addBarEl.innerHTML = unstocked.length ? `
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="pantryShelfAddSelect" class="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] text-xs">
             ${unstocked.map(i => `<option value="${i.id}">${i.name} (${i.category})</option>`).join('')}
           </select>
-          <input id="drawerPantryAddQty" type="text" placeholder="300g" class="w-20 px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] text-xs" />
-          <button onclick="addItemToPantryFromDrawer()" class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium shrink-0 hover:opacity-90">+ Add</button>
+          <input id="pantryShelfAddQty" type="text" placeholder="e.g., 400g" onkeydown="if(event.key==='Enter'){event.preventDefault();addItemToPantryFromShelf();}" class="w-28 px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--placeholder)] text-xs" />
+          <label class="inline-flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)] cursor-pointer select-none px-1">
+            <input id="pantryShelfAddExp" type="checkbox" class="accent-[var(--warning)]" />
+            <span>Expiring soon</span>
+          </label>
+          <button onclick="addItemToPantryFromShelf()" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90 shrink-0">+ Add to Shelf</button>
         </div>
-      ` : `<div class="text-[11px] text-[var(--muted-foreground)] text-center py-0.5">All database ingredients are currently in your pantry.</div>`;
+      ` : `<div class="text-xs text-[var(--muted-foreground)]">All database ingredients are currently on your shelf.</div>`;
 
-      const q = (editorState.pantrySearch || '').toLowerCase();
-      const f = editorState.pantryFilter || 'all';
-      const cat = editorState.pantryCat || 'all';
-      const items = ingredients
+      const stockedAll = ingredients.filter(i => pantry[i.id]?.have);
+      const pillsEl = document.getElementById('pantryShelfCatPills');
+      if (pillsEl) {
+        pillsEl.innerHTML = INGREDIENT_CATEGORIES.map(c => {
+          const count = c === 'all' ? stockedAll.length : stockedAll.filter(i => i.category === c).length;
+          const active = pantryPageState.cat === c;
+          const isEmptyCat = c !== 'all' && count === 0;
+          return `
+            <button onclick="setPantryShelfCategory('${c}')" class="px-2.5 py-1 rounded-lg text-xs border transition flex items-center gap-1.5 ${
+              active
+                ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-medium'
+                : (isEmptyCat
+                  ? 'bg-[var(--danger)]/10 border-[var(--danger)]/30 text-[var(--danger)]'
+                  : 'bg-[var(--background)] border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--secondary)]')
+            }">
+              <span>${c === 'all' ? 'All' : c}</span>
+              <span class="text-[10px] font-mono ${active ? 'opacity-80' : ''}">${count}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const searchEl = document.getElementById('pantryShelfSearch');
+      if (searchEl && searchEl.value !== pantryPageState.search) searchEl.value = pantryPageState.search;
+      const filterEl = document.getElementById('pantryShelfFilter');
+      if (filterEl) filterEl.value = pantryPageState.filter;
+
+      const q = (pantryPageState.search || '').toLowerCase();
+      const f = pantryPageState.filter || 'all';
+      const cat = pantryPageState.cat || 'all';
+
+      const items = stockedAll
         .filter(i => {
           const st = pantry[i.id];
-          if (!st?.have) return false;
           if (f === 'expiring' && !st.expiring) return false;
           if (cat !== 'all' && i.category !== cat) return false;
-          return i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q);
+          return i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q) || (i.tags || []).some(t => t.includes(q));
         })
-        .sort((a, b) => Number(Boolean(pantry[b.id].expiring)) - Number(Boolean(pantry[a.id].expiring)) || a.name.localeCompare(b.name));
+        .sort((a, b) => Number(Boolean(pantry[b.id].expiring)) - Number(Boolean(pantry[a.id].expiring)) || a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
 
-      document.getElementById('drawerPantryList').innerHTML = items.map(i => {
+      document.getElementById('pantryShelfCount').textContent = `Showing ${items.length} of ${stockedAll.length} in stock`;
+
+      document.getElementById('pantryShelfList').innerHTML = items.length ? items.map(i => {
         const st = pantry[i.id];
+        const giTier = getGiTier(i.gi);
+        const gasMeta = getGasMeta(i.gasRisk || 'low');
         return `
-          <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
-            <div class="min-w-0">
-              <div class="font-medium truncate">${i.name}</div>
-              <div class="text-[11px] text-[var(--muted-foreground)]">${i.category} · ${st.qty}</div>
+          <div onclick="openIngredientEditor('${i.id}')" class="p-3.5 rounded-xl bg-[var(--background)] border ${st.expiring ? 'border-[var(--warning)]/50' : 'border-[var(--border)]'} hover:border-[var(--primary)]/60 flex items-start justify-between gap-3 text-xs cursor-pointer transition">
+            <div class="min-w-0 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-semibold text-[13px] truncate">${i.name}</span>
+                <span class="px-1.5 py-0.2 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] text-[10px]">${i.category}</span>
+                ${st.expiring ? '<span class="px-1.5 py-0.2 rounded-full bg-[var(--warning)]/15 text-[var(--warning)] text-[10px] font-medium">Expiring Soon</span>' : ''}
+              </div>
+              <div class="text-[11px] text-[var(--muted-foreground)] flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                <span>Qty: <strong class="text-[var(--foreground)] font-mono">${st.qty}</strong></span>
+                <span>Updated ${st.updated}</span>
+                <span class="font-mono">${i.protein}g P · ${i.fiber}g fiber</span>
+                <span class="px-1.5 py-0.2 rounded text-[10px] font-mono ${giTier.cls}">GI ${i.gi}</span>
+                <span class="px-1.5 py-0.2 rounded text-[10px] font-medium ${gasMeta.cls}">${gasMeta.short}</span>
+              </div>
             </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button onclick="toggleExpiring('${i.id}')" class="px-1.5 py-0.5 rounded border text-[10px] ${st.expiring ? 'bg-[var(--warning)]/20 text-[var(--warning)] border-[var(--warning)]/40 font-medium' : 'border-[var(--border)] text-[var(--muted-foreground)]'}">${st.expiring ? 'Expiring' : 'Exp?'}</button>
-              ${st.expiring ? `<button onclick="discardExpiredPantryItem('${i.id}')" class="px-1.5 py-0.5 rounded border border-[var(--danger)]/30 text-[var(--danger)] text-[10px]" title="Mark discarded as expired">Discard</button>` : ''}
-              <button onclick="togglePantry('${i.id}')" class="px-2 py-0.5 rounded border text-[11px] font-medium bg-[var(--success)]/15 text-[var(--success)] border-[var(--success)]/30 hover:opacity-80">Used</button>
+            <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0" onclick="event.stopPropagation()">
+              <button onclick="toggleExpiring('${i.id}')" class="px-2 py-1 rounded-md border text-[11px] transition ${st.expiring ? 'bg-[var(--warning)]/20 text-[var(--warning)] border-[var(--warning)]/40 font-medium' : 'border-[var(--border)] text-[var(--muted-foreground)] hover:bg-[var(--secondary)]'}">${st.expiring ? 'Expiring' : 'Exp?'}</button>
+              ${st.expiring ? `<button onclick="discardExpiredPantryItem('${i.id}')" class="px-2 py-1 rounded-md border border-[var(--danger)]/30 text-[var(--danger)] hover:bg-[var(--danger)]/10 text-[11px]">Discard</button>` : ''}
+              <button onclick="togglePantry('${i.id}')" class="px-2.5 py-1 rounded-md border text-[11px] font-medium bg-[var(--success)]/15 text-[var(--success)] border-[var(--success)]/30 hover:opacity-80">Used</button>
             </div>
           </div>
         `;
-      }).join('') || `<div class="p-4 text-center text-[var(--muted-foreground)]">${inStock === 0 ? 'Your pantry is empty. Use "Add to Pantry" above to add items you have.' : 'No matching items in your pantry.'}</div>`;
+      }).join('') : `
+        <div class="md:col-span-2 p-6 rounded-xl bg-[var(--background)] border border-dashed border-[var(--border)] text-center text-xs text-[var(--muted-foreground)]">
+          ${stockedAll.length === 0 ? 'Your shelf is empty — add items using "Add to Shelf" above.' : 'No stocked items match the current shelf filter.'}
+        </div>
+      `;
+    }
+
+    function renderPantryNutrition(auditOverride) {
+      const catGrid = document.getElementById('pantryCategoryCoverageGrid');
+      if (!catGrid) return;
+      const audit = auditOverride || computePantryNutritionAudit();
+
+      // 1. 6-Category Coverage Grid
+      catGrid.innerHTML = audit.categories.map(cat => {
+        const stockedNames = ingredients.filter(i => pantry[i.id]?.have && i.category === cat.name).map(i => i.name);
+        const isMissing = cat.have === 0;
+        const isLow = !isMissing && cat.have === 1 && (cat.name === 'Produce' || cat.name === 'Protein');
+        const borderCls = isMissing
+          ? 'border-[var(--danger)]/40 bg-[var(--danger)]/5'
+          : (isLow ? 'border-[var(--warning)]/40 bg-[var(--warning)]/5' : 'border-[var(--border)] bg-[var(--background)]');
+        const badgeCls = isMissing
+          ? 'bg-[var(--danger)]/15 text-[var(--danger)]'
+          : (isLow ? 'bg-[var(--warning)]/15 text-[var(--warning)]' : 'bg-[var(--success)]/15 text-[var(--success)]');
+        const statusText = isMissing ? 'Missing' : (isLow ? 'Low' : 'Stocked');
+
+        return `
+          <div class="p-3 rounded-xl border ${borderCls} space-y-1.5 text-xs">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-semibold">${cat.name}</span>
+              <span class="px-1.5 py-0.2 rounded-full text-[10px] font-medium ${badgeCls}">${statusText}</span>
+            </div>
+            <div class="font-mono text-lg font-semibold tabular-nums">${cat.have} <span class="text-[11px] font-normal text-[var(--muted-foreground)]">/ ${cat.total}</span></div>
+            <div class="text-[10px] text-[var(--muted-foreground)] line-clamp-2 leading-snug">
+              ${stockedNames.length ? stockedNames.join(', ') : 'No items on shelf'}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 2. High-Impact Buys (Satisfy Multiple Requirements at Once)
+      const multiCard = document.getElementById('pantryMultiGapCard');
+      if (audit.multiGapPicks.length > 0) {
+        const allOnList = audit.multiGapPicks.every(p => activePlan.groceries.some(g => g.id === p.ing.id));
+        multiCard.classList.remove('hidden');
+        multiCard.innerHTML = `
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm font-semibold">High-Impact Buys · Cover Multiple Gaps at Once</h3>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-[var(--primary)]/15 text-[var(--primary)]">
+                  ${audit.multiGapPicks.length} buy${audit.multiGapPicks.length === 1 ? '' : 's'} cover ${audit.totalUniqueGapsCovered}/${audit.totalUnmetReqs} unmet requirements
+                </span>
+              </div>
+              <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5">Each recommended item fills multiple nutrition gaps or missing categories simultaneously — maximum nutrition lift per grocery item.</p>
+            </div>
+            <button onclick="addMultiGapPicksToShoppingList()" class="px-3 py-1.5 rounded-lg text-xs font-medium shrink-0 transition ${
+              allOnList
+                ? 'bg-[var(--success)]/15 text-[var(--success)] border border-[var(--success)]/30'
+                : 'bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90'
+            }">${allOnList ? 'All Top Picks on List ✓' : '+ Add All Recommended'}</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+            ${audit.multiGapPicks.map(p => {
+              const onList = activePlan.groceries.some(g => g.id === p.ing.id);
+              const gasMeta = getGasMeta(p.ing.gasRisk || 'low');
+              return `
+                <div class="p-3.5 rounded-xl bg-[var(--background)] border ${onList ? 'border-[var(--primary)]' : 'border-[var(--border)]'} flex flex-col justify-between gap-3 text-xs">
+                  <div class="space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="font-semibold text-[13px] leading-snug">${p.ing.name}</div>
+                        <div class="text-[10px] text-[var(--muted-foreground)] mt-0.5 flex flex-wrap items-center gap-1">
+                          <span class="px-1.5 py-0.2 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${p.ing.category}</span>
+                          <span class="px-1.5 py-0.2 rounded ${gasMeta.cls}">${gasMeta.short}</span>
+                        </div>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-[var(--success)]/15 text-[var(--success)] shrink-0">
+                        ${p.reqs.length} req${p.reqs.length === 1 ? '' : 's'}
+                      </span>
+                    </div>
+
+                    <div class="space-y-1">
+                      ${p.reqs.map(r => `
+                        <div class="text-[11px] flex items-start gap-1.5 leading-snug">
+                          <span class="text-[var(--success)] font-bold shrink-0">✓</span>
+                          <span>
+                            <strong class="${r.isMissingCat ? 'text-[var(--danger)]' : 'text-[var(--foreground)]'}">${r.label}</strong>
+                            <span class="text-[var(--muted-foreground)]"> · ${r.detail}</span>
+                          </span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <button onclick="toggleGroceryInActivePlan('${p.ing.id}', ${p.buyG}, 'Pantry Multi-Gap Restock')" class="w-full py-1.5 px-2.5 rounded-lg text-[11px] font-medium transition ${
+                    onList
+                      ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+                      : 'bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80'
+                  }">${onList ? 'On Shopping List ✓' : `+ Add to Shopping List (~${p.buyG}g)`}</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        multiCard.classList.remove('hidden');
+        multiCard.innerHTML = `
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <div>
+              <h3 class="text-sm font-semibold text-[var(--success)]">All Nutrition Requirements Strongly Covered</h3>
+              <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5">Your pantry currently hits all 6 food categories and all 8 nutrition pillars.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-[var(--success)]/15 text-[var(--success)] font-mono font-semibold">8/8 Strong</span>
+          </div>
+        `;
+      }
+
+      // 3. Full 8-Point Nutrition Checklist
+      const auditFilter = pantryPageState.auditFilter || 'all';
+      document.getElementById('pantryAuditFilterBar').innerHTML = `
+        <button onclick="setPantryAuditFilter('all')" class="px-2.5 py-1 rounded-md font-medium transition ${auditFilter === 'all' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">All (${audit.checks.length})</button>
+        <button onclick="setPantryAuditFilter('gaps')" class="px-2.5 py-1 rounded-md font-medium transition ${auditFilter === 'gaps' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">Gaps (${audit.gapCount})</button>
+      `;
+
+      const visibleChecks = auditFilter === 'gaps' ? audit.checks.filter(c => c.status !== 'strong') : audit.checks;
+      const statusMeta = {
+        strong: { icon: '✓', label: 'Strong', cls: 'bg-[var(--success)]/15 text-[var(--success)]', border: 'border-[var(--border)]' },
+        light: { icon: '!', label: 'Light', cls: 'bg-[var(--warning)]/15 text-[var(--warning)]', border: 'border-[var(--warning)]/35' },
+        missing: { icon: '✕', label: 'Missing', cls: 'bg-[var(--danger)]/15 text-[var(--danger)]', border: 'border-[var(--danger)]/40' }
+      };
+
+      document.getElementById('pantryNutritionChecklistGrid').innerHTML = visibleChecks.length ? visibleChecks.map(item => {
+        const sm = statusMeta[item.status] || statusMeta.missing;
+        return `
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border ${sm.border} space-y-2.5 text-xs flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px] font-bold shrink-0 ${sm.cls}">${sm.icon}</span>
+                  <div class="min-w-0">
+                    <div class="font-semibold text-[13px] truncate">${item.name}</div>
+                    <div class="text-[11px] text-[var(--muted-foreground)]">${item.summary}</div>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium shrink-0 ${sm.cls}">${sm.label}</span>
+              </div>
+
+              <!-- Stocked Providers with Quality & Amount -->
+              <div class="space-y-1">
+                <div class="text-[10px] font-medium uppercase tracking-wider text-[var(--muted-foreground)]">Provided By (On Your Shelf)</div>
+                ${item.providers.length ? `
+                  <div class="space-y-1">
+                    ${item.providers.map(p => `
+                      <div class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border ${p.expiring ? 'border-[var(--warning)]/40' : 'border-[var(--border)]'} flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <span class="font-medium text-[var(--foreground)]">${p.name} <span class="text-[var(--muted-foreground)] font-normal">(${p.stockQty}${p.expiring ? ' · Expiring' : ''})</span></span>
+                        <span class="text-[10px] text-[var(--muted-foreground)]"><strong class="font-mono text-[var(--foreground)]">${p.metric}</strong> · ${p.quality}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : `<div class="px-2.5 py-2 rounded-lg bg-[var(--danger)]/5 border border-dashed border-[var(--danger)]/30 text-[11px] text-[var(--danger)]">None currently in your pantry</div>`}
+              </div>
+            </div>
+
+            <!-- Suggested Buys for This Nutrient -->
+            ${item.status !== 'strong' && item.suggestions.length ? `
+              <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
+                <div class="text-[10px] font-medium uppercase tracking-wider text-[var(--primary)]">Suggested Buys</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${item.suggestions.map(sug => {
+                    const onList = activePlan.groceries.some(g => g.id === sug.id);
+                    const isMulti = audit.multiGapIds.has(sug.id);
+                    return `
+                      <button onclick="toggleGroceryInActivePlan('${sug.id}', ${sug.buyG}, 'Pantry Nutrition Gap: ${item.name.replace(/'/g, "\\'")}')" title="${sug.category} · ${sug.metric}" class="px-2.5 py-1 rounded-lg border text-[11px] transition inline-flex items-center gap-1.5 ${
+                        onList
+                          ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-medium'
+                          : 'bg-[var(--card)] border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]'
+                      }">
+                        <span>${sug.name}</span>
+                        <span class="text-[10px] opacity-75">(${sug.metric})</span>
+                        ${isMulti ? `<span class="px-1 rounded text-[9px] font-semibold ${onList ? 'bg-white/20' : 'bg-[var(--success)]/15 text-[var(--success)]'}">Multi-gap</span>` : ''}
+                        <span class="font-semibold">${onList ? '✓' : '+ Shop'}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('') : `<div class="lg:col-span-2 p-6 rounded-xl bg-[var(--background)] border border-dashed border-[var(--border)] text-center text-xs text-[var(--success)] font-medium">No nutrition gaps — every requirement is strongly covered!</div>`;
+    }
+
+    function renderPantryDrawerBody() {
+      renderPantryPage();
     }
 
     // ---- Ingredient Editor ----
@@ -2851,6 +4403,7 @@
       closeEditor();
       renderNavigation();
       renderAll();
+      if (editorState.mode === 'pantry-drawer') renderPantryDrawerBody();
     }
 
     function deleteIngredient(id) {
@@ -2868,6 +4421,215 @@
       closeEditor();
       renderNavigation();
       renderAll();
+      if (editorState.mode === 'pantry-drawer') renderPantryDrawerBody();
+    }
+
+    // ---- Assemble Meal Detail & Live Component Swapper ----
+    function openAssembleDetail(asmId, overrideServings) {
+      const asm = assembleMap[asmId];
+      if (!asm) return;
+      editorState = {
+        mode: 'assemble-detail',
+        id: asm.id,
+        seasons: [],
+        recipeItems: [],
+        viewServings: overrideServings ? Math.max(1, Math.min(12, overrideServings)) : (plannerConfig.days || 1)
+      };
+      renderAssembleDetailContent();
+      document.getElementById('editorBackdrop').classList.remove('hidden');
+      document.getElementById('editorDrawer').classList.remove('hidden');
+    }
+
+    function adjustAssembleServings(delta) {
+      editorState.viewServings = Math.max(1, Math.min(12, (editorState.viewServings || 1) + delta));
+      renderAssembleDetailContent();
+    }
+
+    function swapAssembleComponent(asmId, compIdx, newIngId) {
+      const asm = assembleMap[asmId];
+      if (!asm || !asm.components[compIdx] || !ingMap[newIngId]) return;
+      asm.components[compIdx].id = newIngId;
+      // Refresh meal title dynamically if primary protein changed
+      const styleMeta = ASSEMBLE_STYLE_META[asm.style] || ASSEMBLE_STYLE_META.bowl;
+      const topNames = asm.components.slice(0, 4).map(c => (ingMap[c.id]?.name || c.id).replace(/\s*\([^)]*\)/g, ''));
+      asm.name = `${topNames.join(', ')} ${styleMeta.label}`;
+      renderNavigation();
+      renderAll();
+      renderAssembleDetailContent();
+      showToast(`Swapped component to ${ingMap[newIngId].name} — nutrition & groceries recalculated.`);
+    }
+
+    function saveAssembleAsRecipe(asmId) {
+      const asm = assembleMap[asmId];
+      if (!asm) return;
+      const rec = ensureRecipeForAssemble(asm);
+      // Keep recipe synced with any latest swaps
+      rec.name = asm.name;
+      rec.items = getAssembleAllItems(asm);
+      rec.components = asm.components.map(c => `${ingMap[c.id]?.name || c.id}: ${c.prep} (${c.seasoning})`);
+      rec.seasoningGuide = {
+        perIngredient: asm.components.map(c => ({ id: c.id, prep: c.prep, seasoning: c.seasoning })),
+        together: { ...asm.togetherSeasoning }
+      };
+      rec.steps = [
+        ...asm.components.map(c => `${ingMap[c.id]?.name || c.id} (${c.g}g): ${c.prep}. Season: ${c.seasoning}.`),
+        `Assemble & Finish (${asm.togetherSeasoning.name}): ${asm.togetherSeasoning.note}`
+      ];
+      renderNavigation();
+      renderAll();
+      openRecipeDetail(rec.id, editorState.viewServings || 1);
+      showToast(`Saved "${rec.name}" to Database → Recipes.`);
+    }
+
+    function renderAssembleDetailContent() {
+      const asm = assembleMap[editorState.id];
+      if (!asm) return closeEditor();
+
+      const scored = scoreAssembleMeals({ ...plannerConfig, days: editorState.viewServings || 1 }).find(s => s.asm.id === asm.id);
+      if (!scored) return closeEditor();
+
+      const styleMeta = ASSEMBLE_STYLE_META[asm.style] || ASSEMBLE_STYLE_META.bowl;
+      const scale = editorState.viewServings || 1;
+      const giTier = getGiTier(scored.nut.peakGi);
+      const pres = getPreservabilityBadge(asm);
+      const safeName = asm.name.replace(/'/g, "\\'");
+
+      document.getElementById('editorEyebrow').textContent = `Assemble Mode · ${styleMeta.label} · ${asm.prepMin} min`;
+      document.getElementById('editorTitle').textContent = asm.name;
+
+      document.getElementById('editorBody').innerHTML = `
+        <div class="space-y-4">
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${asm.description}</p>
+
+          <div class="grid grid-cols-5 gap-1.5 text-center p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[11px]">
+            <div><div class="text-[var(--muted-foreground)]">Score</div><div class="font-mono font-semibold text-[var(--primary)]">${scored.total}</div></div>
+            <div><div class="text-[var(--muted-foreground)]">Diversity</div><div class="font-mono font-semibold">${scored.diversityScore}</div></div>
+            <div><div class="text-[var(--muted-foreground)]">Nutrition</div><div class="font-mono font-semibold">${scored.nutritionScore}</div></div>
+            <div><div class="text-[var(--muted-foreground)]">Pantry</div><div class="font-mono font-semibold">${scored.pantryScore}</div></div>
+            <div><div class="text-[var(--muted-foreground)]">Preserv.</div><div class="font-mono font-semibold">${scored.preserveScore}</div></div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[var(--success)]/15 text-[var(--success)]">${scored.categoriesHit.length} Categories: ${scored.categoriesHit.join(' · ')}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium ${pres.cls}">${pres.text}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] bg-[var(--success)]/15 text-[var(--success)]">${scored.nut.antiPct}% Anti-Inflam</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono ${giTier.cls}">Peak GI ${scored.nut.peakGi} (${giTier.label})</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium ${scored.gas.cls}">Gas / Bloating: ${scored.gas.label}${scored.gas.triggers.length ? ` (${scored.gas.triggers.join(', ')})` : ''}</span>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-medium uppercase tracking-wider text-[var(--muted-foreground)]">Nutrition per Serving</span>
+              <div class="inline-flex items-center gap-1.5 bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 py-0.5 text-xs">
+                <button onclick="adjustAssembleServings(-1)" class="px-1 text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-bold">−</button>
+                <span class="font-mono font-medium">${scale} serv</span>
+                <button onclick="adjustAssembleServings(1)" class="px-1 text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-bold">+</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-5 gap-2 text-center">
+              <div><div class="text-[11px] text-[var(--muted-foreground)]">kcal</div><div class="text-sm font-semibold font-mono">${scored.nut.kcal}</div></div>
+              <div><div class="text-[11px] text-[var(--muted-foreground)]">Protein</div><div class="text-sm font-semibold font-mono">${scored.nut.protein}g</div></div>
+              <div><div class="text-[11px] text-[var(--muted-foreground)]">Carbs</div><div class="text-sm font-semibold font-mono">${scored.nut.carbs}g</div></div>
+              <div><div class="text-[11px] text-[var(--muted-foreground)]">Fat</div><div class="text-sm font-semibold font-mono">${scored.nut.fat}g</div></div>
+              <div><div class="text-[11px] text-[var(--muted-foreground)]">Fiber</div><div class="text-sm font-semibold font-mono">${scored.nut.fiber}g</div></div>
+            </div>
+            <div class="pt-2 border-t border-[var(--border)] flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[var(--muted-foreground)]">
+              <span>Iron: <strong class="text-[var(--foreground)] font-mono">${scored.nut.iron}mg</strong></span>
+              <span>Sodium: <strong class="text-[var(--foreground)] font-mono">${scored.nut.sodium}mg</strong></span>
+              <span>Vit C: <strong class="text-[var(--foreground)] font-mono">${scored.nut.vitC}mg</strong></span>
+            </div>
+          </div>
+
+          <!-- Individual Components: Prep, Per-Ingredient Seasoning & Live Swap -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Individual Prep &amp; Per-Ingredient Seasoning</h4>
+              <span class="text-[10px] text-[var(--muted-foreground)]">Swap any item live</span>
+            </div>
+            <div class="space-y-2">
+              ${asm.components.map((c, idx) => {
+                const ing = ingMap[c.id];
+                if (!ing) return '';
+                const slotDef = ASSEMBLE_SLOT_OPTIONS[c.slot];
+                const swapIds = slotDef ? [...new Set([c.id, ...slotDef.ids.filter(id => ingMap[id])])] : [c.id];
+                const have = pantry[c.id]?.have;
+                const onList = activePlan.groceries.some(g => g.id === c.id);
+                const scaledG = Math.round(c.g * scale);
+                return `
+                  <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                        <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)] text-[10px] shrink-0">${ing.category}</span>
+                        <select onchange="swapAssembleComponent('${asm.id}', ${idx}, this.value)" class="flex-1 min-w-0 px-2 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] font-medium text-xs">
+                          ${swapIds.map(optId => `<option value="${optId}" ${optId === c.id ? 'selected' : ''}>${ingMap[optId].name}</option>`).join('')}
+                        </select>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <span class="font-mono font-medium mr-0.5">${scaledG}g</span>
+                        <button onclick="togglePantry('${c.id}')" class="px-1.5 py-0.5 rounded border text-[10px] ${have ? 'bg-[var(--success)]/15 text-[var(--success)] border-[var(--success)]/30' : 'border-[var(--border)] text-[var(--muted-foreground)] hover:bg-[var(--secondary)]'}">${have ? 'In Pantry' : '+ Pantry'}</button>
+                        <button onclick="toggleGroceryInActivePlan('${c.id}', ${scaledG}, '${safeName}'); renderAssembleDetailContent();" class="px-1.5 py-0.5 rounded border text-[10px] ${onList ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'border-[var(--border)] text-[var(--muted-foreground)] hover:bg-[var(--secondary)]'}">${onList ? 'On List ✓' : '+ List'}</button>
+                      </div>
+                    </div>
+                    <div class="text-[11px] text-[var(--muted-foreground)] flex flex-col gap-1 pl-0.5">
+                      <div><strong class="text-[var(--foreground)]">Process:</strong> ${c.prep}</div>
+                      <div><strong class="text-[var(--primary)]">Seasoning:</strong> ${c.seasoning}</div>
+                      <div class="flex flex-wrap items-center gap-1 pt-0.5">
+                        <span class="text-[10px] uppercase tracking-wider">Provides:</span>
+                        ${getIngredientNutrientHighlights(ing, c.g).map(h => `<span class="px-1.5 py-0.2 rounded bg-[var(--card)] border border-[var(--border)] text-[10px] text-[var(--foreground)]">${h}</span>`).join('')}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Together / Finishing Seasoning -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Bring Together · Finishing Seasoning</h4>
+            <div class="p-3 rounded-xl bg-[var(--primary)]/5 border border-[var(--primary)]/30 space-y-1.5">
+              <div class="font-semibold text-[var(--primary)]">${asm.togetherSeasoning.name}</div>
+              <p class="text-[11px] text-[var(--foreground)] leading-relaxed">${asm.togetherSeasoning.note}</p>
+            </div>
+            <div class="divide-y divide-[var(--border)] border border-[var(--border)] rounded-xl bg-[var(--background)]">
+              ${asm.seasoningItems.map(s => {
+                const ing = ingMap[s.id];
+                if (!ing) return '';
+                const have = pantry[s.id]?.have;
+                const onList = activePlan.groceries.some(g => g.id === s.id);
+                const scaledG = Math.max(1, Math.round(s.g * scale));
+                return `
+                  <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                      <div class="font-medium truncate">${ing.name}</div>
+                      <div class="text-[11px] text-[var(--muted-foreground)]">${ing.category}${ing.antiInflam ? ' · Anti-inflam' : ''}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span class="font-mono font-medium mr-0.5">${scaledG}g</span>
+                      <button onclick="togglePantry('${s.id}')" class="px-2 py-0.5 rounded border text-[11px] ${have ? 'bg-[var(--success)]/15 text-[var(--success)] border-[var(--success)]/30' : 'border-[var(--border)] text-[var(--muted-foreground)] hover:bg-[var(--secondary)]'}">${have ? 'In Pantry' : '+ Pantry'}</button>
+                      <button onclick="toggleGroceryInActivePlan('${s.id}', ${scaledG}, '${safeName}'); renderAssembleDetailContent();" class="px-2 py-0.5 rounded border text-[11px] ${onList ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'border-[var(--border)] text-[var(--muted-foreground)] hover:bg-[var(--secondary)]'}">${onList ? 'On List ✓' : '+ List'}</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const activeEntry = activePlan.meals.find(m => m.assembleId === asm.id);
+      document.getElementById('editorFooter').innerHTML = `
+        <div class="flex flex-wrap items-center gap-1.5">
+          <select id="detailAssembleDays" class="px-2 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+            <option value="1" ${(activeEntry?.days || scale) === 1 ? 'selected' : ''}>1 Meal</option>
+            <option value="3" ${(activeEntry?.days || scale) === 3 ? 'selected' : ''}>3 Days</option>
+            <option value="5" ${(activeEntry?.days || scale) === 5 ? 'selected' : ''}>5 Days</option>
+          </select>
+          <button onclick="toggleAssembleInActivePlan('${asm.id}', Number(document.getElementById('detailAssembleDays').value))" class="px-3 py-1.5 rounded-lg text-xs font-medium transition ${activeEntry ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80'}">${activeEntry ? 'In Active Plan ✓' : '+ Active Plan'}</button>
+          <button onclick="saveAssembleAsRecipe('${asm.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--primary)]/40 text-[var(--primary)] hover:bg-[var(--primary)]/10">Save to Recipes</button>
+        </div>
+        <button onclick="closeEditor()" class="px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)]">Close</button>
+      `;
     }
 
     // ---- Recipe Detail Viewer ----
@@ -2922,19 +4684,25 @@
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium ${missingCount === 0 ? 'bg-[var(--success)]/15 text-[var(--success)]' : 'bg-[var(--warning)]/15 text-[var(--warning)]'}">
               ${missingCount === 0 ? 'Ready to Cook' : `Missing ${missingCount} item${missingCount > 1 ? 's' : ''}`}
             </span>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">${rec.dishFormat === 'multi-dish' ? 'Multi-Dish Meal' : 'All-in-One Dish'}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">${rec.dishFormat === 'multi-dish' ? 'Multi-Dish Meal' : (rec.dishFormat === 'assemble' ? 'Assemble Meal' : 'All-in-One Dish')}</span>
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium ${pres.cls}">${pres.text}</span>
             <span class="px-2.5 py-0.5 rounded-full text-[11px] bg-[var(--success)]/15 text-[var(--success)]">${nut.antiPct}% Anti-Inflam</span>
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono ${giTier.cls}">Peak GI ${nut.peakGi} (${giTier.label})</span>
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium ${gas.cls}" title="${gas.triggers.length ? `From: ${gas.triggers.join(', ')}` : 'Gentle on digestion'}">Gas / Bloating: ${gas.label}${gas.triggers.length ? ` (${gas.triggers.join(', ')})` : ''}${gas.isOverride ? ' · Manual' : ''}</span>
           </div>
 
-          ${rec.dishFormat === 'multi-dish' && rec.components?.length ? `
+          ${(rec.dishFormat === 'multi-dish' || rec.dishFormat === 'assemble') && rec.components?.length ? `
             <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
-              <div class="text-[11px] font-medium uppercase tracking-wider text-[var(--muted-foreground)]">Dish Components</div>
+              <div class="text-[11px] font-medium uppercase tracking-wider text-[var(--muted-foreground)]">${rec.dishFormat === 'assemble' ? 'Assemble Components' : 'Dish Components'}</div>
               <div class="flex flex-wrap gap-1.5">
                 ${rec.components.map((c, idx) => `<span class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs">${idx + 1}. ${c}</span>`).join('')}
               </div>
+              ${rec.seasoningGuide?.together ? `
+                <div class="pt-2 mt-1 border-t border-[var(--border)] text-[11px]">
+                  <span class="font-semibold text-[var(--primary)]">Finishing Seasoning: ${rec.seasoningGuide.together.name}</span>
+                  <p class="text-[var(--muted-foreground)] mt-0.5">${rec.seasoningGuide.together.note}</p>
+                </div>
+              ` : ''}
             </div>
           ` : ''}
 
@@ -3069,8 +4837,9 @@
             <div>
               <label class="block text-[var(--muted-foreground)] mb-1">Dish Format</label>
               <select id="edRecFormat" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
-                <option value="all-in-one" ${val.dishFormat !== 'multi-dish' ? 'selected' : ''}>All-in-One Dish</option>
+                <option value="all-in-one" ${val.dishFormat === 'all-in-one' || (!val.dishFormat) ? 'selected' : ''}>All-in-One Dish</option>
                 <option value="multi-dish" ${val.dishFormat === 'multi-dish' ? 'selected' : ''}>Multiple Dishes</option>
+                <option value="assemble" ${val.dishFormat === 'assemble' ? 'selected' : ''}>Assemble Meal</option>
               </select>
             </div>
           </div>
@@ -3275,6 +5044,7 @@
       closeEditor();
       renderNavigation();
       renderAll();
+      if (editorState.mode === 'pantry-drawer') renderPantryDrawerBody();
     }
 
     // =========================================================================

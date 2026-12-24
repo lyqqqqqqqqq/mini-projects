@@ -1,0 +1,3805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MealRAM v2 — Weekly Grocery &amp; Simple Meal Prep</title>
+<style>
+  :root {
+    --bg: #F7F6F2;
+    --surface: #FFFFFF;
+    --surface-soft: #F2EFE9;
+    --surface-hover: #EFECE5;
+    --border: #E5E0D6;
+    --border-strong: #D3CCC0;
+    --text: #1F2421;
+    --text-muted: #616763;
+    --text-faint: #8C928E;
+
+    --primary: #1F6B4E;
+    --primary-hover: #17543D;
+    --primary-soft: #E9F4EF;
+    --primary-border: #BFE0D2;
+
+    --pantry: #3B7A7A;
+    --pantry-soft: #E7F2F2;
+    --pantry-border: #BDDADA;
+
+    --warn: #B45309;
+    --warn-soft: #FEF3C7;
+    --warn-border: #F5D08A;
+
+    --danger: #B91C1C;
+    --danger-soft: #FEE2E2;
+
+    --oven: #C2592B;
+    --oven-soft: #FDF0E9;
+    --stovetop: #B45309;
+    --stovetop-soft: #FEF6E4;
+    --pot: #3B6B8C;
+    --pot-soft: #EAF2F8;
+    --nocook: #2E7D57;
+    --nocook-soft: #EAF5EE;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 2px rgba(20, 24, 21, 0.04);
+    --shadow-md: 0 6px 20px rgba(20, 24, 21, 0.07);
+    --shadow-lg: 0 18px 48px rgba(20, 24, 21, 0.14);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0;
+  }
+
+  /* Header & Navigation */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(247, 246, 242, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topbar-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+    box-shadow: 0 2px 6px rgba(31, 107, 78, 0.25);
+  }
+
+  .brand-title {
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .version-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid var(--primary-border);
+  }
+
+  .brand-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface-soft);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .nav-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .nav-tab:hover {
+    color: var(--text);
+    background: rgba(255,255,255,0.6);
+  }
+
+  .nav-tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .nav-count {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nav-tab.active .nav-count {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Main Container */
+  .main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 13px;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--primary-hover); }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .btn-secondary:hover { background: var(--surface-soft); }
+
+  .btn-soft {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: var(--primary-border);
+  }
+  .btn-soft:hover { background: #DCEEE6; }
+
+  .btn-warn-soft {
+    background: var(--warn-soft);
+    color: var(--warn);
+    border-color: var(--warn-border);
+  }
+  .btn-warn-soft:hover { background: #FDE7B0; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+  }
+  .btn-ghost:hover {
+    background: var(--surface-soft);
+    color: var(--text);
+  }
+
+  .btn-danger-ghost {
+    color: var(--danger);
+    background: transparent;
+  }
+  .btn-danger-ghost:hover {
+    background: var(--danger-soft);
+  }
+
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 7px;
+  }
+
+  .btn-xs {
+    padding: 3px 8px;
+    font-size: 11.5px;
+    border-radius: 6px;
+  }
+
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: inline-grid;
+    place-items: center;
+    color: var(--text-muted);
+    transition: all 0.14s ease;
+  }
+  .icon-btn:hover {
+    background: var(--surface-soft);
+    color: var(--text);
+  }
+  .icon-btn.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  /* Cards & Surfaces */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .card-pad { padding: 20px; }
+  .card-pad-sm { padding: 14px 16px; }
+
+  .page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .page-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+
+  .page-desc {
+    margin: 4px 0 0;
+    color: var(--text-muted);
+    font-size: 13.5px;
+  }
+
+  .section-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .muted { color: var(--text-muted); }
+  .faint { color: var(--text-faint); }
+
+  /* Inputs */
+  .input, .select, .textarea {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .input:focus, .select:focus, .textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(31, 107, 78, 0.12);
+  }
+  .input-sm, .select-sm {
+    padding: 5px 9px;
+    font-size: 12.5px;
+    border-radius: 7px;
+  }
+
+  /* Pills & Badges */
+  .pill-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    transition: all 0.14s ease;
+  }
+  .pill:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+  .pill.active {
+    background: var(--text);
+    color: #fff;
+    border-color: var(--text);
+  }
+  .pill .pill-num {
+    font-size: 11px;
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-green { background: var(--primary-soft); color: var(--primary); }
+  .badge-teal { background: var(--pantry-soft); color: var(--pantry); }
+  .badge-warn { background: var(--warn-soft); color: var(--warn); }
+  .badge-neutral { background: var(--surface-soft); color: var(--text-muted); }
+  .badge-oven { background: var(--oven-soft); color: var(--oven); }
+  .badge-stovetop { background: var(--stovetop-soft); color: var(--stovetop); }
+  .badge-pot { background: var(--pot-soft); color: var(--pot); }
+  .badge-nocook { background: var(--nocook-soft); color: var(--nocook); }
+
+  /* Color Dots */
+  .color-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    display: inline-block;
+    flex-shrink: 0;
+    border: 1px solid rgba(0,0,0,0.1);
+  }
+  .c-green { background: #2E8B57; }
+  .c-red-orange { background: #E05A3A; }
+  .c-yellow { background: #EAB308; }
+  .c-purple-blue { background: #6D54B5; }
+  .c-white-tan { background: #C2AD94; }
+
+  /* Layout Grids */
+  .planner-layout {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .planner-layout { grid-template-columns: 1fr; }
+  }
+
+  /* Score Rings / Summary */
+  .score-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .score-box {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .score-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  .score-val {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+
+  .score-val span {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-faint);
+  }
+
+  .score-note {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Balance Group Meter */
+  .meter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .meter-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .meter-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+  }
+
+  .meter-name {
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .meter-nums {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .meter-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    overflow: hidden;
+    display: flex;
+    border: 1px solid rgba(0,0,0,0.03);
+  }
+
+  .meter-seg-pantry {
+    background: var(--pantry);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  .meter-seg-cart {
+    background: var(--primary);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  .meter-items-preview {
+    font-size: 11.5px;
+    color: var(--text-faint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin: 12px 0 4px;
+  }
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    display: inline-block;
+    margin-right: 4px;
+  }
+
+  /* Rainbow Spectrum */
+  .rainbow-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .rainbow-chip {
+    border-radius: 8px;
+    padding: 6px 6px;
+    text-align: center;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    opacity: 0.45;
+    transition: all 0.18s ease;
+  }
+
+  .rainbow-chip.hit {
+    opacity: 1;
+    background: var(--surface);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .rainbow-chip .rc-name {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-top: 3px;
+    display: block;
+  }
+
+  .rainbow-chip .rc-cnt {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* Target Stepper */
+  .target-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 12px;
+    background: var(--surface-soft);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .target-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    background: var(--surface);
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .stepper button {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+  .stepper button:hover { background: var(--surface-hover); }
+
+  /* Weekly Cart Group & Rows */
+  .cart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .low-staple-banner {
+    background: var(--warn-soft);
+    border-bottom: 1px solid var(--warn-border);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+  }
+
+  .cart-group-head {
+    padding: 9px 20px;
+    background: var(--surface-soft);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .cart-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 20px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s ease;
+  }
+  .cart-row:last-child { border-bottom: none; }
+  .cart-row:hover { background: #FCFBF9; }
+  .cart-row.checked { background: #F7FAF8; }
+  .cart-row.checked .cart-name {
+    text-decoration: line-through;
+    color: var(--text-faint);
+  }
+
+  .check-box {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border-strong);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: var(--surface);
+    color: transparent;
+    transition: all 0.12s ease;
+  }
+  .check-box:hover { border-color: var(--primary); }
+  .check-box.checked {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .cart-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cart-name-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .cart-name {
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .cart-name:hover { color: var(--primary); }
+
+  .cart-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .qty-input {
+    width: 96px;
+    padding: 5px 8px;
+    font-size: 12.5px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    text-align: center;
+    font-weight: 600;
+  }
+  .qty-input:focus {
+    background: var(--surface);
+    border-color: var(--primary);
+    outline: none;
+  }
+
+  .cart-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .quick-add-bar {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    background: #FCFBF9;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  /* Pantry Layout */
+  .pantry-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 820px) {
+    .pantry-stats { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+  .stat-num { font-size: 24px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat-sub { font-size: 11.5px; color: var(--text-faint); margin-top: 2px; }
+
+  .pantry-tiers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .pantry-tiers { grid-template-columns: 1fr; }
+  }
+
+  .pantry-tier-single {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .pantry-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s ease;
+  }
+  .pantry-item:last-child { border-bottom: none; }
+  .pantry-item:hover { background: #FCFBF9; }
+
+  .pantry-item-main {
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+  }
+
+  /* Prep Mode */
+  .prep-picker-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .prep-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    transition: all 0.14s ease;
+  }
+  .prep-chip:hover {
+    border-color: var(--primary);
+    background: #FCFBF9;
+  }
+  .prep-chip.selected {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .prep-chip.selected .muted-chip { color: rgba(255,255,255,0.8); }
+  .prep-chip.prepped-chip {
+    background: var(--primary-soft);
+    border-color: var(--primary-border);
+    color: var(--primary);
+  }
+  .muted-chip {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .prep-groups {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-top: 20px;
+  }
+  @media (max-width: 900px) {
+    .prep-groups { grid-template-columns: 1fr; }
+  }
+
+  .prep-group-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .prep-group-head {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .pg-oven { background: var(--oven-soft); }
+  .pg-stovetop { background: var(--stovetop-soft); }
+  .pg-pot { background: var(--pot-soft); }
+  .pg-nocook { background: var(--nocook-soft); }
+
+  .prep-card {
+    padding: 15px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.14s ease;
+  }
+  .prep-card:last-child { border-bottom: none; }
+  .prep-card.done {
+    background: #F6FAF7;
+    opacity: 0.78;
+  }
+
+  .prep-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .method-switcher {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin: 9px 0;
+  }
+
+  .method-pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    background: var(--surface);
+  }
+  .method-pill:hover { color: var(--text); }
+  .method-pill.active {
+    background: var(--text);
+    color: #fff;
+    border-color: var(--text);
+  }
+
+  .prep-seasoning {
+    font-size: 12.5px;
+    background: var(--surface-soft);
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin: 8px 0;
+    color: var(--text);
+  }
+
+  .prep-steps {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .prep-steps li { margin-bottom: 4px; }
+
+  .mix-strip {
+    margin-top: 20px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+
+  .mix-formula {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+  }
+  @media (max-width: 760px) {
+    .mix-formula { grid-template-columns: repeat(2, 1fr); }
+  }
+  .mix-col {
+    background: var(--surface-soft);
+    border-radius: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+  }
+  .mix-col-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .mix-items {
+    font-size: 12.5px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* Database Table */
+  .db-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table.db-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .db-table th {
+    text-align: left;
+    padding: 11px 14px;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    background: var(--surface-soft);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .db-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .db-table tbody tr {
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+  .db-table tbody tr:hover { background: #FCFBF9; }
+  .db-table tbody tr:last-child td { border-bottom: none; }
+
+  /* Drawer & Modal */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 24, 21, 0.36);
+    backdrop-filter: blur(2px);
+    z-index: 80;
+    display: none;
+    justify-content: flex-end;
+  }
+  .overlay.open { display: flex; }
+
+  .drawer {
+    width: 520px;
+    max-width: 100vw;
+    height: 100%;
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .drawer-head {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .drawer-foot {
+    padding: 14px 22px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 24, 21, 0.36);
+    backdrop-filter: blur(2px);
+    z-index: 90;
+    display: none;
+    place-items: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: grid; }
+
+  .modal {
+    width: 480px;
+    max-width: 100%;
+    max-height: 82vh;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .swap-list {
+    overflow-y: auto;
+    padding: 10px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .swap-option {
+    width: 100%;
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: all 0.12s ease;
+  }
+  .swap-option:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .form-field.full { grid-column: 1 / -1; }
+  .form-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .method-edit-box {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    background: var(--surface-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #1E2421;
+    color: #fff;
+    padding: 11px 16px;
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 120;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+  }
+  .toast.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+  .toast-undo {
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 7px;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .toast-undo:hover { background: rgba(255,255,255,0.28); }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--text-muted);
+  }
+  .empty-state h4 {
+    margin: 0 0 6px;
+    color: var(--text);
+    font-size: 15px;
+  }
+  .empty-state p {
+    margin: 0 0 14px;
+    font-size: 13px;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 14px 0;
+  }
+
+  .flex-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .flex-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">M</div>
+      <div>
+        <div class="brand-title">MealRAM <span class="version-pill">v2</span></div>
+        <div class="brand-sub">Weekly Grocery Balance &amp; Simple Solo Prep</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="navTabs" aria-label="Main Workspaces"></nav>
+
+    <div class="topbar-actions">
+      <button class="btn btn-ghost btn-sm" id="resetDemoBtn" title="Reset starter demo data">Reset Demo</button>
+    </div>
+  </div>
+</header>
+
+<main class="main" id="app"></main>
+
+<!-- Slide-over Drawer (Ingredient & Solo Cooking Guide Editor / Viewer) -->
+<div class="overlay" id="drawerOverlay">
+  <div class="drawer" id="drawerContent"></div>
+</div>
+
+<!-- Swap Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span id="toastMsg"></span>
+  <button class="toast-undo" id="toastUndoBtn" style="display:none">Undo</button>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEY = 'mealram_v2_state_v1';
+
+  const FOOD_GROUPS = [
+    { id: 'protein',   label: 'Proteins',             short: 'Protein',   balance: true,  desc: 'Poultry, seafood, eggs, plant protein' },
+    { id: 'leafy',     label: 'Leafy & Cruciferous',  short: 'Greens',    balance: true,  desc: 'Broccoli, spinach, kale, bok choy' },
+    { id: 'veg',       label: 'Colorful Vegetables',  short: 'Veggies',   balance: true,  desc: 'Rainbow veg for daily variety' },
+    { id: 'fruit',     label: 'Fruits',               short: 'Fruit',     balance: true,  desc: 'Berries, citrus, crisp snacks' },
+    { id: 'grain',     label: 'Grains & Starches',    short: 'Grains',    balance: true,  desc: 'Rice, quinoa, oats, legumes, potatoes' },
+    { id: 'fat',       label: 'Healthy Fats & Dairy', short: 'Fats',      balance: true,  desc: 'Olive oil, avocado, nuts, yogurt' },
+    { id: 'seasoning', label: 'Seasonings & Sauces',  short: 'Seasoning', balance: false, desc: 'Flavor builders kept on hand' }
+  ];
+
+  const GROUP_MAP = Object.fromEntries(FOOD_GROUPS.map(g => [g.id, g]));
+
+  const COLORS = [
+    { id: 'green',       label: 'Green' },
+    { id: 'red-orange',  label: 'Red/Org' },
+    { id: 'yellow',      label: 'Yellow' },
+    { id: 'purple-blue', label: 'Purple' },
+    { id: 'white-tan',   label: 'White/Tan' }
+  ];
+
+  const METHOD_GROUPS = [
+    { id: 'oven',     label: 'Oven / Sheet Pan',      badge: 'badge-oven',     headClass: 'pg-oven',     desc: 'Hands-off roasting — batch trays together' },
+    { id: 'stovetop', label: 'Stovetop / Pan',        badge: 'badge-stovetop', headClass: 'pg-stovetop', desc: 'Quick sear, sauté, or boil' },
+    { id: 'pot',      label: 'Rice Cooker / Pot',     badge: 'badge-pot',      headClass: 'pg-pot',      desc: 'Set-and-forget grains & legumes' },
+    { id: 'nocook',   label: 'No-Cook / Wash & Prep', badge: 'badge-nocook',   headClass: 'pg-nocook',   desc: 'Rinse, chop, or portion ready to grab' }
+  ];
+
+  const METHOD_MAP = Object.fromEntries(METHOD_GROUPS.map(m => [m.id, m]));
+
+  const DEFAULT_INGREDIENTS = [
+    // PROTEINS (10)
+    {
+      id: 'chicken-thigh', name: 'Chicken Thighs (Boneless)', group: 'protein', subType: 'Poultry', color: 'white-tan',
+      storage: 'weekly', defaultQty: '1.5 lb', rawShelfDays: 4, notes: 'Stays juicy all week when reheated.',
+      prepMethods: [
+        { methodGroup: 'oven', label: 'Sheet-Pan Bake', temp: '425°F', time: '22–25 min', seasoning: '1 tbsp olive oil, 1 tsp kosher salt, ½ tsp garlic powder, ½ tsp smoked paprika', steps: ['Pat dry and toss thighs with oil and spices on a lined sheet pan.', 'Bake at 425°F for 22–25 min until 175°F internal and edges are golden.', 'Rest 5 min before slicing into meal-prep portions.'], keepsDays: 4 },
+        { methodGroup: 'stovetop', label: 'Pan-Sear', temp: 'Med-High', time: '12–14 min', seasoning: '1 tbsp oil, salt, black pepper, squeeze of lemon', steps: ['Heat oiled skillet over medium-high until shimmering.', 'Sear 6–7 min per side without crowding until golden brown and cooked through.', 'Rest 5 min, then slice.'], keepsDays: 4 }
+      ]
+    },
+    {
+      id: 'chicken-breast', name: 'Chicken Breast', group: 'protein', subType: 'Poultry', color: 'white-tan',
+      storage: 'weekly', defaultQty: '1.5 lb', rawShelfDays: 4, notes: 'Pound to even thickness so it stays tender.',
+      prepMethods: [
+        { methodGroup: 'oven', label: 'Sheet-Pan Bake', temp: '400°F', time: '20–22 min', seasoning: 'Olive oil, salt, pepper, Italian herbs or cumin', steps: ['Halve thick breasts horizontally for even cooking and coat with oil + seasoning.', 'Bake at 400°F for 20–22 min until 165°F internal.', 'Rest 5 min before slicing.'], keepsDays: 4 },
+        { methodGroup: 'stovetop', label: 'Pan-Sear', temp: 'Medium', time: '12 min', seasoning: 'Olive oil, salt, garlic powder', steps: ['Sear in oiled pan 5–6 min per side over medium heat.', 'Cover for final 2 min if thick, then rest 5 min.'], keepsDays: 4 }
+      ]
+    },
+    {
+      id: 'salmon', name: 'Atlantic Salmon Fillets', group: 'protein', subType: 'Seafood', color: 'red-orange',
+      storage: 'weekly', defaultQty: '1 lb', rawShelfDays: 3, notes: 'Cook early in the week; great warm or cold over greens.',
+      prepMethods: [
+        { methodGroup: 'oven', label: 'Sheet-Pan Bake', temp: '400°F', time: '12–14 min', seasoning: 'Olive oil, salt, pepper, lemon slices (or miso glaze)', steps: ['Place fillets skin-side down on parchment and brush with oil + salt.', 'Bake at 400°F for 12–14 min until salmon flakes easily with a fork.', 'Finish with fresh lemon juice.'], keepsDays: 3 },
+        { methodGroup: 'stovetop', label: 'Crispy Pan-Sear', temp: 'Med-High', time: '8 min', seasoning: 'Neutral oil, salt, black pepper', steps: ['Pat skin very dry and sear skin-side down 4–5 min undisturbed.', 'Flip and cook 2–3 min more until center is just opaque.'], keepsDays: 3 }
+      ]
+    },
+    {
+      id: 'shrimp', name: 'Wild Shrimp (Peeled)', group: 'protein', subType: 'Seafood', color: 'red-orange',
+      storage: 'weekly', defaultQty: '1 lb', rawShelfDays: 3, notes: 'Fastest weeknight protein — thaws in cold water in 10 min.',
+      prepMethods: [
+        { methodGroup: 'stovetop', label: 'Quick Garlic Sauté', temp: 'High', time: '4–5 min', seasoning: 'Olive oil, minced garlic, salt, red pepper flakes, lemon', steps: ['Pat shrimp dry and toss with salt.', 'Sauté in hot oiled skillet 2 min per side until pink and curled into a C-shape.', 'Toss with garlic and lemon right off the heat.'], keepsDays: 3 },
+        { methodGroup: 'oven', label: 'Sheet-Pan Roast', temp: '400°F', time: '7–8 min', seasoning: 'Olive oil, salt, smoked paprika, lemon zest', steps: ['Toss dry shrimp with oil and seasoning in a single layer.', 'Roast at 400°F for 7–8 min until pink and opaque.'], keepsDays: 3 }
+      ]
+    },
+    {
+      id: 'cod', name: 'Cod / White Fish Fillets', group: 'protein', subType: 'Seafood', color: 'white-tan',
+      storage: 'weekly', defaultQty: '1 lb', rawShelfDays: 3, notes: 'Mild flavor that takes any sauce well.',
+      prepMethods: [
+        { methodGroup: 'oven', label: 'Sheet-Pan Bake', temp: '400°F', time: '12–15 min', seasoning: 'Olive oil, salt, paprika, garlic powder, lemon', steps: ['Pat fillets dry and brush both sides with oil and spices.', 'Bake at 400°F for 12–15 min until opaque and flaky.'], keepsDays: 3 }
+      ]
+    },
+    {
+      id: 'tofu', name: 'Extra-Firm Tofu', group: 'protein', subType: 'Plant Protein', color: 'white-tan',
+      storage: 'weekly', defaultQty: '14 oz block', rawShelfDays: 14, notes: 'Long fridge life — great for late-week meals.',
+      prepMethods: [
+        { methodGroup: 'oven', label: 'Crispy Sheet-Pan', temp: '425°F', time: '25 min', seasoning: '1 tbsp oil, 1 tbsp soy sauce, 1 tbsp cornstarch (optional), garlic powder', steps: ['Press tofu 10 min in a towel, then cube into ¾-inch pieces.', 'Toss with oil, soy sauce, and spices; spread on parchment with space between pieces.', 'Bake at 425°F for 25 min, flipping halfway, until golden and crisp.'], keepsDays: 5 },
+        { methodGroup: 'stovetop', label: 'Pan-Sear Cubes', temp: 'Med-High', time: '10 min', seasoning: '1 tbsp oil, splash of soy sauce + sesame oil at end', steps: ['Pat cubed tofu dry and sear in oiled pan 3–4 min per side until golden.', 'Drizzle with soy sauce in the last 30 seconds to glaze.'], keepsDays: 5 }
+      ]
+    },
+    {
+      id: 'eggs', name: 'Pasture Eggs', group: 'protein', subType: 'Eggs & Dairy', color: 'yellow',
+      storage: 'weekly', defaultQty: '1 dozen', rawShelfDays: 21, notes: 'Instant protein topper for bowls, toast, or snacks.',
+      prepMethods: [
+        { methodGroup: 'stovetop', label: 'Jammy / Hard Boil', temp: 'Gentle Boil', time: '7–10 min', seasoning: 'Pinch of salt, pepper, or everything seasoning when serving', steps: ['Lower eggs gently into simmering water (7 min jammy, 10 min hard-boiled).', 'Transfer immediately to an ice bath for 5 min for easy peeling.', 'Store peeled or unpeeled in the fridge.'], keepsDays: 5 },
+        { methodGroup: 'stovetop', label: 'Soft Scramble', temp: 'Med-Low', time: '4 min', seasoning: 'Pinch of salt, small dab of oil or butter', steps: ['Whisk eggs with salt and pour into lightly oiled pan on medium-low.', 'Fold gently with spatula until just set and glossy.'], keepsDays: 2 }
+      ]
+    },
+    {
+      id: 'ground-turkey', name: 'Lean Ground Turkey', group: 'protein', subType: 'Poultry', color: 'white-tan',
+      storage: 'weekly', defaultQty: '1 lb', rawShelfDays: 4, notes: 'Easy neutral base for grain bowls or wraps.',
+      prepMethods: [
+        { methodGroup: 'stovetop', label: 'Skillet Crumbles', temp: 'Med-High', time: '8–10 min', seasoning: 'Olive oil, salt, garlic powder, cumin or soy sauce + ginger', steps: ['Heat oiled skillet and press turkey into a flat layer for 3 min to brown.', 'Break up and stir 5–6 min until cooked through with lightly crisp bits.'], keepsDays: 4 }
+      ]
+    },
+    {
+      id: 'tempeh', name: 'Organic Tempeh', group: 'protein', subType: 'Plant Protein', color: 'white-tan',
+      storage: 'weekly', defaultQty: '8 oz pack', rawShelfDays: 14, notes: 'Hearty fermented plant protein with nutty flavor.',
+      prepMethods: [
+        { methodGroup: 'stovetop', label: 'Glazed Pan-Sear', temp: 'Medium', time: '8 min', seasoning: '1 tbsp oil, 1 tbsp soy sauce, ½ tsp sesame oil', steps: ['Slice tempeh into ½-inch strips or triangles.', 'Pan-sear 3–4 min per side until browned, then toss with soy sauce off heat.'], keepsDays: 5 },
+        { methodGroup: 'oven', label: 'Sheet-Pan Roast', temp: '400°F', time: '18 min', seasoning: 'Olive oil, soy sauce, smoked paprika', steps: ['Cube tempeh and toss with oil and seasoning.', 'Roast at 400°F for 18 min, tossing halfway.'], keepsDays: 5 }
+      ]
+    },
+    {
+      id: 'steak', name: 'Sirloin / Flank Steak', group: 'protein', subType: 'Red Meat', color: 'red-orange',
+      storage: 'weekly', defaultQty: '1 lb', rawShelfDays: 4, notes: 'Slice thinly against the grain for tender bowls.',
+      prepMethods: [
+        { methodGroup: 'stovetop', label: 'High-Heat Sear', temp: 'High', time: '8–10 min', seasoning: 'Kosher salt, coarse black pepper, neutral oil', steps: ['Pat dry and season generously with salt and pepper.', 'Sear in hot skillet 4–5 min per side for medium-rare to medium.', 'Rest 8 min, then slice thinly against the grain.'], keepsDays: 4 }
+      ]
+    },
+
+    // LEAFY & CRUCIFEROUS (7)
+    {
+      id: 'broccoli', name: 'Broccoli Crowns', group: 'leafy', subType: 'Cruciferous', color: 'green',
+      storage: 'weekly', defaultQty: '2 crowns', rawShelfDays: 7, notes: 'Roasts cleanly alongside any protein at 425°F.',
+      prepMethods: [
+        { methodGroup: 'oven', label: 'Sheet-Pan Roast', temp: '425°F', time: '18–20 min', seasoning: '1 tbsp olive oil, ½ tsp salt, black pepper, optional lemon zest', steps: ['Cut into even bite-sized florets (peel and slice stems too!).', 'Toss with olive oil and salt; spread cut-side down on a sheet pan.', 'Roast at 425°F for 18–20 min until tender with crisp browned tips.'], keepsDays: 4 },
+        { methodGroup: 'stovetop', label: 'Quick Steam', temp: 'Medium', time: '5 min', seasoning: 'Pinch of salt, drizzle of olive or sesame oil after cooking', steps: ['Add ½ inch water to a skillet with a lid and bring to a boil.', 'Steam florets covered 4–5 min until bright green and crisp-tender, then drain.'], keepsDays: 4 }
+      ]
+    },
+    {
+      id: 'spinach', name: 'Baby Spinach', group: 'leafy', subType: 'Leafy Green', color: 'green',
+      storage: 'weekly', defaultQty: '5 oz box', rawShelfDays: 5, notes: 'Eat raw in salads or wilt into hot bowls in 60 seconds.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: 'Ready-to-Grab Base', temp: 'No Heat', time: '2 min', seasoning: 'Line box with a dry paper towel to keep crisp longer', steps: ['Rinse if not pre-washed and spin completely dry.', 'Store lined with a dry paper towel to absorb moisture.'], keepsDays: 5 },
+        { methodGroup: 'stovetop', label: 'Garlic Wilt', temp: 'Medium', time: '2–3 min', seasoning: '1 tsp olive oil, sliced garlic, pinch of salt', steps: ['Warm oil and garlic in skillet for 30 seconds.', 'Toss in spinach and stir 2 min until just wilted and bright green.'], keepsDays: 3 }
+      ]
+    },
+    {
+      id: 'kale', name: 'Lacinato Kale', group: 'leafy', subType: 'Leafy Green', color: 'green',
+      storage: 'weekly', defaultQty: '1 bunch', rawShelfDays: 7, notes: 'Holds up even dressed — never gets soggy in lunchboxes.',
+      prepMethods: [
+        { methodGroup: 'stovetop', label: 'Pan Sauté', temp: 'Medium', time: '5 min', seasoning: '1 tbsp olive oil, garlic, pinch of salt, splash of lemon', steps: ['Strip leaves from thick stems and roughly chop.', 'Sauté in oiled skillet 4–5 min with a splash of water until tender.'], keepsDays: 4 },
+        { methodGroup: 'nocook', label: 'Massaged Salad Prep', temp: 'No Heat', time: '4 min', seasoning: '1 tsp olive oil, pinch of salt, squeeze of lemon', steps: ['De-stem, wash, dry, and thinly ribbon-slice leaves.', 'Massage with oil and salt 1 min until dark green and tender.'], keepsDays: 4 }
+      ]
+    },
+    {
+      id: 'brussels', name: 'Brussels Sprouts', group: 'leafy', subType: 'Cruciferous', color: 'green',
+      storage: 'weekly', defaultQty: '1 lb bag', rawShelfDays: 8, notes: 'Keeps great in the fridge before and after roasting.',
+      prepMethods: [
+        { methodGroup: 'oven', label: 'Crispy Halves', temp: '425°F', time: '22–25 min', seasoning: '1.5 tbsp olive oil, salt, pepper, optional balsamic drizzle', steps: ['Trim ends and slice in half lengthwise.', 'Toss with oil and salt; place cut-side down on sheet pan.', 'Roast at 425°F for 22–25 min until caramelized and tender.'], keepsDays: 4 }
+      ]
+    },
+    {
+      id: 'bok-choy', name: 'Baby Bok Choy', group: 'leafy', subType: 'Cruciferous', color: 'green',
+      storage: 'weekly', defaultQty: '1 lb', rawShelfDays: 6, notes: 'Crisp stems + tender greens; pairs wonderfully with rice & fish.',
+      prepMethods: [
+        { methodGroup: 'stovetop', label: 'Garlic Skillet Sauté', temp: 'Med-High', time: '5 min', seasoning: '1 tbsp oil, garlic, 1 tsp soy sauce, few drops sesame oil', steps: ['Halve lengthwise and rinse grit from the base.', 'Sear cut-side down 2 min, add 2 tbsp water, cover 2–3 min until stems are crisp-tender.', 'Finish with soy and sesame oil.'], keepsDays: 3 },
+        { methodGroup: 'oven', label: 'Sheet-Pan Roast', temp: '425°F', time: '14 min', seasoning: 'Olive oil, salt, garlic powder', steps: ['Halve, rinse, dry well, and brush with oil.', 'Roast at 425°F for 12–14 min until tender with lightly charred leaves.'], keepsDays: 3 }
+      ]
+    },
+    {
+      id: 'mixed-greens', name: 'Mixed Salad Greens', group: 'leafy', subType: 'Leafy Green', color: 'green',
+      storage: 'weekly', defaultQty: '5 oz box', rawShelfDays: 5, notes: 'Instant no-cook base for leftover prepped proteins.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: 'Crisp & Store', temp: 'No Heat', time: '2 min', seasoning: 'Dress only right before eating', steps: ['Tuck a dry paper towel inside the container lid to keep leaves crisp.', 'Grab a handful per meal alongside warm prepped items.'], keepsDays: 5 }
+      ]
+    },
+    {
+      id: 'cabbage', name: 'Green Cabbage', group: 'leafy', subType: 'Cruciferous', color: 'green',
+      storage: 'weekly', defaultQty: '½ head', rawShelfDays: 14, notes: 'Ultra-budget-friendly and stays fresh for 2+ weeks.',
+      prepMethods: [
+        { methodGroup: 'oven', label: 'Roasted Wedges', temp: '425°F', time: '25 min', seasoning: 'Olive oil, kosher salt, black pepper, smoked paprika', steps: ['Cut into 1-inch wedges or thick steaks keeping core intact.', 'Brush both sides with oil and season generously.', 'Roast at 425°F for 25 min, flipping once, until sweet and charred at edges.'], keepsDays: 5 },
+        { methodGroup: 'stovetop', label: 'Quick Slaw Sauté', temp: 'Med-High', time: '7 min', seasoning: 'Oil, salt, splash of vinegar or soy sauce', steps: ['Thinly shred cabbage and sauté in oiled pan 6–7 min until softened with light browning.'], keepsDays: 5 }
+      ]
+    },
+
+    // COLORFUL VEGETABLES (11)
+    {
+      id: 'bell-peppers', name: 'Red & Orange Bell Peppers', group: 'veg', subType: 'Fruiting Veg', color: 'red-orange',
+      storage: 'weekly', defaultQty: '3 peppers', rawShelfDays: 8, notes: 'Vitamin-C powerhouse — great raw or roasted.',
+      prepMethods: [
+        { methodGroup: 'oven', label: 'Sheet-Pan Strips', temp: '425°F', time: '18 min', seasoning: 'Olive oil, salt, black pepper', steps: ['Core and slice into ¾-inch strips.', 'Toss with oil and salt; roast at 425°F for 18 min until sweet and lightly charred.'], keepsDays: 5 },
+        { methodGroup: 'nocook', label: 'Crisp Snack Strips', temp: 'No Heat', time: '3 min', seasoning: 'Optional pinch of salt or hummus/tahini dip', steps: ['Wash, core, and slice into strips.', 'Store in an airtight container for crunch all week.'], keepsDays: 5 }
+      ]
+    },
+    {
+      id: 'sweet-potato', name: 'Sweet Potatoes', group: 'veg', subType: 'Root Veg', color: 'red-orange',
+      storage: 'weekly', defaultQty: '2 medium', rawShelfDays: 14, notes: 'Naturally sweet, reheats cleanly all week.',
+      prepMethods: [
+        { methodGroup: 'oven', label: 'Sheet-Pan Cubes', temp: '425°F', time: '25–28 min', seasoning: '1 tbsp olive oil, ½ tsp salt, smoked paprika or cinnamon', steps: ['Scrub (peel optional) and dice into ¾-inch cubes.', 'Toss with oil and spices; spread in a single layer.', 'Roast at 425°F for 25–28 min, tossing once, until caramelized and fork-tender.'], keepsDays: 5 }
+      ]
+    },
+    {
+      id: 'carrots', name: 'Carrots', group: 'veg', subType: 'Root Veg', color: 'red-orange',
+      storage: 'weekly', defaultQty: '1 lb bag', rawShelfDays: 14, notes: 'Reliable fridge staple that almost never spoils fast.',
+      prepMethods: [
+        { methodGroup: 'oven', label: 'Roasted Coins / Sticks', temp: '425°F', time: '22 min', seasoning: 'Olive oil, salt, thyme or cumin', steps: ['Scrub and slice diagonally into ½-inch coins or sticks.', 'Toss with oil and salt; roast at 425°F for 22 min until tender and browned.'], keepsDays: 5 },
+        { methodGroup: 'nocook', label: 'Raw Sticks', temp: 'No Heat', time: '3 min', seasoning: 'None — great for snacking', steps: ['Peel and cut into sticks; keep submerged in cold water in fridge for max crunch.'], keepsDays: 7 }
+      ]
+    },
+    {
+      id: 'cherry-tomatoes', name: 'Cherry Tomatoes', group: 'veg', subType: 'Fruiting Veg', color: 'red-orange',
+      storage: 'weekly', defaultQty: '1 pint', rawShelfDays: 7, notes: 'Adds bright juiciness to any bowl with zero cooking.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: 'Rinse & Ready', temp: 'No Heat', time: '2 min', seasoning: 'Pinch of flaky salt right before eating', steps: ['Rinse and pat dry; store at room temp or fridge.', 'Halve as needed when assembling bowls or salads.'], keepsDays: 6 },
+        { methodGroup: 'oven', label: 'Blistered Tomatoes', temp: '400°F', time: '15 min', seasoning: 'Olive oil, salt, smashed garlic clove', steps: ['Toss whole tomatoes with oil and salt in a small baking dish.', 'Roast at 400°F for 15 min until skins burst into a jammy sauce.'], keepsDays: 4 }
+      ]
+    },
+    {
+      id: 'zucchini', name: 'Zucchini', group: 'veg', subType: 'Squash', color: 'green',
+      storage: 'weekly', defaultQty: '2 medium', rawShelfDays: 7, notes: 'Cut thick half-moons so they stay firm, not mushy.',
+      prepMethods: [
+        { methodGroup: 'oven', label: 'Sheet-Pan Roast', temp: '425°F', time: '15 min', seasoning: 'Olive oil, salt, garlic powder, dried oregano', steps: ['Slice into ½-inch thick half-moons and toss lightly with oil + seasoning.', 'Spread apart and roast at 425°F for 14–16 min until lightly browned.'], keepsDays: 4 },
+        { methodGroup: 'stovetop', label: 'Quick Sear', temp: 'Med-High', time: '6 min', seasoning: 'Olive oil, salt, black pepper', steps: ['Sear half-moons in hot oiled skillet 3 min per side without stirring too often.'], keepsDays: 4 }
+      ]
+    },
+    {
+      id: 'mushrooms', name: 'Cremini Mushrooms', group: 'veg', subType: 'Fungi', color: 'white-tan',
+      storage: 'weekly', defaultQty: '8 oz pack', rawShelfDays: 6, notes: 'Adds savory umami depth to simple bowls and eggs.',
+      prepMethods: [
+        { methodGroup: 'stovetop', label: 'Golden Sauté', temp: 'Med-High', time: '8 min', seasoning: '1 tbsp oil, salt at end, splash of soy sauce or thyme', steps: ['Wipe clean and slice thickly.', 'Cook in oiled skillet 7–8 min, letting moisture evaporate until deep golden brown.', 'Salt only after browned so they sear instead of steaming.'], keepsDays: 4 },
+        { methodGroup: 'oven', label: 'Sheet-Pan Roast', temp: '425°F', time: '18 min', seasoning: 'Olive oil, salt, garlic powder', steps: ['Halve mushrooms, toss with oil, and roast at 425°F for 18 min until browned.'], keepsDays: 4 }
+      ]
+    },
+    {
+      id: 'eggplant', name: 'Purple Eggplant', group: 'veg', subType: 'Fruiting Veg', color: 'purple-blue',
+      storage: 'weekly', defaultQty: '1 medium', rawShelfDays: 7, notes: 'Turns silky and rich when roasted — great with miso or tahini.',
+      prepMethods: [
+        { methodGroup: 'oven', label: 'Silky Sheet-Pan', temp: '425°F', time: '22–25 min', seasoning: '2 tbsp olive oil, salt, optional miso or smoked paprika', steps: ['Cut into 1-inch cubes and toss well with oil and salt.', 'Roast at 425°F for 22–25 min, tossing halfway, until deeply golden and creamy inside.'], keepsDays: 4 }
+      ]
+    },
+    {
+      id: 'yellow-squash', name: 'Yellow Squash', group: 'veg', subType: 'Squash', color: 'yellow',
+      storage: 'weekly', defaultQty: '2 medium', rawShelfDays: 7, notes: 'Bright yellow color with gentle sweet flavor.',
+      prepMethods: [
+        { methodGroup: 'oven', label: 'Sheet-Pan Roast', temp: '425°F', time: '15 min', seasoning: 'Olive oil, salt, pepper, lemon zest', steps: ['Slice into ½-inch thick half-moons and toss with oil + salt.', 'Roast at 425°F for 15 min until tender and lightly golden.'], keepsDays: 4 },
+        { methodGroup: 'stovetop', label: 'Pan-Sear', temp: 'Med-High', time: '6 min', seasoning: 'Olive oil, salt, garlic powder', steps: ['Sear slices in single layer 3 min per side until golden.'], keepsDays: 4 }
+      ]
+    },
+    {
+      id: 'cauliflower', name: 'Cauliflower', group: 'veg', subType: 'Cruciferous', color: 'white-tan',
+      storage: 'weekly', defaultQty: '1 head', rawShelfDays: 8, notes: 'Roasts nutty and crisp; awesome with paprika or curry.',
+      prepMethods: [
+        { methodGroup: 'oven', label: 'Sheet-Pan Roast', temp: '425°F', time: '24 min', seasoning: '1.5 tbsp olive oil, salt, smoked paprika or cumin', steps: ['Break into bite-sized florets and toss thoroughly with oil and spices.', 'Roast at 425°F for 22–25 min until golden brown at edges.'], keepsDays: 5 }
+      ]
+    },
+    {
+      id: 'asparagus', name: 'Asparagus', group: 'veg', subType: 'Stalk Veg', color: 'green',
+      storage: 'weekly', defaultQty: '1 bunch', rawShelfDays: 5, notes: 'Fastest sheet-pan green — prep early in the week.',
+      prepMethods: [
+        { methodGroup: 'oven', label: 'Sheet-Pan Roast', temp: '425°F', time: '12–14 min', seasoning: 'Olive oil, kosher salt, black pepper, squeeze of lemon', steps: ['Snap or trim tough woody bottom 1.5 inches.', 'Toss with oil and salt in a single layer.', 'Roast at 425°F for 12–14 min until tender with crisp tips.'], keepsDays: 3 },
+        { methodGroup: 'stovetop', label: 'Skillet Sear', temp: 'Med-High', time: '5 min', seasoning: 'Olive oil, salt, garlic', steps: ['Sauté trimmed spears in hot skillet 4–5 min until bright green and blistered.'], keepsDays: 3 }
+      ]
+    },
+    {
+      id: 'cucumber', name: 'English Cucumber', group: 'veg', subType: 'Crisp Veg', color: 'green',
+      storage: 'weekly', defaultQty: '1 large', rawShelfDays: 7, notes: 'Refreshing crunch for warm grain bowls.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: 'Slice & Chill', temp: 'No Heat', time: '2 min', seasoning: 'Optional rice vinegar + pinch of salt + sesame oil', steps: ['Wash and slice into coins or half-moons.', 'Store in a sealed container lined with a paper towel.'], keepsDays: 4 }
+      ]
+    },
+
+    // FRUITS (7)
+    {
+      id: 'blueberries', name: 'Blueberries', group: 'fruit', subType: 'Berry', color: 'purple-blue',
+      storage: 'weekly', defaultQty: '1 pint', rawShelfDays: 7, notes: 'Zero-effort antioxidant boost for oats or yogurt.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: 'Rinse & Portion', temp: 'No Heat', time: '2 min', seasoning: 'None', steps: ['Rinse gently right before eating (or dry thoroughly on a towel before storing).', 'Top morning oats, yogurt, or pack as a snack.'], keepsDays: 5 }
+      ]
+    },
+    {
+      id: 'strawberries', name: 'Strawberries', group: 'fruit', subType: 'Berry', color: 'red-orange',
+      storage: 'weekly', defaultQty: '1 lb box', rawShelfDays: 5, notes: 'Eat in the first half of the week.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: 'Wash & Hull', temp: 'No Heat', time: '4 min', seasoning: 'None', steps: ['Rinse, pat completely dry, hull and halve.', 'Store in a paper-towel-lined container to stay fresh.'], keepsDays: 4 }
+      ]
+    },
+    {
+      id: 'apples', name: 'Honeycrisp Apples', group: 'fruit', subType: 'Orchard Fruit', color: 'red-orange',
+      storage: 'weekly', defaultQty: '4 apples', rawShelfDays: 21, notes: 'Long-lasting crisp fruit for late-week snacks.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: 'Wash & Chill', temp: 'No Heat', time: '1 min', seasoning: 'Great with walnuts or yogurt', steps: ['Rinse whole apples and store in the crisper drawer.', 'Slice right before eating to avoid browning.'], keepsDays: 14 }
+      ]
+    },
+    {
+      id: 'bananas', name: 'Bananas', group: 'fruit', subType: 'Tropical', color: 'yellow',
+      storage: 'weekly', defaultQty: '1 bunch (5)', rawShelfDays: 6, notes: 'Easy pre-workout fuel or oat topper.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: 'Counter Ready', temp: 'No Heat', time: '1 min', seasoning: 'None', steps: ['Keep on counter away from apples; freeze spotted extras in slices for smoothies.'], keepsDays: 5 }
+      ]
+    },
+    {
+      id: 'oranges', name: 'Navel Oranges', group: 'fruit', subType: 'Citrus', color: 'red-orange',
+      storage: 'weekly', defaultQty: '4 oranges', rawShelfDays: 14, notes: 'Bright vitamin C; lasts 2 weeks in the fridge.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: 'Ready to Peel', temp: 'No Heat', time: '1 min', seasoning: 'None', steps: ['Keep chilled in the fridge for crisp, juicy snacking anytime.'], keepsDays: 14 }
+      ]
+    },
+    {
+      id: 'kiwi', name: 'Gold Kiwi', group: 'fruit', subType: 'Tropical', color: 'yellow',
+      storage: 'weekly', defaultQty: '4 kiwis', rawShelfDays: 10, notes: 'Slice in half and scoop with a spoon.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: 'Rinse & Chill', temp: 'No Heat', time: '1 min', seasoning: 'None', steps: ['Ripen on counter until slightly soft to the touch, then move to fridge.'], keepsDays: 7 }
+      ]
+    },
+    {
+      id: 'grapes', name: 'Red Grapes', group: 'fruit', subType: 'Vine Fruit', color: 'purple-blue',
+      storage: 'weekly', defaultQty: '1 lb bag', rawShelfDays: 10, notes: 'Wash once on Sunday for grab-and-go snacks.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: 'Rinse & Stem', temp: 'No Heat', time: '3 min', seasoning: 'None', steps: ['Pull off stems, rinse in colander, and dry well on a clean towel.', 'Store in an open-vented bowl in the fridge.'], keepsDays: 7 }
+      ]
+    },
+
+    // GRAINS & STARCHES (7)
+    {
+      id: 'jasmine-rice', name: 'Jasmine Rice', group: 'grain', subType: 'Grain', color: 'white-tan',
+      storage: 'long_term', defaultQty: '2 lb bag', rawShelfDays: 365, notes: 'Core pantry base — makes 4–5 meal portions per batch.',
+      prepMethods: [
+        { methodGroup: 'pot', label: 'Rice Cooker / Pot', temp: 'Simmer', time: '20 min', seasoning: 'Optional pinch of salt (1 cup rice : 1.25 cups water)', steps: ['Rinse 1–2 cups rice in cold water until mostly clear.', 'Cook in rice cooker (or covered pot on lowest heat 15 min + 5 min rest).', 'Fluff with a fork and cool slightly before boxing.'], keepsDays: 5 }
+      ]
+    },
+    {
+      id: 'brown-rice', name: 'Brown Rice', group: 'grain', subType: 'Whole Grain', color: 'white-tan',
+      storage: 'long_term', defaultQty: '2 lb bag', rawShelfDays: 180, notes: 'High-fiber nutty grain that holds texture well all week.',
+      prepMethods: [
+        { methodGroup: 'pot', label: 'Rice Cooker / Simmer', temp: 'Simmer', time: '40 min', seasoning: 'Pinch of salt (1 cup rice : 2 cups water)', steps: ['Rinse rice and combine with 2× water and a pinch of salt.', 'Use Brown Rice setting (or simmer covered 40 min, then rest 10 min off heat).', 'Fluff and portion.'], keepsDays: 5 }
+      ]
+    },
+    {
+      id: 'quinoa', name: 'Tri-Color Quinoa', group: 'grain', subType: 'Whole Grain', color: 'white-tan',
+      storage: 'long_term', defaultQty: '1 lb bag', rawShelfDays: 365, notes: 'Complete protein + fiber; cooks in 15 min.',
+      prepMethods: [
+        { methodGroup: 'pot', label: 'Pot Simmer', temp: 'Simmer', time: '15 min', seasoning: 'Pinch of salt (1 cup quinoa : 1.75 cups water)', steps: ['Rinse thoroughly in a fine mesh strainer to remove bitterness.', 'Bring water + quinoa + salt to a boil, reduce to low, cover 15 min.', 'Rest 5 min covered, then fluff with a fork.'], keepsDays: 5 }
+      ]
+    },
+    {
+      id: 'rolled-oats', name: 'Rolled Oats', group: 'grain', subType: 'Whole Grain', color: 'white-tan',
+      storage: 'long_term', defaultQty: '1 canister', rawShelfDays: 365, notes: 'Effortless weekday breakfasts.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: 'Overnight Oats Jars', temp: 'No Heat', time: '3 min', seasoning: '½ cup oats + ¾ cup milk/water + pinch of salt + chia/fruit', steps: ['Combine oats, liquid, and pinch of salt in 3–4 jars.', 'Stir well and refrigerate overnight — grab and top with fruit in the morning.'], keepsDays: 4 },
+        { methodGroup: 'pot', label: 'Stovetop Porridge', temp: 'Simmer', time: '6 min', seasoning: 'Pinch of salt, cinnamon', steps: ['Simmer ½ cup oats with 1 cup water/milk 5–6 min, stirring until creamy.'], keepsDays: 3 }
+      ]
+    },
+    {
+      id: 'black-beans', name: 'Black Beans (Canned)', group: 'grain', subType: 'Legume', color: 'purple-blue',
+      storage: 'long_term', defaultQty: '2 cans', rawShelfDays: 730, notes: 'Zero-cook fiber & plant protein booster.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: 'Rinse & Drain', temp: 'No Heat', time: '2 min', seasoning: 'Pinch of cumin, lime/lemon, salt', steps: ['Drain and rinse well under cold water.', 'Store in a sealed container to scoop into bowls all week.'], keepsDays: 4 },
+        { methodGroup: 'stovetop', label: '5-Min Seasoned Warm', temp: 'Medium', time: '5 min', seasoning: 'Splash of water, ½ tsp cumin, garlic powder, salt', steps: ['Simmer rinsed beans with seasoning and 2 tbsp water 4–5 min until warm and saucy.'], keepsDays: 4 }
+      ]
+    },
+    {
+      id: 'red-lentils', name: 'Red Lentils', group: 'grain', subType: 'Legume', color: 'red-orange',
+      storage: 'long_term', defaultQty: '1 lb bag', rawShelfDays: 365, notes: 'No soaking needed — cooks fast into a cozy base.',
+      prepMethods: [
+        { methodGroup: 'pot', label: 'Quick Pot Simmer', temp: 'Simmer', time: '15 min', seasoning: 'Salt, cumin, turmeric or smoked paprika (1 cup lentils : 2.5 cups water)', steps: ['Rinse lentils until water runs clear.', 'Simmer with water and spices 12–15 min until tender and creamy.', 'Season with salt and olive oil at the end.'], keepsDays: 5 }
+      ]
+    },
+    {
+      id: 'baby-potatoes', name: 'Baby Gold Potatoes', group: 'grain', subType: 'Starch', color: 'yellow',
+      storage: 'weekly', defaultQty: '1.5 lb bag', rawShelfDays: 14, notes: 'Creamy, satisfying whole-food carb.',
+      prepMethods: [
+        { methodGroup: 'oven', label: 'Crispy Halves', temp: '425°F', time: '25 min', seasoning: '1.5 tbsp olive oil, kosher salt, pepper, garlic powder', steps: ['Halve potatoes and toss with oil and spices.', 'Place cut-side down on sheet pan and roast at 425°F for 25 min until golden and tender.'], keepsDays: 5 },
+        { methodGroup: 'pot', label: 'Salted Boil', temp: 'Simmer', time: '15 min', seasoning: 'Salted water, finish with olive oil + herbs', steps: ['Cover with cold salted water, bring to boil, and simmer 12–15 min until fork-tender. Drain well.'], keepsDays: 5 }
+      ]
+    },
+
+    // HEALTHY FATS & BOOSTERS (6)
+    {
+      id: 'avocado', name: 'Avocados', group: 'fat', subType: 'Fresh Fat', color: 'green',
+      storage: 'weekly', defaultQty: '3 avocados', rawShelfDays: 6, notes: 'Buy 1 ripe + 2 firm so they last the whole week.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: 'Ripen & Slice Fresh', temp: 'No Heat', time: '2 min', seasoning: 'Pinch of salt + squeeze of lemon', steps: ['Keep firm ones on counter; move to fridge the moment they yield slightly to stop ripening.', 'Slice right before eating.'], keepsDays: 5 }
+      ]
+    },
+    {
+      id: 'greek-yogurt', name: 'Plain Greek Yogurt (2%)', group: 'fat', subType: 'Cultured Dairy', color: 'white-tan',
+      storage: 'weekly', defaultQty: '32 oz tub', rawShelfDays: 14, notes: 'Doubles as breakfast bowl base or savory garlic sauce.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: 'Ready to Scoop', temp: 'No Heat', time: '1 min', seasoning: 'Sweet: berries + walnuts · Savory: lemon + garlic + salt', steps: ['Use straight from the tub for breakfasts, or whisk 3 tbsp with lemon + salt as a fast bowl drizzle.'], keepsDays: 10 }
+      ]
+    },
+    {
+      id: 'olive-oil', name: 'Extra-Virgin Olive Oil', group: 'fat', subType: 'Oil', color: 'yellow',
+      storage: 'long_term', defaultQty: '750 ml bottle', rawShelfDays: 365, notes: 'Everyday roasting & finishing oil.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: 'Roast & Drizzle', temp: 'No Heat', time: '0 min', seasoning: 'Pair with lemon or vinegar for instant dressing', steps: ['Use for sheet-pan roasting or drizzle raw over warm bowls.'], keepsDays: 180 }
+      ]
+    },
+    {
+      id: 'walnuts', name: 'Raw Walnuts', group: 'fat', subType: 'Nut & Seed', color: 'white-tan',
+      storage: 'long_term', defaultQty: '12 oz bag', rawShelfDays: 180, notes: 'Omega-3 crunch for oats, yogurt, or salads.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: 'Grab & Top', temp: 'No Heat', time: '1 min', seasoning: 'Store in fridge/freezer to keep fresh and sweet', steps: ['Chop a small jar for quick sprinkling over breakfasts and salads.'], keepsDays: 90 }
+      ]
+    },
+    {
+      id: 'chia-seeds', name: 'Chia Seeds', group: 'fat', subType: 'Nut & Seed', color: 'purple-blue',
+      storage: 'long_term', defaultQty: '12 oz bag', rawShelfDays: 365, notes: 'Fiber + omega-3 booster for overnight oats or yogurt.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: 'Stir-In', temp: 'No Heat', time: '1 min', seasoning: '1 tbsp per bowl of oats or yogurt', steps: ['Stir directly into overnight oats, yogurt, or smoothies.'], keepsDays: 180 }
+      ]
+    },
+    {
+      id: 'tahini', name: 'Tahini (Sesame Paste)', group: 'fat', subType: 'Seed Butter', color: 'white-tan',
+      storage: 'long_term', defaultQty: '1 jar', rawShelfDays: 180, notes: 'Turns any roasted veg + grain bowl into a restaurant meal.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: '30-Sec Lemon Sauce', temp: 'No Heat', time: '2 min', seasoning: '3 tbsp tahini + 2 tbsp lemon + warm water + pinch of salt', steps: ['Whisk tahini, lemon juice, and salt; thin with 1 tbsp warm water at a time until pourable.', 'Keep in a small jar to drizzle over bowls all week.'], keepsDays: 7 }
+      ]
+    },
+
+    // SEASONINGS & SAUCES (6)
+    {
+      id: 'garlic', name: 'Garlic Bulbs', group: 'seasoning', subType: 'Aromatic', color: 'white-tan',
+      storage: 'long_term', defaultQty: '2 bulbs', rawShelfDays: 30, notes: 'Essential flavor builder.',
+      prepMethods: [{ methodGroup: 'nocook', label: 'Mince as Needed', temp: 'No Heat', time: '1 min', seasoning: 'Pairs with everything', steps: ['Smash with flat side of knife to peel effortlessly.'], keepsDays: 14 }]
+    },
+    {
+      id: 'lemons', name: 'Fresh Lemons', group: 'seasoning', subType: 'Citrus', color: 'yellow',
+      storage: 'weekly', defaultQty: '3 lemons', rawShelfDays: 14, notes: 'Instantly brightens roasted veggies, fish, and grains.',
+      prepMethods: [{ methodGroup: 'nocook', label: 'Slice Wedges', temp: 'No Heat', time: '1 min', seasoning: 'Squeeze right before eating', steps: ['Cut into wedges to finish roasted trays and seafood.'], keepsDays: 7 }]
+    },
+    {
+      id: 'soy-sauce', name: 'Soy Sauce / Tamari', group: 'seasoning', subType: 'Sauce', color: 'white-tan',
+      storage: 'long_term', defaultQty: '1 bottle', rawShelfDays: 365, notes: 'Fast savory umami glaze.',
+      prepMethods: [{ methodGroup: 'nocook', label: 'Glaze & Splash', temp: 'No Heat', time: '0 min', seasoning: 'Mix with sesame oil + rice vinegar', steps: ['Splash over tofu, bok choy, rice, or mushrooms.'], keepsDays: 180 }]
+    },
+    {
+      id: 'miso', name: 'White Miso Paste', group: 'seasoning', subType: 'Fermented', color: 'yellow',
+      storage: 'long_term', defaultQty: '1 tub', rawShelfDays: 180, notes: 'Sweet-savory glaze for salmon, eggplant, or soup.',
+      prepMethods: [{ methodGroup: 'nocook', label: 'Quick Miso Glaze', temp: 'No Heat', time: '1 min', seasoning: '1 tbsp miso + 1 tbsp warm water + 1 tsp sesame oil', steps: ['Whisk smooth and brush over fish or roasted veg.'], keepsDays: 14 }]
+    },
+    {
+      id: 'paprika', name: 'Smoked Paprika', group: 'seasoning', subType: 'Spice', color: 'red-orange',
+      storage: 'long_term', defaultQty: '1 jar', rawShelfDays: 365, notes: 'Warm smoky depth on chicken, potatoes, and cauliflower.',
+      prepMethods: [{ methodGroup: 'nocook', label: 'Dry Rub', temp: 'No Heat', time: '0 min', seasoning: 'Combine with salt + garlic powder', steps: ['Sprinkle directly onto sheet-pan trays before roasting.'], keepsDays: 365 }]
+    },
+    {
+      id: 'sesame-oil', name: 'Toasted Sesame Oil', group: 'seasoning', subType: 'Oil', color: 'yellow',
+      storage: 'long_term', defaultQty: '1 bottle', rawShelfDays: 365, notes: 'A few drops finish any grain bowl or steamed green.',
+      prepMethods: [{ methodGroup: 'nocook', label: 'Finishing Drizzle', temp: 'No Heat', time: '0 min', seasoning: 'Use after cooking to preserve aroma', steps: ['Drizzle ½ tsp over finished veggies, tofu, or rice.'], keepsDays: 180 }]
+    }
+  ];
+
+  function todayISO() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function daysAgoISO(n) {
+    const d = new Date();
+    d.setDate(d.getDate() - n);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function createStarterState() {
+    const state = {
+      activeTab: 'planner',
+      ingredients: JSON.parse(JSON.stringify(DEFAULT_INGREDIENTS)),
+      targets: {
+        protein: 3,
+        leafy: 2,
+        veg: 3,
+        fruit: 2,
+        grain: 2,
+        fat: 2
+      },
+      pantry: [
+        // Weekly Fresh (a few items on hand at end of week)
+        { ingredientId: 'eggs',    tier: 'weekly', qty: '6 eggs',  status: 'in_stock',  addedDate: daysAgoISO(3), prepped: false },
+        { ingredientId: 'spinach', tier: 'weekly', qty: '½ box',   status: 'use_first', addedDate: daysAgoISO(4), prepped: false },
+        { ingredientId: 'carrots', tier: 'weekly', qty: '½ lb',    status: 'in_stock',  addedDate: daysAgoISO(3), prepped: false },
+        // Long-Term Staples
+        { ingredientId: 'jasmine-rice', tier: 'long_term', qty: '3 lb',     status: 'in_stock', addedDate: daysAgoISO(20), prepped: false },
+        { ingredientId: 'quinoa',       tier: 'long_term', qty: '1 lb',     status: 'in_stock', addedDate: daysAgoISO(15), prepped: false },
+        { ingredientId: 'rolled-oats',  tier: 'long_term', qty: '1 tub',    status: 'in_stock', addedDate: daysAgoISO(18), prepped: false },
+        { ingredientId: 'black-beans',  tier: 'long_term', qty: '2 cans',   status: 'in_stock', addedDate: daysAgoISO(25), prepped: false },
+        { ingredientId: 'olive-oil',    tier: 'long_term', qty: '½ bottle', status: 'in_stock', addedDate: daysAgoISO(30), prepped: false },
+        { ingredientId: 'walnuts',      tier: 'long_term', qty: '1 bag',    status: 'in_stock', addedDate: daysAgoISO(12), prepped: false },
+        { ingredientId: 'tahini',       tier: 'long_term', qty: '¼ jar',    status: 'low',      addedDate: daysAgoISO(40), prepped: false },
+        { ingredientId: 'garlic',       tier: 'long_term', qty: '2 bulbs',  status: 'in_stock', addedDate: daysAgoISO(10), prepped: false },
+        { ingredientId: 'soy-sauce',    tier: 'long_term', qty: '1 bottle', status: 'in_stock', addedDate: daysAgoISO(45), prepped: false },
+        { ingredientId: 'paprika',      tier: 'long_term', qty: '1 jar',    status: 'in_stock', addedDate: daysAgoISO(60), prepped: false },
+        { ingredientId: 'sesame-oil',   tier: 'long_term', qty: '½ bottle', status: 'in_stock', addedDate: daysAgoISO(35), prepped: false }
+      ],
+      lastWeekIds: ['chicken-breast', 'cod', 'cabbage', 'zucchini', 'apples', 'strawberries', 'baby-potatoes'],
+      cart: [],
+      genSeed: 1,
+      includeLongTermInBalance: true,
+      showTargetEditor: false,
+      pantryFilterTier: 'all',
+      pantryFilterGroup: 'all',
+      pantrySearch: '',
+      dbFilterGroup: 'all',
+      dbFilterStorage: 'all',
+      dbSearch: '',
+      prep: {
+        selectedIds: ['eggs', 'spinach', 'carrots', 'jasmine-rice', 'black-beans'],
+        chosenMethod: {},
+        completedIds: []
+      }
+    };
+    state.cart = generateWeeklyCart(state, false);
+    return state;
+  }
+
+  let state = loadState();
+  let undoSnapshot = null;
+  let toastTimer = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.ingredients) && parsed.targets) {
+          return parsed;
+        }
+      }
+    } catch (e) { /* fallback */ }
+    return createStarterState();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) { /* ignore quota */ }
+  }
+
+  function cloneStateForUndo() {
+    return JSON.parse(JSON.stringify({
+      pantry: state.pantry,
+      cart: state.cart,
+      lastWeekIds: state.lastWeekIds,
+      prep: state.prep
+    }));
+  }
+
+  function showToast(msg, canUndo = false) {
+    const el = document.getElementById('toast');
+    const msgEl = document.getElementById('toastMsg');
+    const undoBtn = document.getElementById('toastUndoBtn');
+    msgEl.textContent = msg;
+    undoBtn.style.display = canUndo && undoSnapshot ? 'inline-block' : 'none';
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.remove('show');
+    }, 5200);
+  }
+
+  document.getElementById('toastUndoBtn').addEventListener('click', () => {
+    if (!undoSnapshot) return;
+    state.pantry = undoSnapshot.pantry;
+    state.cart = undoSnapshot.cart;
+    state.lastWeekIds = undoSnapshot.lastWeekIds;
+    state.prep = undoSnapshot.prep;
+    undoSnapshot = null;
+    saveState();
+    document.getElementById('toast').classList.remove('show');
+    render();
+    showToast('Action undone.', false);
+  });
+
+  // Helpers
+  function getIng(id) {
+    return state.ingredients.find(i => i.id === id);
+  }
+
+  function getPantryEntry(id) {
+    return state.pantry.find(p => p.ingredientId === id);
+  }
+
+  function getCartEntryByIng(id) {
+    return state.cart.find(c => c.ingredientId === id);
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function seededHash(str, seed) {
+    let h = 2166136261 ^ seed;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return ((h >>> 0) % 1000) / 1000;
+  }
+
+  // Compute which pantry items count toward this week's food-group balance
+  function getActivePantryForBalance(st = state) {
+    return st.pantry.filter(p => {
+      const ing = st.ingredients.find(i => i.id === p.ingredientId);
+      if (!ing) return false;
+      if (p.tier === 'weekly') return true;
+      if (p.tier === 'long_term' && st.includeLongTermInBalance && p.status !== 'low') {
+        return ing.group === 'grain' || ing.group === 'fat' || ing.group === 'protein';
+      }
+      return false;
+    });
+  }
+
+  // Deterministic Weekly Grocery Generator
+  function generateWeeklyCart(st, incrementSeed = true) {
+    const nextSeed = incrementSeed ? (st.genSeed || 1) + 1 : (st.genSeed || 1);
+    const lockedItems = (st.cart || []).filter(c => c.locked);
+    const cart = lockedItems.map(c => ({ ...c }));
+    const usedIds = new Set(cart.filter(c => c.ingredientId).map(c => c.ingredientId));
+
+    const pantryForBalance = getActivePantryForBalance(st);
+    const pantryAllIds = new Set(st.pantry.filter(p => p.status !== 'low').map(p => p.ingredientId));
+    const lastWeekSet = new Set(st.lastWeekIds || []);
+
+    // Track current week's coverage (pantry + locked cart)
+    const coveredByGroup = {};
+    const subTypesUsed = new Set();
+    const colorsUsed = new Set();
+
+    FOOD_GROUPS.forEach(g => { coveredByGroup[g.id] = 0; });
+
+    pantryForBalance.forEach(p => {
+      const ing = st.ingredients.find(i => i.id === p.ingredientId);
+      if (!ing) return;
+      if (coveredByGroup[ing.group] !== undefined) coveredByGroup[ing.group]++;
+      subTypesUsed.add(`${ing.group}:${ing.subType}`);
+      if (ing.group === 'leafy' || ing.group === 'veg' || ing.group === 'fruit') {
+        colorsUsed.add(ing.color);
+      }
+    });
+
+    cart.forEach(c => {
+      const ing = c.ingredientId ? st.ingredients.find(i => i.id === c.ingredientId) : null;
+      const grp = ing ? ing.group : c.group;
+      if (coveredByGroup[grp] !== undefined) coveredByGroup[grp]++;
+      if (ing) {
+        subTypesUsed.add(`${ing.group}:${ing.subType}`);
+        if (ing.group === 'leafy' || ing.group === 'veg' || ing.group === 'fruit') {
+          colorsUsed.add(ing.color);
+        }
+      }
+    });
+
+    const balanceGroups = FOOD_GROUPS.filter(g => g.balance);
+
+    balanceGroups.forEach(g => {
+      const target = Math.max(0, Number(st.targets[g.id] || 0));
+      let needed = target - (coveredByGroup[g.id] || 0);
+      while (needed > 0) {
+        const candidates = st.ingredients.filter(ing =>
+          ing.group === g.id && !usedIds.has(ing.id)
+        );
+        if (!candidates.length) break;
+
+        let best = null;
+        let bestScore = -Infinity;
+        let bestReason = 'Balanced pick';
+
+        candidates.forEach(cand => {
+          let score = 0;
+          const reasons = [];
+
+          if (cand.storage === 'weekly') {
+            score += 40;
+          } else {
+            // Long-term item: prefer if running low in pantry
+            const pEntry = st.pantry.find(p => p.ingredientId === cand.id);
+            if (pEntry && pEntry.status === 'low') {
+              score += 55;
+              reasons.push('Running low');
+            }
+          }
+
+          if (!subTypesUsed.has(`${cand.group}:${cand.subType}`)) {
+            score += 32;
+            reasons.push(`${cand.subType} variety`);
+          }
+
+          if ((cand.group === 'leafy' || cand.group === 'veg' || cand.group === 'fruit') && !colorsUsed.has(cand.color)) {
+            score += 26;
+            const cLabel = COLORS.find(c => c.id === cand.color)?.label || cand.color;
+            reasons.push(`Adds ${cLabel}`);
+          }
+
+          if (!lastWeekSet.has(cand.id)) {
+            score += 22;
+            if (!reasons.length) reasons.push('New this week');
+          } else {
+            score -= 10;
+          }
+
+          if (pantryAllIds.has(cand.id)) {
+            score -= 50;
+          }
+
+          // Deterministic rotation jitter
+          score += seededHash(cand.id, nextSeed) * 14;
+
+          if (score > bestScore) {
+            bestScore = score;
+            best = cand;
+            bestReason = reasons[0] || (lastWeekSet.has(cand.id) ? 'Fills weekly quota' : 'Fresh rotation');
+          }
+        });
+
+        if (!best) break;
+        usedIds.add(best.id);
+        coveredByGroup[g.id]++;
+        subTypesUsed.add(`${best.group}:${best.subType}`);
+        if (best.group === 'leafy' || best.group === 'veg' || best.group === 'fruit') {
+          colorsUsed.add(best.color);
+        }
+        cart.push({
+          id: 'cart_' + best.id + '_' + Math.random().toString(36).slice(2, 6),
+          ingredientId: best.id,
+          customName: '',
+          group: best.group,
+          qty: best.defaultQty,
+          locked: false,
+          checked: false,
+          reason: bestReason
+        });
+        needed--;
+      }
+    });
+
+    if (incrementSeed) st.genSeed = nextSeed;
+    return cart;
+  }
+
+  // Live Weekly Balance & Variety Computation
+  function computeWeeklyMetrics() {
+    const pantryActive = getActivePantryForBalance(state);
+    const lastWeekSet = new Set(state.lastWeekIds || []);
+
+    const groups = {};
+    FOOD_GROUPS.filter(g => g.balance).forEach(g => {
+      groups[g.id] = {
+        id: g.id,
+        label: g.label,
+        target: Math.max(0, Number(state.targets[g.id] || 0)),
+        pantryItems: [],
+        cartItems: [],
+        total: 0
+      };
+    });
+
+    const allIngs = [];
+    const distinctIds = new Set();
+
+    pantryActive.forEach(p => {
+      const ing = getIng(p.ingredientId);
+      if (!ing || !groups[ing.group]) return;
+      groups[ing.group].pantryItems.push(ing);
+      if (!distinctIds.has(ing.id)) {
+        distinctIds.add(ing.id);
+        allIngs.push({ ing, source: 'pantry' });
+      }
+    });
+
+    state.cart.forEach(c => {
+      const ing = c.ingredientId ? getIng(c.ingredientId) : null;
+      const grpId = ing ? ing.group : c.group;
+      if (groups[grpId]) {
+        groups[grpId].cartItems.push(ing || { id: c.id, name: c.customName, group: grpId, subType: 'Custom', color: 'white-tan' });
+      }
+      if (ing && !distinctIds.has(ing.id)) {
+        distinctIds.add(ing.id);
+        allIngs.push({ ing, source: 'cart' });
+      }
+    });
+
+    // Balance Score (0-100)
+    let ratioSum = 0;
+    let activeTargetGroups = 0;
+    let metGroups = 0;
+    Object.values(groups).forEach(g => {
+      g.total = g.pantryItems.length + g.cartItems.length;
+      if (g.target > 0) {
+        activeTargetGroups++;
+        const ratio = Math.min(1, g.total / g.target);
+        ratioSum += ratio;
+        if (g.total >= g.target) metGroups++;
+      }
+    });
+    const balanceScore = activeTargetGroups ? Math.round((ratioSum / activeTargetGroups) * 100) : 100;
+
+    // Color Spectrum across produce (leafy, veg, fruit)
+    const colorCounts = { 'green': 0, 'red-orange': 0, 'yellow': 0, 'purple-blue': 0, 'white-tan': 0 };
+    allIngs.forEach(({ ing }) => {
+      if (ing.group === 'leafy' || ing.group === 'veg' || ing.group === 'fruit') {
+        if (colorCounts[ing.color] !== undefined) colorCounts[ing.color]++;
+      }
+    });
+    const colorsHit = Object.values(colorCounts).filter(v => v > 0).length;
+
+    // Protein sub-type diversity
+    const proteinSubTypes = new Set(
+      allIngs.filter(({ ing }) => ing.group === 'protein').map(({ ing }) => ing.subType)
+    );
+
+    // Week-to-week rotation (cart items not in last week)
+    const cartWithIds = state.cart.filter(c => c.ingredientId);
+    const freshPicks = cartWithIds.filter(c => !lastWeekSet.has(c.ingredientId)).length;
+    const noveltyRatio = cartWithIds.length ? freshPicks / cartWithIds.length : 1;
+
+    // Variety Score (0-100): distinct count + color spectrum + protein diversity + rotation
+    const distinctComponent = Math.min(1, distinctIds.size / 13) * 35;
+    const colorComponent = Math.min(1, colorsHit / 4) * 30;
+    const proteinComponent = Math.min(1, proteinSubTypes.size / 3) * 20;
+    const rotationComponent = noveltyRatio * 15;
+    const varietyScore = Math.round(distinctComponent + colorComponent + proteinComponent + rotationComponent);
+
+    return {
+      groups,
+      balanceScore,
+      varietyScore,
+      metGroups,
+      activeTargetGroups,
+      distinctCount: distinctIds.size,
+      colorCounts,
+      colorsHit,
+      proteinSubTypes: Array.from(proteinSubTypes),
+      freshPicks,
+      cartTotal: cartWithIds.length
+    };
+  }
+
+  // Render Top Navigation
+  function renderNav() {
+    const nav = document.getElementById('navTabs');
+    const preppedCount = state.prep.completedIds.length;
+    const prepSelCount = state.prep.selectedIds.filter(id => getPantryEntry(id)).length;
+    const tabs = [
+      { id: 'planner',     label: 'Weekly Planner', count: state.cart.length },
+      { id: 'pantry',      label: 'My Pantry',      count: state.pantry.length },
+      { id: 'prep',        label: 'Prep Mode',      count: prepSelCount ? `${preppedCount}/${prepSelCount}` : 0 },
+      { id: 'ingredients', label: 'Ingredients',    count: state.ingredients.length }
+    ];
+
+    nav.innerHTML = tabs.map(t => `
+      <button class="nav-tab ${state.activeTab === t.id ? 'active' : ''}" data-tab="${t.id}">
+        ${t.label}
+        <span class="nav-count">${t.count}</span>
+      </button>
+    `).join('');
+
+    nav.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        saveState();
+        render();
+      });
+    });
+  }
+
+  // =========================================================================
+  // VIEW 1: WEEKLY PLANNER
+  // =========================================================================
+  function renderPlanner() {
+    const m = computeWeeklyMetrics();
+    const lastWeekSet = new Set(state.lastWeekIds || []);
+    const lowStaples = state.pantry.filter(p => p.status === 'low' && !getCartEntryByIng(p.ingredientId));
+    const checkedCount = state.cart.filter(c => c.checked).length;
+
+    // Group cart items by food group order
+    const groupedCart = FOOD_GROUPS.map(g => ({
+      group: g,
+      items: state.cart.filter(c => {
+        const ing = c.ingredientId ? getIng(c.ingredientId) : null;
+        return (ing ? ing.group : c.group) === g.id;
+      })
+    })).filter(bucket => bucket.items.length > 0);
+
+    return `
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Weekly Grocery Planner</h1>
+          <p class="page-desc">Plan one balanced, varied week of groceries around what you already have in My Pantry.</p>
+        </div>
+        <div class="flex-row">
+          <button class="btn btn-secondary" id="regenerateBtn" title="Keep locked items and roll a fresh balanced basket">
+            ↻ Regenerate Unlocked
+          </button>
+          <button class="btn btn-primary" id="finishShoppingBtn" ${state.cart.length === 0 ? 'disabled style="opacity:.5;cursor:not-allowed"' : ''}>
+            ✓ Finish Shopping ${checkedCount > 0 ? `(${checkedCount})` : `(${state.cart.length})`} → My Pantry
+          </button>
+        </div>
+      </div>
+
+      <div class="planner-layout">
+        <!-- LEFT COLUMN: Balance & Variety Dashboard -->
+        <aside class="card card-pad">
+          <div class="flex-between" style="margin-bottom:12px">
+            <h2 class="section-title">Weekly Balance &amp; Variety</h2>
+            <button class="btn btn-ghost btn-xs" id="toggleTargetEditorBtn">
+              ${state.showTargetEditor ? 'Done' : 'Edit Targets'}
+            </button>
+          </div>
+
+          <div class="score-pair">
+            <div class="score-box">
+              <div class="score-label">Balance</div>
+              <div class="score-val" style="color:${m.balanceScore >= 85 ? 'var(--primary)' : 'var(--warn)'}">
+                ${m.balanceScore}<span>/100</span>
+              </div>
+              <div class="score-note">${m.metGroups}/${m.activeTargetGroups} groups met</div>
+            </div>
+            <div class="score-box">
+              <div class="score-label">Variety</div>
+              <div class="score-val" style="color:${m.varietyScore >= 75 ? 'var(--primary)' : 'var(--warn)'}">
+                ${m.varietyScore}<span>/100</span>
+              </div>
+              <div class="score-note">${m.distinctCount} distinct items</div>
+            </div>
+          </div>
+
+          ${state.showTargetEditor ? `
+            <div class="target-grid" style="margin-bottom:14px">
+              ${FOOD_GROUPS.filter(g => g.balance).map(g => `
+                <div class="target-item">
+                  <span>${g.short}</span>
+                  <div class="stepper">
+                    <button data-target-dec="${g.id}" aria-label="Decrease ${g.short}">−</button>
+                    <strong>${state.targets[g.id]}</strong>
+                    <button data-target-inc="${g.id}" aria-label="Increase ${g.short}">+</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted);margin-bottom:12px;cursor:pointer">
+            <input type="checkbox" id="includeLongTermToggle" ${state.includeLongTermInBalance ? 'checked' : ''} />
+            Count stocked Long-Term Staples (grains &amp; fats) in weekly balance
+          </label>
+
+          <div class="meter-list">
+            ${Object.values(m.groups).map(g => {
+              const denom = Math.max(g.target, g.total, 1);
+              const pPct = (g.pantryItems.length / denom) * 100;
+              const cPct = (g.cartItems.length / denom) * 100;
+              const met = g.total >= g.target;
+              const names = [
+                ...g.pantryItems.map(i => i.name.split(' (')[0]),
+                ...g.cartItems.map(i => i.name.split(' (')[0])
+              ];
+              return `
+                <div class="meter-row">
+                  <div class="meter-top">
+                    <span class="meter-name">${g.label}</span>
+                    <span class="meter-nums">
+                      ${met ? '<span style="color:var(--primary);font-weight:700">✓</span>' : `<span style="color:var(--warn);font-weight:600">Need ${g.target - g.total}</span>`}
+                      <strong>${g.total}/${g.target}</strong>
+                    </span>
+                  </div>
+                  <div class="meter-track">
+                    <div class="meter-seg-pantry" style="width:${pPct}%"></div>
+                    <div class="meter-seg-cart" style="width:${cPct}%"></div>
+                  </div>
+                  <div class="meter-items-preview" title="${escapeHtml(names.join(', '))}">
+                    ${names.length ? escapeHtml(names.join(' · ')) : 'None planned yet'}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="legend-row">
+            <span><span class="legend-dot" style="background:var(--pantry)"></span>In My Pantry</span>
+            <span><span class="legend-dot" style="background:var(--primary)"></span>In Weekly Cart</span>
+          </div>
+
+          <div class="divider"></div>
+
+          <div>
+            <div class="flex-between">
+              <span style="font-size:12.5px;font-weight:700">Produce Color Variety</span>
+              <span class="badge ${m.colorsHit >= 4 ? 'badge-green' : 'badge-warn'}">${m.colorsHit}/5 colors</span>
+            </div>
+            <div class="rainbow-bar">
+              ${COLORS.map(c => {
+                const cnt = m.colorCounts[c.id] || 0;
+                return `
+                  <div class="rainbow-chip ${cnt > 0 ? 'hit' : ''}">
+                    <span class="color-dot c-${c.id}"></span>
+                    <span class="rc-name">${c.label}</span>
+                    <span class="rc-cnt">${cnt}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px">
+            <div class="flex-between">
+              <span class="muted">Protein Sources</span>
+              <strong>${m.proteinSubTypes.length ? escapeHtml(m.proteinSubTypes.join(', ')) : 'None yet'}</strong>
+            </div>
+            <div class="flex-between">
+              <span class="muted">Week-to-Week Rotation</span>
+              <strong>${m.freshPicks}/${m.cartTotal} new vs. last week</strong>
+            </div>
+          </div>
+        </aside>
+
+        <!-- RIGHT COLUMN: Weekly Grocery Cart -->
+        <section class="card">
+          <div class="cart-header">
+            <div>
+              <h2 class="section-title">
+                This Week's Grocery Basket
+                <span class="badge badge-neutral">${state.cart.length} items</span>
+              </h2>
+              <div class="muted" style="font-size:12px;margin-top:2px">
+                Lock favorites, swap any pick for variety, or check off items as you shop.
+              </div>
+            </div>
+            <div class="flex-row">
+              <button class="btn btn-soft btn-sm" id="autoFillGapsBtn">+ Auto-Fill Gaps</button>
+              <button class="btn btn-secondary btn-sm" id="checkAllCartBtn">
+                ${checkedCount === state.cart.length && state.cart.length > 0 ? 'Uncheck All' : 'Check All'}
+              </button>
+              <button class="btn btn-ghost btn-sm" id="clearCartBtn">Clear</button>
+            </div>
+          </div>
+
+          ${lowStaples.length ? `
+            <div class="low-staple-banner">
+              <div>
+                <strong>Running low in Long-Term Staples:</strong>
+                ${lowStaples.map(p => escapeHtml(getIng(p.ingredientId)?.name || '')).join(', ')}
+              </div>
+              <div class="flex-row">
+                ${lowStaples.map(p => {
+                  const ing = getIng(p.ingredientId);
+                  return ing ? `<button class="btn btn-warn-soft btn-xs" data-add-low="${ing.id}">+ ${escapeHtml(ing.name)}</button>` : '';
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${state.cart.length === 0 ? `
+            <div class="empty-state">
+              <h4>Your weekly basket is empty</h4>
+              <p>Generate a balanced week based on what's already in My Pantry, or add items below.</p>
+              <button class="btn btn-primary" id="emptyGenerateBtn">✦ Generate Balanced Week</button>
+            </div>
+          ` : `
+            <div>
+              ${groupedCart.map(bucket => `
+                <div class="cart-group-head">
+                  <span>${bucket.group.label}</span>
+                  <span>${bucket.items.length} ${bucket.items.length === 1 ? 'item' : 'items'}</span>
+                </div>
+                ${bucket.items.map(item => {
+                  const ing = item.ingredientId ? getIng(item.ingredientId) : null;
+                  const name = ing ? ing.name : item.customName;
+                  const isRepeat = ing && lastWeekSet.has(ing.id);
+                  const primaryPrep = ing && ing.prepMethods[0] ? ing.prepMethods[0] : null;
+                  const pEntry = ing ? getPantryEntry(ing.id) : null;
+                  return `
+                    <div class="cart-row ${item.checked ? 'checked' : ''}">
+                      <button class="check-box ${item.checked ? 'checked' : ''}" data-cart-check="${item.id}" aria-label="Check off ${escapeHtml(name)}">✓</button>
+                      <div class="cart-info">
+                        <div class="cart-name-line">
+                          ${ing ? `<span class="color-dot c-${ing.color}"></span>` : ''}
+                          <span class="cart-name" ${ing ? `data-open-ing="${ing.id}"` : ''}>${escapeHtml(name)}</span>
+                          ${item.locked ? `<span class="badge badge-neutral">Locked</span>` : ''}
+                          ${ing && !isRepeat ? `<span class="badge badge-green">New</span>` : ''}
+                          ${isRepeat ? `<span class="badge badge-neutral">Last wk</span>` : ''}
+                          ${pEntry && pEntry.status === 'low' ? `<span class="badge badge-warn">Restock</span>` : ''}
+                        </div>
+                        <div class="cart-meta">
+                          ${ing ? `<span>${escapeHtml(ing.subType)}</span>` : '<span>Custom item</span>'}
+                          ${item.reason ? `<span>· ${escapeHtml(item.reason)}</span>` : ''}
+                          ${primaryPrep ? `<span>· Prep: ${escapeHtml(primaryPrep.label)} (${escapeHtml(primaryPrep.time)})</span>` : ''}
+                        </div>
+                      </div>
+                      <input class="qty-input" type="text" value="${escapeHtml(item.qty)}" data-cart-qty="${item.id}" aria-label="Quantity for ${escapeHtml(name)}" />
+                      <div class="cart-actions">
+                        ${ing ? `<button class="btn btn-ghost btn-xs" data-cart-swap="${item.id}" title="Swap for another ${escapeHtml(bucket.group.short)}">⇄ Swap</button>` : ''}
+                        <button class="icon-btn ${item.locked ? 'active' : ''}" data-cart-lock="${item.id}" title="${item.locked ? 'Unlock item' : 'Lock item during regeneration'}">
+                          ${item.locked ? '🔒' : '🔓'}
+                        </button>
+                        <button class="icon-btn" data-cart-del="${item.id}" title="Remove from cart">✕</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              `).join('')}
+            </div>
+          `}
+
+          <!-- Quick Add Bar -->
+          <div class="quick-add-bar">
+            <input class="input input-sm" id="cartQuickSearch" list="ingredientDatalist" placeholder="Add ingredient or custom item (e.g. Broccoli, Sourdough)..." style="flex:1;min-width:210px" />
+            <datalist id="ingredientDatalist">
+              ${state.ingredients.map(i => `<option value="${escapeHtml(i.name)}"></option>`).join('')}
+            </datalist>
+            <input class="input input-sm" id="cartQuickQty" placeholder="Qty (e.g. 1 lb)" style="width:115px" />
+            <select class="select select-sm" id="cartQuickGroup" title="Food group (for custom items)">
+              ${FOOD_GROUPS.map(g => `<option value="${g.id}">${g.short}</option>`).join('')}
+            </select>
+            <button class="btn btn-secondary btn-sm" id="cartQuickAddBtn">+ Add</button>
+          </div>
+        </section>
+      </div>
+    `;
+  }
+
+  function bindPlannerEvents() {
+    document.getElementById('regenerateBtn')?.addEventListener('click', () => {
+      undoSnapshot = cloneStateForUndo();
+      state.cart = generateWeeklyCart(state, true);
+      saveState();
+      render();
+      showToast('Generated a fresh balanced weekly basket.', true);
+    });
+
+    document.getElementById('emptyGenerateBtn')?.addEventListener('click', () => {
+      state.cart = generateWeeklyCart(state, true);
+      saveState();
+      render();
+    });
+
+    document.getElementById('autoFillGapsBtn')?.addEventListener('click', () => {
+      // Lock all current cart items temporarily so auto-fill only adds missing gaps
+      const prevLocked = state.cart.map(c => c.locked);
+      state.cart.forEach(c => { c.locked = true; });
+      const filled = generateWeeklyCart(state, false);
+      filled.forEach((c, idx) => {
+        if (idx < prevLocked.length) c.locked = prevLocked[idx];
+      });
+      const added = filled.length - state.cart.length;
+      state.cart = filled;
+      saveState();
+      render();
+      showToast(added > 0 ? `Added ${added} item${added > 1 ? 's' : ''} to complete weekly balance.` : 'All weekly food-group targets are already met!', false);
+    });
+
+    document.getElementById('toggleTargetEditorBtn')?.addEventListener('click', () => {
+      state.showTargetEditor = !state.showTargetEditor;
+      saveState();
+      render();
+    });
+
+    document.querySelectorAll('[data-target-inc]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const g = btn.dataset.targetInc;
+        state.targets[g] = Math.min(8, (state.targets[g] || 0) + 1);
+        saveState();
+        render();
+      });
+    });
+
+    document.querySelectorAll('[data-target-dec]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const g = btn.dataset.targetDec;
+        state.targets[g] = Math.max(0, (state.targets[g] || 0) - 1);
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById('includeLongTermToggle')?.addEventListener('change', (e) => {
+      state.includeLongTermInBalance = e.target.checked;
+      saveState();
+      render();
+    });
+
+    document.querySelectorAll('[data-add-low]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ing = getIng(btn.dataset.addLow);
+        if (!ing || getCartEntryByIng(ing.id)) return;
+        state.cart.push({
+          id: 'cart_' + ing.id + '_' + Date.now(),
+          ingredientId: ing.id,
+          customName: '',
+          group: ing.group,
+          qty: ing.defaultQty,
+          locked: true,
+          checked: false,
+          reason: 'Restock low staple'
+        });
+        saveState();
+        render();
+        showToast(`Added ${ing.name} to weekly cart.`, false);
+      });
+    });
+
+    document.querySelectorAll('[data-cart-check]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = state.cart.find(c => c.id === btn.dataset.cartCheck);
+        if (item) {
+          item.checked = !item.checked;
+          saveState();
+          render();
+        }
+      });
+    });
+
+    document.getElementById('checkAllCartBtn')?.addEventListener('click', () => {
+      const allChecked = state.cart.every(c => c.checked);
+      state.cart.forEach(c => { c.checked = !allChecked; });
+      saveState();
+      render();
+    });
+
+    document.getElementById('clearCartBtn')?.addEventListener('click', () => {
+      if (!state.cart.length) return;
+      undoSnapshot = cloneStateForUndo();
+      state.cart = [];
+      saveState();
+      render();
+      showToast('Cleared weekly basket.', true);
+    });
+
+    document.querySelectorAll('[data-cart-lock]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = state.cart.find(c => c.id === btn.dataset.cartLock);
+        if (item) {
+          item.locked = !item.locked;
+          saveState();
+          render();
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-cart-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        undoSnapshot = cloneStateForUndo();
+        state.cart = state.cart.filter(c => c.id !== btn.dataset.cartDel);
+        saveState();
+        render();
+        showToast('Removed from weekly basket.', true);
+      });
+    });
+
+    document.querySelectorAll('[data-cart-qty]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const item = state.cart.find(c => c.id === inp.dataset.cartQty);
+        if (item) {
+          item.qty = inp.value.trim() || item.qty;
+          saveState();
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-cart-swap]').forEach(btn => {
+      btn.addEventListener('click', () => openSwapModal(btn.dataset.cartSwap));
+    });
+
+    document.querySelectorAll('[data-open-ing]').forEach(el => {
+      el.addEventListener('click', () => openIngredientDrawer(el.dataset.openIng));
+    });
+
+    // Quick add to cart
+    const addQuickCart = () => {
+      const nameInput = document.getElementById('cartQuickSearch');
+      const qtyInput = document.getElementById('cartQuickQty');
+      const grpInput = document.getElementById('cartQuickGroup');
+      const raw = nameInput.value.trim();
+      if (!raw) return;
+
+      const match = state.ingredients.find(i => i.name.toLowerCase() === raw.toLowerCase());
+      if (match) {
+        if (getCartEntryByIng(match.id)) {
+          showToast(`${match.name} is already in your weekly basket.`);
+          return;
+        }
+        state.cart.push({
+          id: 'cart_' + match.id + '_' + Date.now(),
+          ingredientId: match.id,
+          customName: '',
+          group: match.group,
+          qty: qtyInput.value.trim() || match.defaultQty,
+          locked: true,
+          checked: false,
+          reason: 'Manually added'
+        });
+      } else {
+        state.cart.push({
+          id: 'cart_custom_' + Date.now(),
+          ingredientId: null,
+          customName: raw,
+          group: grpInput.value,
+          qty: qtyInput.value.trim() || '1',
+          locked: true,
+          checked: false,
+          reason: 'Custom item'
+        });
+      }
+      saveState();
+      render();
+      showToast(`Added "${raw}" to weekly basket.`);
+    };
+
+    document.getElementById('cartQuickAddBtn')?.addEventListener('click', addQuickCart);
+    document.getElementById('cartQuickSearch')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addQuickCart();
+    });
+
+    // Finish Shopping → Restock My Pantry
+    document.getElementById('finishShoppingBtn')?.addEventListener('click', () => {
+      if (!state.cart.length) return;
+      undoSnapshot = cloneStateForUndo();
+      const anyChecked = state.cart.some(c => c.checked);
+      const toStock = anyChecked ? state.cart.filter(c => c.checked) : [...state.cart];
+      const remaining = anyChecked ? state.cart.filter(c => !c.checked) : [];
+
+      const boughtIngIds = [];
+      let stockedCount = 0;
+
+      toStock.forEach(item => {
+        if (!item.ingredientId) {
+          stockedCount++;
+          return;
+        }
+        const ing = getIng(item.ingredientId);
+        if (!ing) return;
+        boughtIngIds.push(ing.id);
+        const existing = getPantryEntry(ing.id);
+        if (existing) {
+          existing.qty = item.qty || existing.qty;
+          existing.status = 'in_stock';
+          existing.addedDate = todayISO();
+          existing.prepped = false;
+        } else {
+          state.pantry.push({
+            ingredientId: ing.id,
+            tier: ing.storage,
+            qty: item.qty || ing.defaultQty,
+            status: 'in_stock',
+            addedDate: todayISO(),
+            prepped: false
+          });
+        }
+        stockedCount++;
+      });
+
+      if (boughtIngIds.length >= 3) {
+        state.lastWeekIds = boughtIngIds;
+      }
+      state.cart = remaining;
+      saveState();
+      render();
+      showToast(`Stocked ${stockedCount} item${stockedCount > 1 ? 's' : ''} into My Pantry! Ready for Prep Mode.`, true);
+    });
+  }
+
+  // Swap Modal
+  function openSwapModal(cartItemId) {
+    const cartItem = state.cart.find(c => c.id === cartItemId);
+    if (!cartItem || !cartItem.ingredientId) return;
+    const currentIng = getIng(cartItem.ingredientId);
+    if (!currentIng) return;
+
+    const inCartIds = new Set(state.cart.filter(c => c.ingredientId).map(c => c.ingredientId));
+    const lastWeekSet = new Set(state.lastWeekIds || []);
+    const candidates = state.ingredients
+      .filter(i => i.group === currentIng.group && i.id !== currentIng.id && !inCartIds.has(i.id))
+      .sort((a, b) => {
+        const aPantry = getPantryEntry(a.id) ? 1 : 0;
+        const bPantry = getPantryEntry(b.id) ? 1 : 0;
+        if (aPantry !== bPantry) return aPantry - bPantry;
+        const aLast = lastWeekSet.has(a.id) ? 1 : 0;
+        const bLast = lastWeekSet.has(b.id) ? 1 : 0;
+        return aLast - bLast;
+      });
+
+    const modal = document.getElementById('modalContent');
+    modal.innerHTML = `
+      <div class="drawer-head">
+        <div>
+          <h3 style="margin:0;font-size:16px">Swap ${escapeHtml(currentIng.name)}</h3>
+          <div class="muted" style="font-size:12px">Pick another ${escapeHtml(GROUP_MAP[currentIng.group]?.label || '')} option</div>
+        </div>
+        <button class="icon-btn" id="closeModalBtn">✕</button>
+      </div>
+      <div class="swap-list">
+        ${candidates.length === 0 ? `<div class="empty-state"><p>All other items in this group are already in your basket.</p></div>` : candidates.map(c => {
+          const p = getPantryEntry(c.id);
+          const isNew = !lastWeekSet.has(c.id);
+          const prep = c.prepMethods[0];
+          return `
+            <button class="swap-option" data-pick-swap="${c.id}">
+              <div>
+                <div class="flex-row" style="gap:7px">
+                  <span class="color-dot c-${c.color}"></span>
+                  <strong>${escapeHtml(c.name)}</strong>
+                  ${isNew ? `<span class="badge badge-green">New</span>` : `<span class="badge badge-neutral">Last wk</span>`}
+                  ${p ? `<span class="badge badge-teal">In Pantry</span>` : ''}
+                </div>
+                <div class="muted" style="font-size:12px;margin-top:3px">
+                  ${escapeHtml(c.subType)} · ${escapeHtml(c.defaultQty)} ${prep ? `· ${escapeHtml(prep.label)} (${escapeHtml(prep.time)})` : ''}
+                </div>
+              </div>
+              <span style="font-weight:700;color:var(--primary);font-size:12.5px">Select →</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    document.getElementById('modalOverlay').classList.add('open');
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    modal.querySelectorAll('[data-pick-swap]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextIng = getIng(btn.dataset.pickSwap);
+        if (nextIng) {
+          cartItem.ingredientId = nextIng.id;
+          cartItem.qty = nextIng.defaultQty;
+          cartItem.reason = 'Swapped by you';
+          cartItem.locked = true;
+          saveState();
+          closeModal();
+          render();
+          showToast(`Swapped to ${nextIng.name} (locked).`);
+        }
+      });
+    });
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  // =========================================================================
+  // VIEW 2: MY PANTRY (Weekly Fresh vs. Long-Term Staples)
+  // =========================================================================
+  function renderPantry() {
+    const weeklyItems = state.pantry.filter(p => p.tier === 'weekly');
+    const longTermItems = state.pantry.filter(p => p.tier === 'long_term');
+    const useFirstCount = weeklyItems.filter(p => p.status === 'use_first').length;
+    const lowCount = longTermItems.filter(p => p.status === 'low').length;
+    const preppedCount = state.pantry.filter(p => p.prepped).length;
+
+    const filterFn = (p) => {
+      const ing = getIng(p.ingredientId);
+      if (!ing) return false;
+      if (state.pantryFilterGroup !== 'all' && ing.group !== state.pantryFilterGroup) return false;
+      if (state.pantrySearch) {
+        const q = state.pantrySearch.toLowerCase();
+        if (!ing.name.toLowerCase().includes(q) && !ing.subType.toLowerCase().includes(q)) return false;
+      }
+      return true;
+    };
+
+    const filteredWeekly = weeklyItems
+      .filter(filterFn)
+      .sort((a, b) => (b.status === 'use_first' ? 1 : 0) - (a.status === 'use_first' ? 1 : 0));
+
+    const filteredLongTerm = longTermItems
+      .filter(filterFn)
+      .sort((a, b) => (b.status === 'low' ? 1 : 0) - (a.status === 'low' ? 1 : 0));
+
+    const showWeekly = state.pantryFilterTier === 'all' || state.pantryFilterTier === 'weekly';
+    const showLongTerm = state.pantryFilterTier === 'all' || state.pantryFilterTier === 'long_term';
+
+    const renderPantryList = (items, tier) => {
+      if (!items.length) {
+        return `<div class="empty-state" style="padding:26px 16px"><p style="margin:0">No items in ${tier === 'weekly' ? 'Weekly Fresh' : 'Long-Term Staples'} match this filter.</p></div>`;
+      }
+      return items.map(p => {
+        const ing = getIng(p.ingredientId);
+        if (!ing) return '';
+        const inCart = !!getCartEntryByIng(ing.id);
+        const primaryPrep = ing.prepMethods[0];
+        return `
+          <div class="pantry-item">
+            <div class="pantry-item-main" data-open-ing="${ing.id}">
+              <div class="flex-row" style="gap:7px">
+                <span class="color-dot c-${ing.color}"></span>
+                <strong style="font-size:13.5px">${escapeHtml(ing.name)}</strong>
+                ${p.status === 'use_first' ? `<span class="badge badge-warn">Use First</span>` : ''}
+                ${p.status === 'low' ? `<span class="badge badge-warn">Running Low</span>` : ''}
+                ${p.prepped ? `<span class="badge badge-green">Prepped ✓</span>` : ''}
+              </div>
+              <div class="muted" style="font-size:12px;margin-top:3px">
+                ${escapeHtml(GROUP_MAP[ing.group]?.short || ing.group)} · ${escapeHtml(p.qty)}
+                ${primaryPrep && ing.group !== 'seasoning' ? ` · ${escapeHtml(primaryPrep.label)} (${escapeHtml(primaryPrep.time)})` : ''}
+              </div>
+            </div>
+            <div class="flex-row" style="gap:5px;flex-shrink:0">
+              ${tier === 'weekly' ? `
+                <button class="btn btn-xs ${p.status === 'use_first' ? 'btn-warn-soft' : 'btn-ghost'}" data-pantry-status="${ing.id}" title="Flag to use first">
+                  ${p.status === 'use_first' ? 'Use First' : 'Flag'}
+                </button>
+              ` : `
+                <button class="btn btn-xs ${p.status === 'low' ? 'btn-warn-soft' : 'btn-ghost'}" data-pantry-status="${ing.id}" title="Mark as running low">
+                  ${p.status === 'low' ? 'Low' : 'Mark Low'}
+                </button>
+                <button class="btn btn-xs ${inCart ? 'btn-soft' : 'btn-secondary'}" data-pantry-tocart="${ing.id}">
+                  ${inCart ? 'In Cart ✓' : '+ Cart'}
+                </button>
+              `}
+              <button class="btn btn-ghost btn-xs" data-pantry-used="${ing.id}" title="Mark as used up">Used Up</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    return `
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">My Pantry</h1>
+          <p class="page-desc">Your live kitchen stock — Weekly Fresh perishables separated from Long-Term Staples.</p>
+        </div>
+        <div class="flex-row">
+          <button class="btn btn-primary" id="goToPrepFromPantryBtn">Start Meal Prep →</button>
+        </div>
+      </div>
+
+      <div class="pantry-stats">
+        <div class="stat-card">
+          <div class="stat-label">Weekly Fresh</div>
+          <div class="stat-num" style="color:var(--primary)">${weeklyItems.length}</div>
+          <div class="stat-sub">${useFirstCount > 0 ? `${useFirstCount} flagged Use First` : 'All fresh'}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Long-Term Staples</div>
+          <div class="stat-num" style="color:var(--pantry)">${longTermItems.length}</div>
+          <div class="stat-sub">${lowCount > 0 ? `${lowCount} running low` : 'Well stocked'}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Batch Prepped</div>
+          <div class="stat-num">${preppedCount}</div>
+          <div class="stat-sub">Ready to mix &amp; match</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Food Groups Covered</div>
+          <div class="stat-num">${FOOD_GROUPS.filter(g => g.balance && state.pantry.some(p => getIng(p.ingredientId)?.group === g.id && p.status !== 'low')).length}/6</div>
+          <div class="stat-sub">Currently in kitchen</div>
+        </div>
+      </div>
+
+      <!-- Quick Add to Pantry -->
+      <div class="card card-pad-sm" style="margin-bottom:16px">
+        <div class="flex-row" style="gap:8px">
+          <strong style="font-size:12.5px;white-space:nowrap">Quick Stock:</strong>
+          <select class="select select-sm" id="pantryAddSelect" style="flex:1;min-width:200px">
+            <option value="">Choose ingredient to add to My Pantry...</option>
+            ${state.ingredients
+              .filter(i => !getPantryEntry(i.id))
+              .sort((a, b) => a.name.localeCompare(b.name))
+              .map(i => `<option value="${i.id}">${escapeHtml(i.name)} (${i.storage === 'weekly' ? 'Weekly Fresh' : 'Long-Term'})</option>`)
+              .join('')}
+          </select>
+          <input class="input input-sm" id="pantryAddQty" placeholder="Qty (default)" style="width:120px" />
+          <select class="select select-sm" id="pantryAddTier">
+            <option value="auto">Auto Tier</option>
+            <option value="weekly">Weekly Fresh</option>
+            <option value="long_term">Long-Term Staple</option>
+          </select>
+          <button class="btn btn-primary btn-sm" id="pantryQuickAddBtn">+ Add to Pantry</button>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="db-toolbar">
+        <div class="pill-bar">
+          <button class="pill ${state.pantryFilterTier === 'all' ? 'active' : ''}" data-ptier="all">All <span class="pill-num">${state.pantry.length}</span></button>
+          <button class="pill ${state.pantryFilterTier === 'weekly' ? 'active' : ''}" data-ptier="weekly">Weekly Fresh <span class="pill-num">${weeklyItems.length}</span></button>
+          <button class="pill ${state.pantryFilterTier === 'long_term' ? 'active' : ''}" data-ptier="long_term">Long-Term Staples <span class="pill-num">${longTermItems.length}</span></button>
+        </div>
+        <div class="flex-row">
+          <select class="select select-sm" id="pantryGroupFilter">
+            <option value="all">All Food Groups</option>
+            ${FOOD_GROUPS.map(g => `<option value="${g.id}" ${state.pantryFilterGroup === g.id ? 'selected' : ''}>${g.label}</option>`).join('')}
+          </select>
+          <input class="input input-sm" id="pantrySearchInput" placeholder="Search pantry..." value="${escapeHtml(state.pantrySearch)}" style="width:180px" />
+        </div>
+      </div>
+
+      <div class="${showWeekly && showLongTerm ? 'pantry-tiers' : 'pantry-tier-single'}">
+        ${showWeekly ? `
+          <section class="card">
+            <div class="cart-header">
+              <div>
+                <h2 class="section-title">Weekly Fresh <span class="badge badge-green">${filteredWeekly.length}</span></h2>
+                <div class="muted" style="font-size:12px">Perishables bought for this week's meal prep</div>
+              </div>
+            </div>
+            <div>${renderPantryList(filteredWeekly, 'weekly')}</div>
+          </section>
+        ` : ''}
+
+        ${showLongTerm ? `
+          <section class="card">
+            <div class="cart-header">
+              <div>
+                <h2 class="section-title">Long-Term Staples <span class="badge badge-teal">${filteredLongTerm.length}</span></h2>
+                <div class="muted" style="font-size:12px">Grains, legumes, oils, nuts, sauces &amp; spices</div>
+              </div>
+            </div>
+            <div>${renderPantryList(filteredLongTerm, 'long_term')}</div>
+          </section>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  function bindPantryEvents() {
+    document.getElementById('goToPrepFromPantryBtn')?.addEventListener('click', () => {
+      state.activeTab = 'prep';
+      saveState();
+      render();
+    });
+
+    document.getElementById('pantryQuickAddBtn')?.addEventListener('click', () => {
+      const sel = document.getElementById('pantryAddSelect');
+      const qty = document.getElementById('pantryAddQty').value.trim();
+      const tierChoice = document.getElementById('pantryAddTier').value;
+      const ing = getIng(sel.value);
+      if (!ing) return;
+
+      state.pantry.push({
+        ingredientId: ing.id,
+        tier: tierChoice === 'auto' ? ing.storage : tierChoice,
+        qty: qty || ing.defaultQty,
+        status: 'in_stock',
+        addedDate: todayISO(),
+        prepped: false
+      });
+      saveState();
+      render();
+      showToast(`Added ${ing.name} to My Pantry.`);
+    });
+
+    document.querySelectorAll('[data-ptier]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.pantryFilterTier = btn.dataset.ptier;
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById('pantryGroupFilter')?.addEventListener('change', (e) => {
+      state.pantryFilterGroup = e.target.value;
+      saveState();
+      render();
+    });
+
+    document.getElementById('pantrySearchInput')?.addEventListener('input', (e) => {
+      state.pantrySearch = e.target.value;
+      render();
+      const el = document.getElementById('pantrySearchInput');
+      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    });
+
+    document.querySelectorAll('[data-pantry-status]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = getPantryEntry(btn.dataset.pantryStatus);
+        if (!p) return;
+        if (p.tier === 'weekly') {
+          p.status = p.status === 'use_first' ? 'in_stock' : 'use_first';
+        } else {
+          p.status = p.status === 'low' ? 'in_stock' : 'low';
+        }
+        saveState();
+        render();
+      });
+    });
+
+    document.querySelectorAll('[data-pantry-tocart]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ing = getIng(btn.dataset.pantryTocart);
+        if (!ing) return;
+        const existing = getCartEntryByIng(ing.id);
+        if (existing) {
+          state.cart = state.cart.filter(c => c.id !== existing.id);
+          showToast(`Removed ${ing.name} from weekly cart.`);
+        } else {
+          state.cart.push({
+            id: 'cart_' + ing.id + '_' + Date.now(),
+            ingredientId: ing.id,
+            customName: '',
+            group: ing.group,
+            qty: ing.defaultQty,
+            locked: true,
+            checked: false,
+            reason: 'Restock staple'
+          });
+          showToast(`Queued ${ing.name} in Weekly Planner.`);
+        }
+        saveState();
+        render();
+      });
+    });
+
+    document.querySelectorAll('[data-pantry-used]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.pantryUsed;
+        const ing = getIng(id);
+        undoSnapshot = cloneStateForUndo();
+        state.pantry = state.pantry.filter(p => p.ingredientId !== id);
+        state.prep.selectedIds = state.prep.selectedIds.filter(x => x !== id);
+        state.prep.completedIds = state.prep.completedIds.filter(x => x !== id);
+        saveState();
+        render();
+        showToast(`Marked ${ing?.name || 'item'} as used up.`, true);
+      });
+    });
+
+    document.querySelectorAll('[data-open-ing]').forEach(el => {
+      el.addEventListener('click', () => openIngredientDrawer(el.dataset.openIng));
+    });
+  }
+
+  // =========================================================================
+  // VIEW 3: PREP MODE (Very Simple Individual Ingredient Cooking Guides)
+  // =========================================================================
+  function renderPrepMode() {
+    // Available cookable/preppable pantry items (exclude pure seasonings)
+    const pantryCookable = state.pantry
+      .map(p => ({ pantry: p, ing: getIng(p.ingredientId) }))
+      .filter(x => x.ing && x.ing.group !== 'seasoning' && x.ing.prepMethods.length > 0);
+
+    const weeklyAvail = pantryCookable.filter(x => x.pantry.tier === 'weekly');
+    const longTermAvail = pantryCookable.filter(x => x.pantry.tier === 'long_term');
+
+    // Keep only selected IDs that are still in pantry
+    const validSelected = state.prep.selectedIds.filter(id => pantryCookable.some(x => x.ing.id === id));
+    const selectedSet = new Set(validSelected);
+    const completedSet = new Set(state.prep.completedIds.filter(id => selectedSet.has(id)));
+
+    // Group selected ingredients by their chosen cooking method group
+    const grouped = {};
+    METHOD_GROUPS.forEach(mg => { grouped[mg.id] = []; });
+
+    validSelected.forEach(id => {
+      const entry = pantryCookable.find(x => x.ing.id === id);
+      if (!entry) return;
+      const mIdx = Math.min(state.prep.chosenMethod[id] || 0, entry.ing.prepMethods.length - 1);
+      const method = entry.ing.prepMethods[mIdx];
+      grouped[method.methodGroup].push({ ...entry, methodIdx: mIdx, method });
+    });
+
+    // Shared oven temp hint
+    const ovenTemps = Array.from(new Set(grouped.oven.map(x => x.method.temp)));
+
+    // Simple Mix-and-Match overview from selected items
+    const mixProteins = validSelected.map(getIng).filter(i => i?.group === 'protein');
+    const mixGrains   = validSelected.map(getIng).filter(i => i?.group === 'grain');
+    const mixVeggies  = validSelected.map(getIng).filter(i => i?.group === 'leafy' || i?.group === 'veg');
+    const mixExtras   = state.pantry
+      .map(p => getIng(p.ingredientId))
+      .filter(i => i && (i.group === 'fat' || i.group === 'seasoning'));
+
+    return `
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Simple Meal Prep Mode</h1>
+          <p class="page-desc">Pick ingredients from My Pantry (Weekly Fresh + Long-Term Staples) to see simple solo cooking steps grouped by method.</p>
+        </div>
+        <div class="flex-row">
+          ${validSelected.length ? `<span class="badge badge-green" style="padding:6px 12px;font-size:12.5px">${completedSet.size}/${validSelected.length} Prepped</span>` : ''}
+          <button class="btn btn-secondary btn-sm" id="prepSelectWeeklyBtn">Select Weekly Fresh</button>
+          <button class="btn btn-soft btn-sm" id="prepBalancedBatchBtn">✦ Balanced Batch</button>
+          <button class="btn btn-ghost btn-sm" id="prepClearBtn">Clear</button>
+        </div>
+      </div>
+
+      <!-- Step 1: Pick Ingredients from My Pantry -->
+      <section class="card card-pad">
+        <div class="flex-between">
+          <h2 class="section-title">1. Choose What You're Prepping Today</h2>
+          <span class="muted" style="font-size:12px">Click any stocked item to toggle it onto your prep board</span>
+        </div>
+
+        ${pantryCookable.length === 0 ? `
+          <div class="empty-state" style="padding:20px">
+            <p>Your pantry has no items yet. Stock groceries from Weekly Planner or add items in My Pantry.</p>
+          </div>
+        ` : `
+          <div style="margin-top:12px">
+            <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted)">Weekly Fresh (${weeklyAvail.length})</div>
+            <div class="prep-picker-grid">
+              ${weeklyAvail.length ? weeklyAvail.map(({ pantry, ing }) => {
+                const isSel = selectedSet.has(ing.id);
+                const isDone = completedSet.has(ing.id);
+                return `
+                  <button class="prep-chip ${isSel ? 'selected' : ''} ${pantry.prepped && !isSel ? 'prepped-chip' : ''}" data-prep-toggle="${ing.id}">
+                    <span class="color-dot c-${ing.color}"></span>
+                    ${escapeHtml(ing.name)}
+                    <span class="muted-chip">${escapeHtml(pantry.qty)}</span>
+                    ${pantry.status === 'use_first' ? `<span class="badge badge-warn" style="padding:1px 6px;font-size:10px">Use 1st</span>` : ''}
+                    ${isDone ? `<span>✓</span>` : ''}
+                  </button>
+                `;
+              }).join('') : `<span class="muted" style="font-size:12.5px">No weekly fresh items stocked yet — finish shopping in Weekly Planner!</span>`}
+            </div>
+          </div>
+
+          <div style="margin-top:14px">
+            <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted)">Long-Term Staples (${longTermAvail.length})</div>
+            <div class="prep-picker-grid">
+              ${longTermAvail.map(({ pantry, ing }) => {
+                const isSel = selectedSet.has(ing.id);
+                const isDone = completedSet.has(ing.id);
+                return `
+                  <button class="prep-chip ${isSel ? 'selected' : ''} ${pantry.prepped && !isSel ? 'prepped-chip' : ''}" data-prep-toggle="${ing.id}">
+                    <span class="color-dot c-${ing.color}"></span>
+                    ${escapeHtml(ing.name)}
+                    <span class="muted-chip">${escapeHtml(pantry.qty)}</span>
+                    ${isDone ? `<span>✓</span>` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `}
+      </section>
+
+      <!-- Step 2: Simple Solo Cooking Board Grouped by Method -->
+      ${validSelected.length === 0 ? `
+        <div class="card empty-state" style="margin-top:18px">
+          <h4>Pick ingredients above to build your prep sheet</h4>
+          <p>Each ingredient gets a dead-simple solo cooking card — temp, time, minimal seasoning, and fridge life — grouped so you can cook trays &amp; pots in parallel.</p>
+          <button class="btn btn-primary" id="prepBalancedBatchEmptyBtn">✦ Pick a Balanced Batch from My Pantry</button>
+        </div>
+      ` : `
+        <div class="prep-groups">
+          ${METHOD_GROUPS.filter(mg => grouped[mg.id].length > 0).map(mg => `
+            <section class="prep-group-card">
+              <div class="prep-group-head ${mg.headClass}">
+                <div>
+                  <div style="font-weight:700;font-size:14.5px">${mg.label}</div>
+                  <div class="muted" style="font-size:12px">${mg.desc}</div>
+                </div>
+                <div class="flex-row" style="gap:6px">
+                  ${mg.id === 'oven' && ovenTemps.length ? `<span class="badge badge-oven">${escapeHtml(ovenTemps.join(' / '))}</span>` : ''}
+                  <span class="badge ${mg.badge}">${grouped[mg.id].length}</span>
+                </div>
+              </div>
+              <div>
+                ${grouped[mg.id].map(({ pantry, ing, methodIdx, method }) => {
+                  const isDone = completedSet.has(ing.id);
+                  return `
+                    <article class="prep-card ${isDone ? 'done' : ''}">
+                      <div class="prep-card-top">
+                        <div>
+                          <div class="flex-row" style="gap:7px">
+                            <span class="color-dot c-${ing.color}"></span>
+                            <strong style="font-size:14.5px;cursor:pointer" data-open-ing="${ing.id}">${escapeHtml(ing.name)}</strong>
+                            <span class="muted" style="font-size:12px">${escapeHtml(pantry.qty)}</span>
+                          </div>
+                          <div class="flex-row" style="gap:6px;margin-top:5px">
+                            <span class="badge ${mg.badge}">${escapeHtml(method.temp)} · ${escapeHtml(method.time)}</span>
+                            <span class="badge badge-neutral">Keeps ${method.keepsDays}d in fridge</span>
+                          </div>
+                        </div>
+                        <button class="btn btn-xs ${isDone ? 'btn-soft' : 'btn-secondary'}" data-prep-done="${ing.id}">
+                          ${isDone ? '✓ Prepped' : 'Mark Prepped'}
+                        </button>
+                      </div>
+
+                      ${ing.prepMethods.length > 1 ? `
+                        <div class="method-switcher">
+                          ${ing.prepMethods.map((m, idx) => `
+                            <button class="method-pill ${idx === methodIdx ? 'active' : ''}" data-switch-method="${ing.id}:${idx}">
+                              ${escapeHtml(m.label)}
+                            </button>
+                          `).join('')}
+                        </div>
+                      ` : ''}
+
+                      <div class="prep-seasoning">
+                        <strong>Seasoning:</strong> ${escapeHtml(method.seasoning)}
+                      </div>
+
+                      <ol class="prep-steps">
+                        ${method.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+                      </ol>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+          `).join('')}
+        </div>
+
+        <!-- Mix & Match Formula Strip -->
+        <section class="mix-strip">
+          <div class="flex-between">
+            <h3 class="section-title">Mix &amp; Match All Week</h3>
+            <span class="muted" style="font-size:12px">No complex recipes — combine 1 Protein + 1 Grain/Carb + 2 Veggies + 1 Finishing Flavor</span>
+          </div>
+          <div class="mix-formula">
+            <div class="mix-col">
+              <div class="mix-col-title">1. Pick a Protein</div>
+              <div class="mix-items">${mixProteins.length ? mixProteins.map(i => escapeHtml(i.name)).join('<br/>') : '<span class="faint">Select a protein above</span>'}</div>
+            </div>
+            <div class="mix-col">
+              <div class="mix-col-title">2. Pick a Base</div>
+              <div class="mix-items">${mixGrains.length ? mixGrains.map(i => escapeHtml(i.name)).join('<br/>') : '<span class="faint">Select a grain/starch above</span>'}</div>
+            </div>
+            <div class="mix-col">
+              <div class="mix-col-title">3. Add 1–2 Veggies</div>
+              <div class="mix-items">${mixVeggies.length ? mixVeggies.map(i => escapeHtml(i.name)).join('<br/>') : '<span class="faint">Select veggies above</span>'}</div>
+            </div>
+            <div class="mix-col">
+              <div class="mix-col-title">4. Finish From Pantry</div>
+              <div class="mix-items">${mixExtras.length ? mixExtras.slice(0, 6).map(i => escapeHtml(i.name)).join(', ') : '<span class="faint">Olive oil, lemon, soy sauce</span>'}</div>
+            </div>
+          </div>
+        </section>
+      `}
+    `;
+  }
+
+  function selectBalancedBatchFromPantry() {
+    const avail = state.pantry
+      .map(p => ({ p, ing: getIng(p.ingredientId) }))
+      .filter(x => x.ing && x.ing.group !== 'seasoning' && x.ing.prepMethods.length > 0);
+    const picks = [];
+    const pickFrom = (grp, limit) => {
+      avail
+        .filter(x => x.ing.group === grp)
+        .sort((a, b) => (b.p.status === 'use_first' ? 1 : 0) - (a.p.status === 'use_first' ? 1 : 0))
+        .slice(0, limit)
+        .forEach(x => picks.push(x.ing.id));
+    };
+    pickFrom('protein', 2);
+    pickFrom('leafy', 2);
+    pickFrom('veg', 2);
+    pickFrom('grain', 1);
+    state.prep.selectedIds = picks;
+    saveState();
+    render();
+    showToast(`Selected ${picks.length} balanced items from My Pantry.`);
+  }
+
+  function bindPrepEvents() {
+    document.getElementById('prepSelectWeeklyBtn')?.addEventListener('click', () => {
+      const ids = state.pantry
+        .filter(p => p.tier === 'weekly' && getIng(p.ingredientId)?.group !== 'seasoning')
+        .map(p => p.ingredientId);
+      state.prep.selectedIds = ids;
+      saveState();
+      render();
+    });
+
+    document.getElementById('prepBalancedBatchBtn')?.addEventListener('click', selectBalancedBatchFromPantry);
+    document.getElementById('prepBalancedBatchEmptyBtn')?.addEventListener('click', selectBalancedBatchFromPantry);
+
+    document.getElementById('prepClearBtn')?.addEventListener('click', () => {
+      state.prep.selectedIds = [];
+      state.prep.completedIds = [];
+      saveState();
+      render();
+    });
+
+    document.querySelectorAll('[data-prep-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.prepToggle;
+        if (state.prep.selectedIds.includes(id)) {
+          state.prep.selectedIds = state.prep.selectedIds.filter(x => x !== id);
+        } else {
+          state.prep.selectedIds.push(id);
+        }
+        saveState();
+        render();
+      });
+    });
+
+    document.querySelectorAll('[data-switch-method]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [id, idxStr] = btn.dataset.switchMethod.split(':');
+        state.prep.chosenMethod[id] = Number(idxStr);
+        saveState();
+        render();
+      });
+    });
+
+    document.querySelectorAll('[data-prep-done]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.prepDone;
+        const p = getPantryEntry(id);
+        if (state.prep.completedIds.includes(id)) {
+          state.prep.completedIds = state.prep.completedIds.filter(x => x !== id);
+          if (p) { p.prepped = false; p.preppedDate = null; }
+        } else {
+          state.prep.completedIds.push(id);
+          if (p) { p.prepped = true; p.preppedDate = todayISO(); }
+        }
+        saveState();
+        render();
+      });
+    });
+
+    document.querySelectorAll('[data-open-ing]').forEach(el => {
+      el.addEventListener('click', () => openIngredientDrawer(el.dataset.openIng));
+    });
+  }
+
+  // =========================================================================
+  // VIEW 4: INGREDIENT DATABASE
+  // =========================================================================
+  function renderDatabase() {
+    const filtered = state.ingredients.filter(ing => {
+      if (state.dbFilterGroup !== 'all' && ing.group !== state.dbFilterGroup) return false;
+      if (state.dbFilterStorage !== 'all' && ing.storage !== state.dbFilterStorage) return false;
+      if (state.dbSearch) {
+        const q = state.dbSearch.toLowerCase();
+        if (!ing.name.toLowerCase().includes(q) && !ing.subType.toLowerCase().includes(q)) return false;
+      }
+      return true;
+    });
+
+    return `
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Ingredient Database</h1>
+          <p class="page-desc">Your reference library of ingredients and simple solo cooking guides. Click any row to edit.</p>
+        </div>
+        <div class="flex-row">
+          <button class="btn btn-primary" id="addIngredientBtn">+ Add Ingredient</button>
+        </div>
+      </div>
+
+      <div class="db-toolbar">
+        <div class="pill-bar">
+          <button class="pill ${state.dbFilterGroup === 'all' ? 'active' : ''}" data-db-group="all">
+            All <span class="pill-num">${state.ingredients.length}</span>
+          </button>
+          ${FOOD_GROUPS.map(g => {
+            const cnt = state.ingredients.filter(i => i.group === g.id).length;
+            return `
+              <button class="pill ${state.dbFilterGroup === g.id ? 'active' : ''}" data-db-group="${g.id}">
+                ${g.short} <span class="pill-num">${cnt}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <div class="flex-row">
+          <select class="select select-sm" id="dbStorageFilter">
+            <option value="all" ${state.dbFilterStorage === 'all' ? 'selected' : ''}>All Storage</option>
+            <option value="weekly" ${state.dbFilterStorage === 'weekly' ? 'selected' : ''}>Weekly Fresh</option>
+            <option value="long_term" ${state.dbFilterStorage === 'long_term' ? 'selected' : ''}>Long-Term Staple</option>
+          </select>
+          <input class="input input-sm" id="dbSearchInput" placeholder="Search ingredients..." value="${escapeHtml(state.dbSearch)}" style="width:200px" />
+        </div>
+      </div>
+
+      <section class="card table-wrap">
+        <table class="db-table">
+          <thead>
+            <tr>
+              <th>Ingredient</th>
+              <th>Food Group</th>
+              <th>Storage</th>
+              <th>Default Buy</th>
+              <th>Simple Solo Cooking Guide</th>
+              <th style="text-align:right">Quick Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.length === 0 ? `
+              <tr><td colspan="6"><div class="empty-state"><p>No ingredients match your filters.</p></div></td></tr>
+            ` : filtered.map(ing => {
+              const inPantry = !!getPantryEntry(ing.id);
+              const inCart = !!getCartEntryByIng(ing.id);
+              const primary = ing.prepMethods[0];
+              const mg = primary ? METHOD_MAP[primary.methodGroup] : null;
+              return `
+                <tr data-db-row="${ing.id}">
+                  <td>
+                    <div class="flex-row" style="gap:8px">
+                      <span class="color-dot c-${ing.color}"></span>
+                      <div>
+                        <strong>${escapeHtml(ing.name)}</strong>
+                        <div class="muted" style="font-size:11.5px">${escapeHtml(ing.subType)}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge badge-neutral">${escapeHtml(GROUP_MAP[ing.group]?.short || ing.group)}</span></td>
+                  <td>
+                    <span class="badge ${ing.storage === 'weekly' ? 'badge-green' : 'badge-teal'}">
+                      ${ing.storage === 'weekly' ? 'Weekly Fresh' : 'Long-Term'}
+                    </span>
+                  </td>
+                  <td><strong>${escapeHtml(ing.defaultQty)}</strong></td>
+                  <td>
+                    ${primary ? `
+                      <div class="flex-row" style="gap:6px">
+                        <span class="badge ${mg?.badge || 'badge-neutral'}">${escapeHtml(primary.label)}</span>
+                        <span class="muted" style="font-size:12px">${escapeHtml(primary.temp)} · ${escapeHtml(primary.time)}</span>
+                        ${ing.prepMethods.length > 1 ? `<span class="faint" style="font-size:11px">+${ing.prepMethods.length - 1}</span>` : ''}
+                      </div>
+                    ` : `<span class="faint">None</span>`}
+                  </td>
+                  <td style="text-align:right;white-space:nowrap" data-stop-row>
+                    <button class="btn btn-xs ${inPantry ? 'btn-soft' : 'btn-secondary'}" data-db-pantry="${ing.id}">
+                      ${inPantry ? 'In Pantry ✓' : '+ Pantry'}
+                    </button>
+                    <button class="btn btn-xs ${inCart ? 'btn-soft' : 'btn-secondary'}" data-db-cart="${ing.id}" style="margin-left:4px">
+                      ${inCart ? 'In Cart ✓' : '+ Cart'}
+                    </button>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </section>
+    `;
+  }
+
+  function bindDatabaseEvents() {
+    document.getElementById('addIngredientBtn')?.addEventListener('click', () => openIngredientDrawer(null));
+
+    document.querySelectorAll('[data-db-group]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.dbFilterGroup = btn.dataset.dbGroup;
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById('dbStorageFilter')?.addEventListener('change', (e) => {
+      state.dbFilterStorage = e.target.value;
+      saveState();
+      render();
+    });
+
+    document.getElementById('dbSearchInput')?.addEventListener('input', (e) => {
+      state.dbSearch = e.target.value;
+      render();
+      const el = document.getElementById('dbSearchInput');
+      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    });
+
+    document.querySelectorAll('[data-db-row]').forEach(row => {
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('[data-stop-row]')) return;
+        openIngredientDrawer(row.dataset.dbRow);
+      });
+    });
+
+    document.querySelectorAll('[data-db-pantry]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ing = getIng(btn.dataset.dbPantry);
+        if (!ing) return;
+        if (getPantryEntry(ing.id)) {
+          state.pantry = state.pantry.filter(p => p.ingredientId !== ing.id);
+          showToast(`Removed ${ing.name} from My Pantry.`);
+        } else {
+          state.pantry.push({
+            ingredientId: ing.id,
+            tier: ing.storage,
+            qty: ing.defaultQty,
+            status: 'in_stock',
+            addedDate: todayISO(),
+            prepped: false
+          });
+          showToast(`Added ${ing.name} to My Pantry.`);
+        }
+        saveState();
+        render();
+      });
+    });
+
+    document.querySelectorAll('[data-db-cart]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ing = getIng(btn.dataset.dbCart);
+        if (!ing) return;
+        const existing = getCartEntryByIng(ing.id);
+        if (existing) {
+          state.cart = state.cart.filter(c => c.id !== existing.id);
+          showToast(`Removed ${ing.name} from Weekly Cart.`);
+        } else {
+          state.cart.push({
+            id: 'cart_' + ing.id + '_' + Date.now(),
+            ingredientId: ing.id,
+            customName: '',
+            group: ing.group,
+            qty: ing.defaultQty,
+            locked: true,
+            checked: false,
+            reason: 'Added from Database'
+          });
+          showToast(`Added ${ing.name} to Weekly Cart.`);
+        }
+        saveState();
+        render();
+      });
+    });
+  }
+
+  // =========================================================================
+  // SLIDE-OVER DRAWER: Ingredient & Solo Cooking Guide Editor
+  // =========================================================================
+  let editingIng = null;
+
+  function openIngredientDrawer(ingId) {
+    const existing = ingId ? getIng(ingId) : null;
+    editingIng = existing
+      ? JSON.parse(JSON.stringify(existing))
+      : {
+          id: 'ing_' + Date.now(),
+          name: '',
+          group: 'veg',
+          subType: 'Vegetable',
+          color: 'green',
+          storage: 'weekly',
+          defaultQty: '1 lb',
+          rawShelfDays: 7,
+          notes: '',
+          prepMethods: [
+            {
+              methodGroup: 'oven',
+              label: 'Sheet-Pan Roast',
+              temp: '425°F',
+              time: '20 min',
+              seasoning: 'Olive oil, kosher salt, black pepper',
+              steps: ['Chop into bite-sized pieces and toss with oil and salt.', 'Roast in a single layer until tender and lightly browned.'],
+              keepsDays: 4
+            }
+          ]
+        };
+    renderDrawer(!!existing);
+    document.getElementById('drawerOverlay').classList.add('open');
+  }
+
+  function renderDrawer(isExisting) {
+    const ing = editingIng;
+    const inPantry = isExisting && !!getPantryEntry(ing.id);
+    const inCart = isExisting && !!getCartEntryByIng(ing.id);
+
+    const drawer = document.getElementById('drawerContent');
+    drawer.innerHTML = `
+      <div class="drawer-head">
+        <div>
+          <h3 style="margin:0;font-size:17px">${isExisting ? escapeHtml(ing.name) : 'New Ingredient'}</h3>
+          <div class="muted" style="font-size:12px">Details &amp; simple solo cooking guides</div>
+        </div>
+        <button class="icon-btn" id="closeDrawerBtn">✕</button>
+      </div>
+
+      <div class="drawer-body">
+        ${isExisting ? `
+          <div class="flex-row">
+            <button class="btn btn-sm ${inPantry ? 'btn-soft' : 'btn-secondary'}" id="drawerTogglePantry">
+              ${inPantry ? '✓ In My Pantry' : '+ Add to My Pantry'}
+            </button>
+            <button class="btn btn-sm ${inCart ? 'btn-soft' : 'btn-secondary'}" id="drawerToggleCart">
+              ${inCart ? '✓ In Weekly Cart' : '+ Add to Weekly Cart'}
+            </button>
+          </div>
+        ` : ''}
+
+        <div class="form-grid">
+          <div class="form-field full">
+            <label class="form-label">Name</label>
+            <input class="input" id="fName" value="${escapeHtml(ing.name)}" placeholder="e.g. Roasted Carrots, Sea Bass, Edamame" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Food Group</label>
+            <select class="select" id="fGroup">
+              ${FOOD_GROUPS.map(g => `<option value="${g.id}" ${ing.group === g.id ? 'selected' : ''}>${g.label}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Sub-type (for variety)</label>
+            <input class="input" id="fSubType" value="${escapeHtml(ing.subType)}" placeholder="e.g. Seafood, Root Veg, Berry" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Storage Tier</label>
+            <select class="select" id="fStorage">
+              <option value="weekly" ${ing.storage === 'weekly' ? 'selected' : ''}>Weekly Fresh</option>
+              <option value="long_term" ${ing.storage === 'long_term' ? 'selected' : ''}>Long-Term Staple</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Color Spectrum</label>
+            <select class="select" id="fColor">
+              ${COLORS.map(c => `<option value="${c.id}" ${ing.color === c.id ? 'selected' : ''}>${c.label}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Default Weekly Buy Qty</label>
+            <input class="input" id="fQty" value="${escapeHtml(ing.defaultQty)}" placeholder="e.g. 1.5 lb, 1 bunch" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Raw Shelf Life (days)</label>
+            <input class="input" type="number" min="1" id="fShelf" value="${ing.rawShelfDays}" />
+          </div>
+          <div class="form-field full">
+            <label class="form-label">Quick Note</label>
+            <input class="input" id="fNotes" value="${escapeHtml(ing.notes || '')}" placeholder="Optional buying or storage tip" />
+          </div>
+        </div>
+
+        <div class="divider" style="margin:4px 0"></div>
+
+        <div class="flex-between">
+          <h4 style="margin:0;font-size:14px">Simple Solo Cooking Guides (${ing.prepMethods.length})</h4>
+          <button class="btn btn-soft btn-xs" id="addMethodBtn">+ Add Method</button>
+        </div>
+
+        ${ing.prepMethods.map((m, idx) => `
+          <div class="method-edit-box" data-method-idx="${idx}">
+            <div class="flex-between">
+              <strong style="font-size:12.5px">Method ${idx + 1}</strong>
+              ${ing.prepMethods.length > 1 ? `<button class="btn btn-danger-ghost btn-xs" data-del-method="${idx}">Remove</button>` : ''}
+            </div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="form-label">Cooking Group</label>
+                <select class="select select-sm" data-mf="methodGroup">
+                  ${METHOD_GROUPS.map(mg => `<option value="${mg.id}" ${m.methodGroup === mg.id ? 'selected' : ''}>${mg.label}</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-field">
+                <label class="form-label">Method Name</label>
+                <input class="input input-sm" data-mf="label" value="${escapeHtml(m.label)}" placeholder="e.g. Sheet-Pan Roast" />
+              </div>
+              <div class="form-field">
+                <label class="form-label">Temp / Heat</label>
+                <input class="input input-sm" data-mf="temp" value="${escapeHtml(m.temp)}" placeholder="e.g. 425°F or Med-High" />
+              </div>
+              <div class="form-field">
+                <label class="form-label">Time</label>
+                <input class="input input-sm" data-mf="time" value="${escapeHtml(m.time)}" placeholder="e.g. 18–20 min" />
+              </div>
+              <div class="form-field full">
+                <label class="form-label">Simple Seasoning</label>
+                <input class="input input-sm" data-mf="seasoning" value="${escapeHtml(m.seasoning)}" placeholder="e.g. Olive oil, salt, pepper, garlic powder" />
+              </div>
+              <div class="form-field full">
+                <label class="form-label">Short Steps (one step per line)</label>
+                <textarea class="textarea" rows="3" data-mf="steps">${escapeHtml(m.steps.join('\n'))}</textarea>
+              </div>
+              <div class="form-field">
+                <label class="form-label">Cooked Fridge Life (days)</label>
+                <input class="input input-sm" type="number" min="1" data-mf="keepsDays" value="${m.keepsDays}" />
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="drawer-foot">
+        <div>
+          ${isExisting ? `<button class="btn btn-danger-ghost btn-sm" id="deleteIngBtn">Delete Ingredient</button>` : ''}
+        </div>
+        <div class="flex-row">
+          <button class="btn btn-secondary btn-sm" id="cancelDrawerBtn">Cancel</button>
+          <button class="btn btn-primary btn-sm" id="saveIngBtn">Save Changes</button>
+        </div>
+      </div>
+    `;
+
+    const syncFormToEditing = () => {
+      editingIng.name = document.getElementById('fName').value.trim();
+      editingIng.group = document.getElementById('fGroup').value;
+      editingIng.subType = document.getElementById('fSubType').value.trim() || 'Other';
+      editingIng.storage = document.getElementById('fStorage').value;
+      editingIng.color = document.getElementById('fColor').value;
+      editingIng.defaultQty = document.getElementById('fQty').value.trim() || '1';
+      editingIng.rawShelfDays = Math.max(1, Number(document.getElementById('fShelf').value) || 7);
+      editingIng.notes = document.getElementById('fNotes').value.trim();
+      drawer.querySelectorAll('[data-method-idx]').forEach(box => {
+        const idx = Number(box.dataset.methodIdx);
+        const m = editingIng.prepMethods[idx];
+        if (!m) return;
+        m.methodGroup = box.querySelector('[data-mf="methodGroup"]').value;
+        m.label = box.querySelector('[data-mf="label"]').value.trim() || 'Simple Prep';
+        m.temp = box.querySelector('[data-mf="temp"]').value.trim() || 'Medium';
+        m.time = box.querySelector('[data-mf="time"]').value.trim() || '10 min';
+        m.seasoning = box.querySelector('[data-mf="seasoning"]').value.trim() || 'Olive oil, salt, pepper';
+        m.steps = box.querySelector('[data-mf="steps"]').value.split('\n').map(s => s.trim()).filter(Boolean);
+        if (!m.steps.length) m.steps = ['Prepare and cook until done.'];
+        m.keepsDays = Math.max(1, Number(box.querySelector('[data-mf="keepsDays"]').value) || 4);
+      });
+    };
+
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+    document.getElementById('cancelDrawerBtn').addEventListener('click', closeDrawer);
+
+    document.getElementById('drawerTogglePantry')?.addEventListener('click', () => {
+      if (getPantryEntry(ing.id)) {
+        state.pantry = state.pantry.filter(p => p.ingredientId !== ing.id);
+      } else {
+        state.pantry.push({ ingredientId: ing.id, tier: ing.storage, qty: ing.defaultQty, status: 'in_stock', addedDate: todayISO(), prepped: false });
+      }
+      saveState();
+      render();
+      renderDrawer(isExisting);
+    });
+
+    document.getElementById('drawerToggleCart')?.addEventListener('click', () => {
+      const ex = getCartEntryByIng(ing.id);
+      if (ex) {
+        state.cart = state.cart.filter(c => c.id !== ex.id);
+      } else {
+        state.cart.push({ id: 'cart_' + ing.id + '_' + Date.now(), ingredientId: ing.id, customName: '', group: ing.group, qty: ing.defaultQty, locked: true, checked: false, reason: 'Added manually' });
+      }
+      saveState();
+      render();
+      renderDrawer(isExisting);
+    });
+
+    document.getElementById('addMethodBtn').addEventListener('click', () => {
+      syncFormToEditing();
+      editingIng.prepMethods.push({
+        methodGroup: 'stovetop',
+        label: 'Stovetop Sauté',
+        temp: 'Medium',
+        time: '8 min',
+        seasoning: 'Olive oil, salt, pepper',
+        steps: ['Heat oil in skillet over medium heat.', 'Cook until tender and lightly browned.'],
+        keepsDays: 4
+      });
+      renderDrawer(isExisting);
+    });
+
+    drawer.querySelectorAll('[data-del-method]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        syncFormToEditing();
+        editingIng.prepMethods.splice(Number(btn.dataset.delMethod), 1);
+        renderDrawer(isExisting);
+      });
+    });
+
+    document.getElementById('saveIngBtn').addEventListener('click', () => {
+      syncFormToEditing();
+      if (!editingIng.name) {
+        alert('Please enter an ingredient name.');
+        return;
+      }
+      const idx = state.ingredients.findIndex(i => i.id === editingIng.id);
+      if (idx >= 0) {
+        state.ingredients[idx] = editingIng;
+      } else {
+        state.ingredients.push(editingIng);
+      }
+      saveState();
+      closeDrawer();
+      render();
+      showToast(`Saved ${editingIng.name}.`);
+    });
+
+    document.getElementById('deleteIngBtn')?.addEventListener('click', () => {
+      if (!confirm(`Delete "${ing.name}" from your database?`)) return;
+      state.ingredients = state.ingredients.filter(i => i.id !== ing.id);
+      state.pantry = state.pantry.filter(p => p.ingredientId !== ing.id);
+      state.cart = state.cart.filter(c => c.ingredientId !== ing.id);
+      state.prep.selectedIds = state.prep.selectedIds.filter(x => x !== ing.id);
+      saveState();
+      closeDrawer();
+      render();
+      showToast(`Deleted ${ing.name}.`);
+    });
+  }
+
+  function closeDrawer() {
+    document.getElementById('drawerOverlay').classList.remove('open');
+  }
+
+  document.getElementById('drawerOverlay').addEventListener('click', (e) => {
+    if (e.target.id === 'drawerOverlay') closeDrawer();
+  });
+
+  document.getElementById('modalOverlay').addEventListener('click', (e) => {
+    if (e.target.id === 'modalOverlay') closeModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeDrawer();
+      closeModal();
+    }
+  });
+
+  document.getElementById('resetDemoBtn').addEventListener('click', () => {
+    if (!confirm('Reset MealRAM v2 back to the starter demo data?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    state = createStarterState();
+    saveState();
+    render();
+    showToast('Reset to starter demo data.');
+  });
+
+  // Main Render
+  function render() {
+    renderNav();
+    const app = document.getElementById('app');
+    if (state.activeTab === 'planner') {
+      app.innerHTML = renderPlanner();
+      bindPlannerEvents();
+    } else if (state.activeTab === 'pantry') {
+      app.innerHTML = renderPantry();
+      bindPantryEvents();
+    } else if (state.activeTab === 'prep') {
+      app.innerHTML = renderPrepMode();
+      bindPrepEvents();
+    } else {
+      app.innerHTML = renderDatabase();
+      bindDatabaseEvents();
+    }
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
