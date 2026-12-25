@@ -201,7 +201,7 @@
     min-width: 34px;
     text-align: right;
   }
-  #slopeVal { min-width: 28px; }
+  #slopeVal { min-width: 68px; white-space: nowrap; }
   #massVal { min-width: 42px; }
   .slope-badge {
     display: inline-block;
@@ -478,8 +478,8 @@
   /* Center: Force 3D Panel */
   .view-tabs {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 5px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
     padding: 8px 12px;
     border-bottom: 1px solid var(--border);
     background: rgba(13, 24, 41, 0.65);
@@ -488,9 +488,9 @@
     border: 1px solid var(--border);
     background: rgba(255,255,255,0.03);
     color: var(--text-1);
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 600;
-    padding: 0 5px;
+    padding: 0 4px;
     height: 29px;
     line-height: 1;
     border-radius: 7px;
@@ -551,6 +551,11 @@
     color: var(--text-0);
     background: rgba(255,255,255,0.08);
     border-color: rgba(255,255,255,0.28);
+  }
+  .layer-chip.decomp-chip.on {
+    background: rgba(253, 224, 71, 0.16);
+    border-color: rgba(253, 224, 71, 0.55);
+    color: #fef08a;
   }
 
   .stage-wrap {
@@ -823,22 +828,45 @@
     display: flex;
     border: 1px solid var(--border);
   }
-  .weight-left { background: linear-gradient(90deg, #0ea5e9, #38bdf8); transition: width 0.08s linear; }
-  .weight-right { background: linear-gradient(90deg, #fb923c, #f97316); transition: width 0.08s linear; }
+  .weight-left, .weight-right {
+    background: #334155;
+    transition: width 0.08s linear, background 0.14s ease;
+  }
+  .weight-left.main-load, .weight-right.main-load {
+    background: linear-gradient(90deg, #f97316, #fb923c);
+  }
+  .weight-left.even-load, .weight-right.even-load {
+    background: #475569;
+  }
 
   .force-list {
     padding: 9px 12px 11px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
+  }
+  .force-sub-group {
+    margin-left: 7px;
+    padding-left: 8px;
+    border-left: 2px solid rgba(253, 224, 71, 0.36);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 3px;
+  }
+  .force-sub-group.grav-sub {
+    border-left-color: rgba(248, 113, 113, 0.36);
   }
   .force-row {
     display: grid;
-    grid-template-columns: 132px 1fr 56px;
+    grid-template-columns: 138px 1fr 54px;
     align-items: center;
     gap: 8px;
     height: 18px;
     font-size: 11.5px;
+  }
+  .force-sub-group .force-row {
+    grid-template-columns: 121px 1fr 54px;
   }
   .force-name {
     display: flex;
@@ -878,6 +906,105 @@
     color: var(--text-2);
     margin-top: 6px;
     padding: 0 2px;
+  }
+
+  .notation-strip {
+    max-width: 1740px;
+    margin: 0 auto 12px;
+    padding: 0 16px;
+  }
+  .notation-grid {
+    padding: 12px 16px 14px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    font-size: 12px;
+    color: var(--text-1);
+  }
+  @media (max-width: 980px) {
+    .notation-grid { grid-template-columns: 1fr; }
+  }
+  .notation-col {
+    background: rgba(10, 19, 33, 0.52);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-height: 178px;
+    min-width: 0;
+  }
+  @media (max-width: 980px) {
+    .notation-col { min-height: auto; }
+  }
+  .notation-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .notation-col-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-0);
+  }
+  .notation-eq {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: #fde047;
+    background: rgba(253, 224, 71, 0.10);
+    border: 1px solid rgba(253, 224, 71, 0.25);
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+  .notation-eq.grav {
+    color: #fca5a5;
+    background: rgba(248, 113, 113, 0.10);
+    border-color: rgba(248, 113, 113, 0.28);
+  }
+  .notation-eq.kin {
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.10);
+    border-color: rgba(56, 189, 248, 0.28);
+  }
+  .notation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .notation-row {
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    gap: 8px;
+    align-items: baseline;
+    line-height: 1.42;
+  }
+  .notation-sym {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-0);
+    white-space: nowrap;
+  }
+  .notation-desc {
+    font-size: 11.5px;
+    color: var(--text-1);
+  }
+  .notation-dir {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10.5px;
+    color: var(--text-2);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 0 4px;
+    border-radius: 4px;
+    margin-right: 4px;
   }
 
   .formula-strip {
@@ -952,8 +1079,8 @@
   <div class="header-params">
     <label class="param-inline">
       <span id="lblSlope"></span>
-      <input type="range" id="slopeSlider" min="10" max="28" step="1" value="15" />
-      <span class="param-val" id="slopeVal">15°</span>
+      <input type="range" id="slopeSlider" min="6" max="35" step="1" value="15" />
+      <span class="param-val" id="slopeVal">15° (27%)</span>
       <span class="slope-badge" id="slopeBadge"></span>
     </label>
     <label class="param-inline">
@@ -1019,15 +1146,15 @@
         <button class="view-tab active" data-view="rear" id="tabRear"></button>
         <button class="view-tab" data-view="side" id="tabSide"></button>
         <button class="view-tab" data-view="front" id="tabFront"></button>
+        <button class="view-tab" data-view="top" id="tabTop"></button>
         <button class="view-tab" data-view="orbit" id="tabOrbit"></button>
       </div>
 
       <div class="layer-bar" id="forceLayerBar">
         <span id="lblForceLayers" class="layer-bar-label"></span>
         <button class="layer-chip on" data-flayer="grav"><span class="sw" style="background:var(--c-grav)"></span><span id="flGrav"></span></button>
-        <button class="layer-chip on" data-flayer="snow"><span class="sw" style="background:var(--c-edge)"></span><span id="flSnow"></span></button>
         <button class="layer-chip on" data-flayer="resultant"><span class="sw" style="background:var(--c-res)"></span><span id="flRes"></span></button>
-        <button class="layer-chip on" data-flayer="drag"><span class="sw" style="background:var(--c-drag)"></span><span id="flDrag"></span></button>
+        <button class="layer-chip decomp-chip on" data-flayer="decompose" id="flDecompBtn"><span id="flDecomp"></span></button>
         <button class="layer-chip on" data-flayer="angles"><span class="sw" style="background:var(--c-com)"></span><span id="flAngles"></span></button>
       </div>
 
@@ -1173,6 +1300,16 @@
   </aside>
 </main>
 
+<section class="notation-strip">
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title" id="notationCardTitle"></div>
+      <span class="card-hint" id="notationCardHint"></span>
+    </div>
+    <div class="notation-grid" id="notationGrid"></div>
+  </div>
+</section>
+
 <section class="formula-strip">
   <div class="formula-card" id="formulaCard"></div>
 </section>
@@ -1202,7 +1339,8 @@
       methodShort: { snowplow: '犁式', stem: '半犁式', parallel: '平行式' },
       slope: '坡度 α',
       mass: '质量 m',
-      difficulty: { green: '绿道', blue: '蓝道', red: '红道', black: '黑道' },
+      difficulty: { green: '● 绿道', blue: '■ 蓝道', black: '◆ 黑道', doubleBlack: '◆◆ 双黑道' },
+      slopeGradeTip: (tier, pct) => `北美标准 (NSAA) · ${tier} · 坡度百分比 ${pct}% (tan α)`,
       trajTitle: '雪道 S 弯轨迹',
       trajHint: '(点击/拖拽选点)',
       compareGhosts: '对比滑法',
@@ -1226,19 +1364,20 @@
       forceViewTitle: '3D 受力与重心/刃角视图',
       forceViewBadge: '仅显示受力与姿态',
       forceViewHint: '速度与加速度已分离至下方俯视图',
-      tabRear: '后方跟随 (重心/刃角)',
-      tabSide: '侧面坡度 (重力分解)',
-      tabFront: '正面迎面 (反弓立刃)',
-      tabOrbit: '自由 3D 视角',
+      tabRear: '后方视角',
+      tabSide: '侧面视角',
+      tabFront: '正面视角',
+      tabTop: '俯视视角',
+      tabOrbit: '自由 3D',
       forceLayers: '受力图层:',
       flGrav: '重力 G',
-      flSnow: '支持力 N & 立刃力 F',
-      flRes: '雪面合力 R_⊥',
-      flDrag: '雪阻/风阻',
-      flAngles: '重心与角度',
+      flRes: 'F_snow',
+      flDecomp: '⊞ 正交分解 F_snow',
+      flDecompTitle: '力的正交分解: F_snow = F_n + F_edge + F_skid',
+      flAngles: '角度',
       resetCam: '重置视角',
       orbitHint: '拖拽可旋转 3D 视角 · 滚轮缩放 · 空格播放 / ←→ 逐帧',
-      kinViewTitle: '俯视运动学视图 (雪面视角)',
+      kinViewTitle: '俯视运动学视图',
       kinViewBadge: '速度 v · 加速度 a · 侧滑角 γ',
       kinViewHint: '雪面切平面视角',
       kinLayers: '运动图层:',
@@ -1255,7 +1394,7 @@
       leftTurn: '左转弯',
       leftSki: '左板',
       rightSki: '右板',
-      outsideTag: '外侧板',
+      outsideTag: '主承重',
       hudTurnInfo: (outName, pct, rStr) => `外侧承重板: ${outName} (${pct}%) · ${rStr}`,
       straightTransition: '直线转换 (R → ∞)',
       snowNormal: '雪面法线',
@@ -1263,15 +1402,17 @@
       outEdgeLabel: (deg) => `外板刃角 φ=${deg}°`,
       horizRef: (a, eff) => `水平参考线 (雪道坡度 α=${a}°, 沿航向有效坡度 ${eff}°)`,
       horizRefFrontal: (isRear, deg, beta) => `沿滚落线${isRear ? '后方' : '前方'}视角 · 坡度 ${deg}° · 航向 β=${beta}° (雪面水平 · G 竖直)`,
-      vecG: (n) => `重力 G ${n}N`,
-      vecGt: (n) => `下滑分力 G_t ${n}N`,
-      vecGp: (n) => `压雪分力 G_⊥ ${n}N`,
-      vecGl: (n) => `侧向重力 G_侧 ${n}N`,
-      vecN: (n) => `支持力 N ${n}N`,
-      vecFe: (n) => `立刃力 F_edge ${n}N`,
-      vecR: (n, g) => `雪面合力 R_⊥ ${n}N (${g}G)`,
-      vecSnowDrag: (n) => `雪阻 ${n}N`,
-      vecAirDrag: (n) => `风阻 ${n}N`,
+      horizRefTop: (deg, beta) => `垂直俯视视角 (向下看 · G 垂直指入画面 ⊗ · 上方=滚落线下坡 · 坡度 ${deg}° · β=${beta}°)`,
+      vecGInto: '重力 G ⊗',
+      vecG: '重力 G',
+      vecGt: '下滑分力 G_t',
+      vecGp: '压雪分力 G_⊥',
+      vecGl: '侧向重力 G_侧',
+      vecN: '支持分力 F_n',
+      vecFe: '立刃分力 F_edge',
+      vecR: '雪面合力 F_snow',
+      vecSnowDrag: '雪阻 F_skid',
+      vecAirDrag: '风阻 F_air',
       kinHeadingUp: '▲ 运动方向 v (雪面俯视)',
       kinFallLine: '滚落线方向',
       kinComDot: '重心 COM (弯内)',
@@ -1306,12 +1447,12 @@
       forceCardTitle: '实时受力分析 (Newton)',
       fNames: {
         G: '重力 G',
-        N: '雪面支持力 N',
-        Fe: '立刃转向力 F_edge',
-        R: '雪面总反力 R_⊥',
-        Gt: '下滑重力分力 G_t',
-        Fskid: '推雪/侧滑阻 F_skid',
-        Fother: '滑行摩擦+风阻'
+        N: '支持分力 F_n',
+        Fe: '立刃分力 F_edge',
+        R: '雪面合力 F_snow',
+        Gt: '下滑分力 G_t',
+        Fskid: '雪面阻力 F_skid',
+        Fother: '空气阻力 F_air'
       },
       newtonCheck: (ft, fn) => `牛顿第二定律校验: 切向 ΣF_t = ${ft} N (= m·a_t)  |  法向 ΣF_n = ${fn} N (= m·v²/R)`,
       chartCardTitle: '全轨迹同步物理曲线',
@@ -1326,6 +1467,43 @@
         fallline: '过滚落线',
         control: '出弯控速/走刃'
       },
+      notationCardTitle: '符号说明与 F_snow 受力拆解',
+      notationCardHint: '点击上方“⊞ 拆解 F_snow”可在“雪面总合力”与“三分力虚线框”之间切换',
+      notationCols: [
+        {
+          title: '雪面反力族 (雪给雪板)',
+          eq: 'F_snow = F_n + F_edge + F_skid',
+          eqClass: '',
+          rows: [
+            { sym: 'F_snow', col: '#fde047', dir: '三维合力', desc: '雪面对雪板的真实总接触力，也是双腿压雪脚感(G值)的来源' },
+            { sym: 'F_n', col: '#4ade80', dir: '⊥ 雪面', desc: '垂直雪面的支持分力，托住身体并抵消压雪重力 G_⊥' },
+            { sym: 'F_edge', col: '#fb923c', dir: '⊥ 速度 v', desc: '雪面内指向弯心的立刃分力，专门提供转弯向心力' },
+            { sym: 'F_skid', col: '#f472b6', dir: '∥ -v', desc: '逆着滑行方向的雪面阻力(搓雪+摩擦)，专门负责刹车控速' }
+          ]
+        },
+        {
+          title: '重力与空气阻力',
+          eq: 'G = G_⊥ + G_t',
+          eqClass: 'grav',
+          rows: [
+            { sym: 'G', col: '#f87171', dir: '竖直向下', desc: '地球重力 m·g，在所有水平参考视角下始终严格竖直向下' },
+            { sym: 'G_⊥', col: '#fca5a5', dir: '⊥ 雪面', desc: '重力垂直压向雪面的分力 (mg·cosα)，与支持分力 F_n 抗衡' },
+            { sym: 'G_t', col: '#fca5a5', dir: '∥ 速度 v', desc: '重力沿当前滑行方向的下滑驱动分力 (mg·sinα·cosβ)' },
+            { sym: 'F_air', col: '#c084fc', dir: '∥ -v', desc: '逆着运动方向的空气风阻 (½ρC_dAv²)，高速平行式更明显' }
+          ]
+        },
+        {
+          title: '运动学与姿态角度',
+          eq: 'v · a · R · 角度',
+          eqClass: 'kin',
+          rows: [
+            { sym: 'v / a', col: '#22d3ee', dir: '运动学', desc: '速度 v；合加速度 a = a_t(沿速度加减速) + a_c(指向弯心向心)' },
+            { sym: 'R', col: '#94a3b8', dir: '轨迹几何', desc: '当前弯道的瞬时转弯半径 (仅表示半径，不与任何力混用)' },
+            { sym: 'α / β', col: '#7dd3fc', dir: '雪道角', desc: 'α 为雪道坡度角；β 为当前滑行方向与滚落线的夹角(航向角)' },
+            { sym: 'γ / θ / φ', col: '#facc15', dir: '技术角', desc: 'γ 侧滑角(板与v夹角)；θ_COM 重心倾倒角；φ 雪板立刃角' }
+          ]
+        }
+      ],
       formulas: [
         {
           t: '1. 沿雪道重力分解 (Gravity)',
@@ -1338,14 +1516,14 @@
           c: 'F_edge = m·v²/R + mg·sinα·sinβ'
         },
         {
-          t: '3. 重心动态平衡与反弓 (COM Balance)',
-          d: '防摔倒条件：雪面合力 R_⊥ 必须穿过重心；反弓让雪板刃角大于身体倾倒角：',
-          c: 'θ_COM = arctan(F_edge / N)  |  φ = θ_COM + θ_反弓'
+          t: '3. 雪面合力分解与重心平衡',
+          d: '雪面合力 F_snow 正交分解为 F_n（支持）+ F_edge（立刃向心）+ F_skid（搓雪阻力）；横向合力穿过重心保持平衡：',
+          c: 'F_snow = F_n + F_edge + F_skid  |  θ_COM = arctan(F_edge / F_n)'
         },
         {
           t: '4. 走刃半径与侧滑减速 (Carving vs Skidding)',
           d: '纯走刃半径由雪板侧切 R_sc 与刃角决定；犁式/搓雪靠侧滑角 γ 增大推雪阻力：',
-          c: 'R_carve = R_sc·cosφ  |  F_skid ∝ N·sin|γ|·sinφ'
+          c: 'R_carve = R_sc·cosφ  |  F_skid ∝ F_n·sin|γ|·sinφ'
         }
       ]
     },
@@ -1359,7 +1537,8 @@
       methodShort: { snowplow: 'Snowplow', stem: 'Stem Christie', parallel: 'Parallel' },
       slope: 'Slope α',
       mass: 'Mass m',
-      difficulty: { green: 'Green', blue: 'Blue', red: 'Red', black: 'Black' },
+      difficulty: { green: '● Green', blue: '■ Blue', black: '◆ Black', doubleBlack: '◆◆ Double Black' },
+      slopeGradeTip: (tier, pct) => `US Standard (NSAA) · ${tier} · ${pct}% grade (tan α)`,
       trajTitle: 'Slope S-Turn Trajectory',
       trajHint: '(Click / drag to scrub)',
       compareGhosts: 'Compare Styles',
@@ -1383,16 +1562,17 @@
       forceViewTitle: '3D Force & Body Balance View',
       forceViewBadge: 'Forces & Posture Only',
       forceViewHint: 'v, a & skid shown below',
-      tabRear: 'Rear (COM & Edge)',
-      tabSide: 'Side (Slope & G)',
-      tabFront: 'Front (Angulation)',
-      tabOrbit: 'Free 3D Orbit',
+      tabRear: 'Rear',
+      tabSide: 'Side',
+      tabFront: 'Front',
+      tabTop: 'Top-Down',
+      tabOrbit: 'Free 3D',
       forceLayers: 'Layers:',
-      flGrav: 'Gravity G',
-      flSnow: 'Normal & Edge',
-      flRes: 'Resultant R_⊥',
-      flDrag: 'Snow/Air Drag',
-      flAngles: 'COM & Angles',
+      flGrav: 'G',
+      flRes: 'F_snow',
+      flDecomp: '⊞ Resolve F_snow',
+      flDecompTitle: 'Orthogonal vector resolution: F_snow = F_n + F_edge + F_skid',
+      flAngles: 'Angles',
       resetCam: 'Reset View',
       orbitHint: 'Drag to orbit 3D · Scroll to zoom · Space play / ←→ step frame',
       kinViewTitle: 'Top-Down Kinematics View',
@@ -1412,7 +1592,7 @@
       leftTurn: 'Left Turn',
       leftSki: 'Left Ski',
       rightSki: 'Right Ski',
-      outsideTag: 'Outside',
+      outsideTag: 'Main',
       hudTurnInfo: (outName, pct, rStr) => `Outside Ski: ${outName} (${pct}%) · ${rStr}`,
       straightTransition: 'Edge Switch (R → ∞)',
       snowNormal: 'Slope Normal',
@@ -1420,15 +1600,17 @@
       outEdgeLabel: (deg) => `Outside Edge φ=${deg}°`,
       horizRef: (a, eff) => `Horizontal Ref (Slope α=${a}°, Effective Path Pitch ${eff}°)`,
       horizRefFrontal: (isRear, deg, beta) => `Fall-line ${isRear ? 'rear' : 'front'} view · Slope ${deg}° · Heading β=${beta}° (Ground level · G vertical)`,
-      vecG: (n) => `Gravity G ${n}N`,
-      vecGt: (n) => `Down-slope G_t ${n}N`,
-      vecGp: (n) => `Normal G_⊥ ${n}N`,
-      vecGl: (n) => `Lateral G_lat ${n}N`,
-      vecN: (n) => `Normal N ${n}N`,
-      vecFe: (n) => `Edge Force F_edge ${n}N`,
-      vecR: (n, g) => `Resultant R_⊥ ${n}N (${g}G)`,
-      vecSnowDrag: (n) => `Snow Drag ${n}N`,
-      vecAirDrag: (n) => `Air Drag ${n}N`,
+      horizRefTop: (deg, beta) => `Vertical Top-Down (G into page ⊗ · Up = downhill fall line · Slope ${deg}° · β=${beta}°)`,
+      vecGInto: 'Gravity G ⊗',
+      vecG: 'Gravity G',
+      vecGt: 'Down-slope G_t',
+      vecGp: 'Normal G_⊥',
+      vecGl: 'Lateral G_lat',
+      vecN: 'Normal F_n',
+      vecFe: 'Edge F_edge',
+      vecR: 'Snow F_snow',
+      vecSnowDrag: 'Skid F_skid',
+      vecAirDrag: 'Air F_air',
       kinHeadingUp: '▲ Travel Direction v (Top-Down)',
       kinFallLine: 'Fall Line',
       kinComDot: 'COM (Inside)',
@@ -1463,12 +1645,12 @@
       forceCardTitle: 'Exact Force Breakdown (N)',
       fNames: {
         G: 'Gravity G',
-        N: 'Normal Force N',
-        Fe: 'Edge Force F_edge',
-        R: 'Resultant R_⊥',
+        N: 'Normal F_n',
+        Fe: 'Edge F_edge',
+        R: 'Total F_snow',
         Gt: 'Down-slope G_t',
-        Fskid: 'Plow/Skid F_skid',
-        Fother: 'Glide + Air Drag'
+        Fskid: 'Snow Drag F_skid',
+        Fother: 'Air Drag F_air'
       },
       newtonCheck: (ft, fn) => `Newton's 2nd Law: ΣF_t = ${ft} N (= m·a_t)  |  ΣF_n = ${fn} N (= m·v²/R)`,
       chartCardTitle: 'Synchronized Telemetry Curves',
@@ -1483,6 +1665,43 @@
         fallline: 'Fall Line',
         control: 'Shaping & Control'
       },
+      notationCardTitle: 'Notation & F_snow Force Decomposition',
+      notationCardHint: 'Toggle "⊞ Decompose" above to switch between unified F_snow and its 3 orthogonal components',
+      notationCols: [
+        {
+          title: 'Snow Reaction Force (Snow → Skis)',
+          eq: 'F_snow = F_n + F_edge + F_skid',
+          eqClass: '',
+          rows: [
+            { sym: 'F_snow', col: '#fde047', dir: '3D Total', desc: 'Single real contact force from snow on the skis; creates leg G-load' },
+            { sym: 'F_n', col: '#4ade80', dir: '⊥ Snow', desc: 'Normal support component perpendicular to slope, balancing G_⊥' },
+            { sym: 'F_edge', col: '#fb923c', dir: '⊥ Vel v', desc: 'In-plane turning component into the turn, supplying centripetal force' },
+            { sym: 'F_skid', col: '#f472b6', dir: '∥ -v', desc: 'Braking drag opposite travel (skidding + glide friction)' }
+          ]
+        },
+        {
+          title: 'Gravity & Air Drag',
+          eq: 'G = G_⊥ + G_t',
+          eqClass: 'grav',
+          rows: [
+            { sym: 'G', col: '#f87171', dir: 'Vertical', desc: 'True gravity m·g, always pointing straight down in level views' },
+            { sym: 'G_⊥', col: '#fca5a5', dir: '⊥ Snow', desc: 'Gravity component pressing skis into snow (mg·cosα)' },
+            { sym: 'G_t', col: '#fca5a5', dir: '∥ Vel v', desc: 'Down-slope gravity component driving acceleration (mg·sinα·cosβ)' },
+            { sym: 'F_air', col: '#c084fc', dir: '∥ -v', desc: 'Aerodynamic drag opposite motion (½ρC_dAv²), grows with v²' }
+          ]
+        },
+        {
+          title: 'Kinematics & Angles',
+          eq: 'v · a · R · Angles',
+          eqClass: 'kin',
+          rows: [
+            { sym: 'v / a', col: '#22d3ee', dir: 'Motion', desc: 'Speed v; accel a = a_t (speed change) + a_c (centripetal turning)' },
+            { sym: 'R', col: '#94a3b8', dir: 'Radius', desc: 'Instantaneous turn radius (reserved solely for radius, never a force)' },
+            { sym: 'α / β', col: '#7dd3fc', dir: 'Slope', desc: 'α = slope pitch angle; β = heading angle relative to fall line' },
+            { sym: 'γ / θ / φ', col: '#facc15', dir: 'Posture', desc: 'γ = skid angle (ski vs v); θ_COM = COM lean; φ = ski edge angle' }
+          ]
+        }
+      ],
       formulas: [
         {
           t: '1. Gravity on an Inclined Slope',
@@ -1495,14 +1714,14 @@
           c: 'F_edge = m·v²/R + mg·sinα·sinβ'
         },
         {
-          t: '3. COM Balance & Angulation',
-          d: 'Resultant R_⊥ passes through COM; angulation tilts skis steeper than COM:',
-          c: 'θ_COM = arctan(F_edge / N)  |  φ = θ_COM + θ_ang'
+          t: '3. F_snow Decomposition & Balance',
+          d: 'Total snow force F_snow resolves into orthogonal components F_n (normal) + F_edge (edge) + F_skid (drag):',
+          c: 'F_snow = F_n + F_edge + F_skid  |  θ_COM = arctan(F_edge / F_n)'
         },
         {
           t: '4. Carving Radius vs Skidding',
           d: 'Clean carving follows ski sidecut R_sc; skidding brakes via drift angle γ:',
-          c: 'R_carve = R_sc·cosφ  |  F_skid ∝ N·sin|γ|·sinφ'
+          c: 'R_carve = R_sc·cosφ  |  F_skid ∝ F_n·sin|γ|·sinφ'
         }
       ]
     }
@@ -1560,8 +1779,9 @@
     trajColorMode: 'method',
     forceLayers: {
       grav: true,
-      snow: true,
       resultant: true,
+      decompose: true,
+      snow: true,
       drag: true,
       angles: true
     },
@@ -1927,6 +2147,11 @@
     } else if (viewMode === 'side' && !orbit.customActive) {
       camPos = vAdd(target, vAdd(vScale(basis.lHat, -distBase * 1.02), [0, 0, 0.28]));
       camUp = [0, 0, 1];
+    } else if (viewMode === 'top' && !orbit.customActive) {
+      // Pure vertical top-down (looking straight down along Gravity G; Up = downhill fall line)
+      // Reveals horizontal projection of N (downhill), F_edge (into turn), and their resultant R_perp!
+      camPos = vAdd(target, [0, 0, (5.65 / orbit.zoom)]);
+      camUp = [0, -1, 0];
     } else {
       const cy = Math.cos(orbit.yaw), sy = Math.sin(orbit.yaw);
       const cp = Math.cos(orbit.pitch), sp = Math.sin(orbit.pitch);
@@ -2292,8 +2517,9 @@
       ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(p.x - dx, p.y - dy); ctx.lineTo(p.x + dx, p.y + dy); ctx.stroke();
     };
-    drawMiniSki(cur.skiLX, cur.skiLY, cur.yawL, cur.outsideSki === 'left');
-    drawMiniSki(cur.skiRX, cur.skiRY, cur.yawR, cur.outsideSki === 'right');
+    const mainSide = Math.abs(cur.weightL - cur.weightR) < 0.03 ? 'even' : (cur.weightL > cur.weightR ? 'left' : 'right');
+    drawMiniSki(cur.skiLX, cur.skiLY, cur.yawL, mainSide === 'left');
+    drawMiniSki(cur.skiRX, cur.skiRY, cur.yawR, mainSide === 'right');
 
     ctx.fillStyle = '#facc15';
     ctx.strokeStyle = '#09111d';
@@ -2402,6 +2628,18 @@
         ctx.fillStyle = 'rgba(226, 232, 240, 0.68)';
         ctx.font = '600 10.5px -apple-system, sans-serif';
         ctx.fillText(tr.horizRefFrontal(state.viewMode === 'rear', state.slopeDeg, (f.beta * RAD).toFixed(0)), 12, H - 10);
+      } else if (state.viewMode === 'top' && !state.orbit.customActive) {
+        // Subtle fall-line center axis pointing straight UP (downhill)
+        const flA = projSlope(0, -patchSize, 0), flB = projSlope(0, patchSize, 0);
+        if (flA && flB) {
+          ctx.strokeStyle = 'rgba(248, 113, 113, 0.26)';
+          ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(flA.x, flA.y); ctx.lineTo(flB.x, flB.y); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.68)';
+        ctx.font = '600 10.5px -apple-system, sans-serif';
+        ctx.fillText(tr.horizRefTop(state.slopeDeg, (f.beta * RAD).toFixed(0)), 12, H - 10);
       }
       ctx.restore();
     }
@@ -2432,8 +2670,9 @@
       };
     }
 
-    const skiLeft  = buildSkiMesh(+halfStance, f.yawL, f.rollL, f.outsideSki === 'left');
-    const skiRight = buildSkiMesh(-halfStance, f.yawR, f.rollR, f.outsideSki === 'right');
+    const mainSide = Math.abs(f.weightL - f.weightR) < 0.03 ? 'even' : (f.weightL > f.weightR ? 'left' : 'right');
+    const skiLeft  = buildSkiMesh(+halfStance, f.yawL, f.rollL, mainSide === 'left');
+    const skiRight = buildSkiMesh(-halfStance, f.yawR, f.rollR, mainSide === 'right');
 
     // Snow spray
     const sprayIntensity = Math.min(1, (f.skidDeg / 20) * (f.v / 6) + (Math.abs(f.F_edge) / (f.G * 1.4)) * 0.45);
@@ -2458,18 +2697,23 @@
       const pts = sk.poly.map(projW);
       if (pts.some(p => !p)) continue;
       ctx.save();
-      ctx.fillStyle = sk.isOutside ? '#1e3a5f' : '#162944';
-      ctx.strokeStyle = sk.isOutside ? '#7dd3fc' : '#64748b';
-      ctx.lineWidth = sk.isOutside ? 2.0 : 1.4;
+      ctx.fillStyle = sk.isOutside ? '#1e3656' : '#132236';
+      ctx.strokeStyle = sk.isOutside ? '#94a3b8' : '#475569';
+      ctx.lineWidth = sk.isOutside ? 1.7 : 1.2;
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pts[0].y);
       for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
       ctx.closePath(); ctx.fill(); ctx.stroke();
       const ePts = sk.edge.map(projW);
       if (ePts.every(Boolean)) {
-        ctx.strokeStyle = sk.isOutside ? '#fb923c' : '#38bdf8';
-        ctx.lineWidth = sk.isOutside ? 3.2 : 2.0;
+        if (sk.isOutside) {
+          ctx.shadowColor = 'rgba(251, 146, 60, 0.7)';
+          ctx.shadowBlur = 8;
+        }
+        ctx.strokeStyle = sk.isOutside ? '#fb923c' : '#64748b';
+        ctx.lineWidth = sk.isOutside ? 3.8 : 1.6;
         ctx.beginPath(); ctx.moveTo(ePts[0].x, ePts[0].y); ctx.quadraticCurveTo(ePts[1].x, ePts[1].y, ePts[2].x, ePts[2].y); ctx.stroke();
+        ctx.shadowBlur = 0;
       }
       ctx.restore();
     }
@@ -2515,6 +2759,7 @@
     const forceScale = 2.05 / (state.mass * G_ACC);
     const isFrontal = (state.viewMode === 'rear' || state.viewMode === 'front') && !state.orbit.customActive;
     const isSide = state.viewMode === 'side' && !state.orbit.customActive;
+    const isTop = state.viewMode === 'top' && !state.orbit.customActive;
 
     function draw3DVec(originW, vecW, color, label, opts = {}) {
       const { dashed = false, lw = 2.6, alpha = 1, registerLabel = true, preferSide, dist } = opts;
@@ -2534,15 +2779,29 @@
       return { p0, p1, endW };
     }
 
-    // PASS 1 (BEHIND SKIER): Draw body-crossing vectors (G, N, R_perp) behind the skier so
-    // they originate at exact physical points and extend cleanly past the head & below the snow
-    // without painting heavy lines across the person's torso and face!
+    // PASS 1 (BEHIND SKIER): Draw body-crossing vectors (G, F_n, F_snow = F_n + F_edge + F_skid)
+    // and the 3D dashed orthogonal decomposition box showing how F_snow splits into F_n + F_edge + F_skid!
+    const snowBrake = f.F_skid + f.F_glide;
     const vecG = [0, 0, -f.G * forceScale];
     const vecN = vScale(basis.en, f.N * forceScale);
     const vecFe = vScale(basis.lHat, f.F_edge * forceScale);
-    const vecR = vAdd(vecN, vecFe);
+    const vecFskid = vScale(basis.tHat, -snowBrake * forceScale);
+    const vecFsnow = vAdd(vAdd(vecN, vecFe), vecFskid);
 
-    // Subtle slope normal guide only when Normal force N is hidden
+    function drawDashedEdge(wA, wB, color, alpha = 0.45, lw = 1.25) {
+      const pA = projW(wA), pB = projW(wB);
+      if (!pA || !pB) return;
+      if (Math.hypot(pB.x - pA.x, pB.y - pA.y) < 3) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = alpha;
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Subtle slope normal guide only when F_n is hidden
     if (state.forceLayers.angles && !state.forceLayers.snow && pSup) {
       const pNormTop = projW(vAdd(supWorld, vScale(basis.en, 1.85)));
       if (pNormTop) {
@@ -2558,7 +2817,7 @@
       }
     }
 
-    // Subtle COM equilibrium line only when Resultant R_perp is hidden
+    // Subtle COM equilibrium line only when F_snow is hidden
     if (state.forceLayers.angles && !state.forceLayers.resultant && pCom && pSup) {
       ctx.save();
       ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
@@ -2568,31 +2827,67 @@
     }
 
     // 1. Gravity G & slope decomposition triangle in Side view (below the snow, never on torso!)
-    if (state.forceLayers.grav) {
-      draw3DVec(comWorld, vecG, '#f87171', tr.vecG(f.G.toFixed(0)), { lw: 2.8, dist: 16 });
+    if (state.forceLayers.grav && !isTop) {
+      draw3DVec(comWorld, vecG, '#f87171', tr.vecG, { lw: 2.8, dist: 16 });
       if (isSide) {
         const vecGp = vScale(basis.en, -f.Gp * forceScale);
         const gpTipW = vAdd(comWorld, vecGp);
-        draw3DVec(comWorld, vecGp, '#fca5a5', tr.vecGp(f.Gp.toFixed(0)), { dashed: true, lw: 1.8, alpha: 0.9, dist: 18 });
-        draw3DVec(gpTipW, vScale(basis.tHat, f.Gt * forceScale), '#fca5a5', tr.vecGt(f.Gt.toFixed(0)), { dashed: true, lw: 1.9, alpha: 0.95, dist: 18 });
+        draw3DVec(comWorld, vecGp, '#fca5a5', tr.vecGp, { dashed: true, lw: 1.8, alpha: 0.9, dist: 18 });
+        draw3DVec(gpTipW, vScale(basis.tHat, f.Gt * forceScale), '#fca5a5', tr.vecGt, { dashed: true, lw: 1.9, alpha: 0.95, dist: 18 });
       }
     }
 
-    // 2. Normal N (behind skier, emerging clearly above helmet)
-    let resN = null, resR = null;
+    // 2. Normal component F_n (behind skier, emerging clearly above helmet)
     if (state.forceLayers.snow) {
-      resN = draw3DVec(supWorld, vecN, '#4ade80', tr.vecN(f.N.toFixed(0)), { lw: 2.7, dist: 18 });
+      draw3DVec(supWorld, vecN, '#4ade80', tr.vecN, { lw: 2.7, dist: 18 });
     }
 
-    // 3. Resultant Snow Reaction R_perp (behind skier, emerging high above helmet + dashed sum line from N tip)
-    if (state.forceLayers.resultant && !isSide) {
-      resR = draw3DVec(supWorld, vecR, '#fde047', tr.vecR(f.R_perp.toFixed(0), f.gForce.toFixed(2)), { dashed: true, lw: 2.4, dist: 20 });
-      if (state.forceLayers.snow && resN && resR && Math.abs(f.F_edge) > 25) {
-        ctx.save();
-        ctx.strokeStyle = 'rgba(251, 146, 60, 0.45)';
-        ctx.setLineDash([4, 3]); ctx.lineWidth = 1.3;
-        ctx.beginPath(); ctx.moveTo(resN.p1.x, resN.p1.y); ctx.lineTo(resR.p1.x, resR.p1.y); ctx.stroke();
-        ctx.restore();
+    // 3. Total 3D Snow Reaction F_snow = F_n + F_edge + F_skid + dashed 3D orthogonal decomposition box
+    if (state.forceLayers.resultant) {
+      const pN = vAdd(supWorld, vecN);
+      const pE = vAdd(supWorld, vecFe);
+      const pS = vAdd(supWorld, vecFskid);
+      const pNE = vAdd(pN, vecFe);
+      const pNS = vAdd(pN, vecFskid);
+      const pES = vAdd(pE, vecFskid);
+      const pAll = vAdd(supWorld, vecFsnow);
+
+      const showFn = state.forceLayers.snow;
+      const showFe = state.forceLayers.snow && !isSide && Math.abs(f.F_edge) > 15;
+      const showFs = state.forceLayers.drag && snowBrake > 15;
+
+      // Draw color-coded dashed 3D box edges connecting F_n, F_edge, F_skid -> F_snow
+      if (isSide) {
+        // Side profile: clean 2D rectangle F_n + F_skid = F_snow
+        if (showFn && showFs) {
+          drawDashedEdge(pN, pNS, '#f472b6', 0.55, 1.3);
+          drawDashedEdge(pS, pNS, '#4ade80', 0.55, 1.3);
+        }
+        draw3DVec(supWorld, vAdd(vecN, vecFskid), '#fde047', tr.vecR, { lw: 2.7, dist: 20 });
+      } else {
+        // 3D orthogonal box edges:
+        // Snow-plane rectangle: F_edge + F_skid -> pES
+        if (showFe && showFs) {
+          drawDashedEdge(pE, pES, '#f472b6', 0.50, 1.25);
+          drawDashedEdge(pS, pES, '#fb923c', 0.50, 1.25);
+          if (showFn) drawDashedEdge(pES, pAll, '#4ade80', 0.55, 1.35);
+        }
+        // Upper plane & vertical edges meeting at F_snow tip (pAll)
+        if (showFn && showFe) {
+          drawDashedEdge(pN, pNE, '#fb923c', 0.48, 1.25);
+          drawDashedEdge(pE, pNE, '#4ade80', 0.36, 1.15);
+          if (showFs) {
+            drawDashedEdge(pNE, pAll, '#f472b6', 0.55, 1.3);
+            drawDashedEdge(pN, pNS, '#f472b6', 0.36, 1.15);
+            drawDashedEdge(pNS, pAll, '#fb923c', 0.45, 1.2);
+            drawDashedEdge(pS, pNS, '#4ade80', 0.34, 1.1);
+          }
+        } else if (showFn && showFs) {
+          drawDashedEdge(pN, pNS, '#f472b6', 0.50, 1.25);
+          drawDashedEdge(pS, pNS, '#4ade80', 0.50, 1.25);
+        }
+        // Always draw the true 3D F_snow vector so toggling Decompose ON/OFF keeps F_snow stationary!
+        draw3DVec(supWorld, vecFsnow, '#fde047', tr.vecR, { lw: isTop ? 2.9 : 2.7, dist: 20 });
       }
     }
 
@@ -2600,10 +2895,10 @@
     const limbs = [
       { a: handL_pos, b: poleTipL, w: 1.5, col: '#94a3b8' },
       { a: handR_pos, b: poleTipR, w: 1.5, col: '#94a3b8' },
-      { a: skiLeft.bootBase,  b: kneeL_pos, w: 7.2, col: f.outsideSki === 'left' ? '#fb923c' : '#38bdf8' },
-      { a: skiRight.bootBase, b: kneeR_pos, w: 7.2, col: f.outsideSki === 'right' ? '#fb923c' : '#38bdf8' },
-      { a: kneeL_pos, b: hipL_pos, w: 8.6, col: '#1e3a5f' },
-      { a: kneeR_pos, b: hipR_pos, w: 8.6, col: '#1e3a5f' },
+      { a: skiLeft.bootBase,  b: kneeL_pos, w: mainSide === 'left' ? 7.8 : 6.6,  col: mainSide === 'left'  ? '#fb923c' : '#64748b' },
+      { a: skiRight.bootBase, b: kneeR_pos, w: mainSide === 'right' ? 7.8 : 6.6, col: mainSide === 'right' ? '#fb923c' : '#64748b' },
+      { a: kneeL_pos, b: hipL_pos, w: 8.6, col: mainSide === 'left'  ? '#c26227' : '#26364d' },
+      { a: kneeR_pos, b: hipR_pos, w: 8.6, col: mainSide === 'right' ? '#c26227' : '#26364d' },
       { a: hipL_pos,  b: hipR_pos, w: 8.0, col: '#294872' },
       { a: hipC_pos,  b: neck_pos, w: 14.0, col: '#e2e8f0' },
       { a: shL_pos,   b: shR_pos,  w: 9.0, col: '#f8fafc' },
@@ -2651,26 +2946,26 @@
     }
 
     // PASS 3 (IN FRONT OF SKIER): Subtle line-of-action traces + unobstructed outward forces (F_edge, Drag)
-    if (state.forceLayers.grav) {
+    if (state.forceLayers.grav && !isTop) {
       draw3DVec(comWorld, vecG, '#f87171', null, { dashed: true, lw: 1.4, alpha: 0.28, registerLabel: false });
     }
     if (state.forceLayers.snow) {
-      draw3DVec(supWorld, vecN, '#4ade80', null, { dashed: true, lw: 1.3, alpha: 0.24, registerLabel: false });
+      draw3DVec(supWorld, vecN, '#4ade80', null, { dashed: !isTop, lw: isTop ? 2.4 : 1.3, alpha: isTop ? 0.85 : 0.24, registerLabel: false });
       if (!isSide && Math.abs(f.F_edge) > 15) {
-        draw3DVec(supWorld, vecFe, '#fb923c', tr.vecFe(Math.abs(f.F_edge).toFixed(0)), { lw: 3.0, dist: 16 });
+        draw3DVec(supWorld, vecFe, '#fb923c', tr.vecFe, { lw: 3.0, dist: 16 });
       }
     }
-    if (state.forceLayers.resultant && !isSide) {
-      draw3DVec(supWorld, vecR, '#fde047', null, { dashed: true, lw: 1.3, alpha: 0.26, registerLabel: false });
+    if (state.forceLayers.resultant) {
+      const vecRFront = isSide ? vAdd(vecN, vecFskid) : vecFsnow;
+      draw3DVec(supWorld, vecRFront, '#fde047', null, { dashed: !isTop, lw: isTop ? 2.7 : 1.3, alpha: isTop ? 0.9 : 0.26, registerLabel: false });
     }
 
-    // 4. Drag / Braking (clearly visible in Side & Orbit, pointing cleanly behind the skier)
-    if (state.forceLayers.drag && !isFrontal) {
-      const snowBrake = f.F_skid + f.F_glide;
-      draw3DVec(supWorld, vScale(basis.tHat, -snowBrake * forceScale * 1.35), '#f472b6', tr.vecSnowDrag(snowBrake.toFixed(0)), { lw: 2.7, dist: 16 });
-      if (f.F_air > 8) {
+    // 4. Snow Drag F_skid (at exact same forceScale as F_n & F_edge so the 3D box closes cleanly!) + Air Drag F_air
+    if (state.forceLayers.drag) {
+      draw3DVec(supWorld, vecFskid, '#f472b6', tr.vecSnowDrag, { lw: 2.7, dist: 16 });
+      if (!isFrontal && f.F_air > 8) {
         const airOrigin = vAdd(comWorld, vScale(basis.tHat, -0.22));
-        draw3DVec(airOrigin, vScale(basis.tHat, -f.F_air * forceScale * 2.0), '#f9a8d4', tr.vecAirDrag(f.F_air.toFixed(0)), { dashed: true, lw: 2.0, dist: 16 });
+        draw3DVec(airOrigin, vScale(basis.tHat, -f.F_air * forceScale * 2.0), '#f9a8d4', tr.vecAirDrag, { dashed: true, lw: 2.0, dist: 16 });
       }
     }
 
@@ -2713,7 +3008,7 @@
       }
     }
 
-    // Glowing COM Sphere & Snow Contact Dot
+    // Glowing COM Sphere & Snow Contact Dot (plus G ⊗ into-page marker in Top-Down view)
     if (state.forceLayers.angles && pCom) {
       ctx.save();
       const glow = ctx.createRadialGradient(pCom.x, pCom.y, 1, pCom.x, pCom.y, 13);
@@ -2722,9 +3017,24 @@
       glow.addColorStop(1, 'rgba(250, 204, 21, 0)');
       ctx.fillStyle = glow;
       ctx.beginPath(); ctx.arc(pCom.x, pCom.y, 13, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#09111d'; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.arc(pCom.x, pCom.y, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (!isTop || !state.forceLayers.grav) {
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#09111d'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(pCom.x, pCom.y, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
       ctx.restore();
+    }
+    if (isTop && state.forceLayers.grav && pCom) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(9, 17, 29, 0.88)';
+      ctx.strokeStyle = '#f87171';
+      ctx.lineWidth = 1.9;
+      ctx.beginPath(); ctx.arc(pCom.x, pCom.y, 7.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(pCom.x - 4.4, pCom.y - 4.4); ctx.lineTo(pCom.x + 4.4, pCom.y + 4.4);
+      ctx.moveTo(pCom.x + 4.4, pCom.y - 4.4); ctx.lineTo(pCom.x - 4.4, pCom.y + 4.4);
+      ctx.stroke();
+      ctx.restore();
+      labels.push({ x: pCom.x, y: pCom.y, dx: 0.7, dy: 0.7, dist: 24, text: tr.vecGInto, color: '#f87171' });
     }
     if (pSup) {
       ctx.save();
@@ -2883,26 +3193,26 @@
     ctx.textAlign = 'left';
     ctx.restore();
 
-    // Draw Twin Skis from Top-Down (crystal clear V-wedge / Stem / Parallel!)
+    // Draw Twin Skis from Top-Down (highlights main weighted ski + its active biting edge!)
+    const mainSide = Math.abs(f.weightL - f.weightR) < 0.03 ? 'even' : (f.weightL > f.weightR ? 'left' : 'right');
     const supLat = f.halfStance * (f.weightL - f.weightR) * 0.65;
-    const drawTopSki = (latOff, yaw, isOutside, weightPct, label) => {
+    const drawTopSki = (latOff, yaw, roll, isMain, weightPct, label) => {
       const p = toXY(latOff, 0);
       const halfLenPx = 0.80 * pxPerM;
       const halfWPx = 0.055 * pxPerM;
-      // Ski forward direction in (l, t): (sin(yaw), cos(yaw))
-      // In screen coords: dx = -sin(yaw), dy = -cos(yaw)
-      const angle = Math.atan2(-Math.sin(yaw), -Math.cos(yaw));
+      // In screen coords: -X = skier left (+l), +X = skier right (-l).
+      // roll >= 0 => left edge (+l, xSide = -1) bites; roll < 0 => right edge (-l, xSide = +1) bites.
+      const xSide = roll >= 0 ? -1 : 1;
       ctx.save();
       ctx.translate(p.x, p.y);
-      ctx.rotate(-yaw); // check: when yaw > 0 (tip points left, -X), rotate(-yaw) rotates -Y (up) toward -X (left)!
-      // Shadow / weight glow
-      if (isOutside) {
+      ctx.rotate(-yaw);
+      if (isMain) {
         ctx.shadowColor = 'rgba(251, 146, 60, 0.45)';
-        ctx.shadowBlur = 12;
+        ctx.shadowBlur = 10;
       }
-      ctx.fillStyle = isOutside ? '#264773' : '#172b47';
-      ctx.strokeStyle = isOutside ? '#fb923c' : '#7dd3fc';
-      ctx.lineWidth = isOutside ? 2.4 : 1.6;
+      ctx.fillStyle = isMain ? '#223d63' : '#142236';
+      ctx.strokeStyle = isMain ? '#94a3b8' : '#475569';
+      ctx.lineWidth = isMain ? 1.8 : 1.3;
       // Shaped carving ski silhouette
       ctx.beginPath();
       ctx.moveTo(-halfWPx, halfLenPx);
@@ -2912,10 +3222,18 @@
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+
+      // Active biting edge highlight along the exact biting side of the ski
+      ctx.strokeStyle = isMain ? '#fb923c' : '#64748b';
+      ctx.lineWidth = isMain ? 3.4 : 1.5;
+      ctx.beginPath();
+      ctx.moveTo(xSide * halfWPx, halfLenPx * 0.94);
+      ctx.quadraticCurveTo(xSide * halfWPx * 0.72, 0, xSide * halfWPx * 1.08, -halfLenPx * 0.80);
+      ctx.stroke();
       ctx.shadowBlur = 0;
 
       // Boot binding rectangle
-      ctx.fillStyle = isOutside ? '#fdba74' : '#94a3b8';
+      ctx.fillStyle = isMain ? '#fdba74' : '#64748b';
       roundRect(ctx, -halfWPx * 0.78, -halfLenPx * 0.14, halfWPx * 1.56, halfLenPx * 0.32, 3);
       ctx.fill();
       ctx.restore();
@@ -2923,15 +3241,15 @@
       // Label ski & load % cleanly below tail
       const tailPt = toXY(latOff - 0.88 * Math.sin(yaw), -0.92 * Math.cos(yaw));
       ctx.save();
-      ctx.fillStyle = isOutside ? '#fdba74' : '#94a3b8';
+      ctx.fillStyle = isMain ? '#fdba74' : '#94a3b8';
       ctx.font = '700 10px -apple-system, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(`${label} ${Math.round(weightPct*100)}%`, tailPt.x, Math.min(H - 8, tailPt.y + 12));
       ctx.restore();
     };
 
-    drawTopSki(+f.halfStance, f.yawL, f.outsideSki === 'left', f.weightL, state.lang === 'zh' ? '左' : 'L');
-    drawTopSki(-f.halfStance, f.yawR, f.outsideSki === 'right', f.weightR, state.lang === 'zh' ? '右' : 'R');
+    drawTopSki(+f.halfStance, f.yawL, f.rollL, mainSide === 'left', f.weightL, state.lang === 'zh' ? '左' : 'L');
+    drawTopSki(-f.halfStance, f.yawR, f.rollR, mainSide === 'right', f.weightR, state.lang === 'zh' ? '右' : 'R');
 
     // Draw Skid / Drift Angle γ arc on the outside ski!
     if (state.kinLayers.skid) {
@@ -2982,9 +3300,9 @@
     // Draw Kinematics Vectors (v, a_t, a_c, net a) originating cleanly from COM!
     const kLabels = [];
     if (state.kinLayers.vel) {
-      const vPx = Math.min(92, Math.max(26, f.v * 7.8));
+      const vPx = Math.min(96, Math.max(18, f.v * 7.8));
       draw2DArrow(ctx, pCom.x, pCom.y, pCom.x, pCom.y - vPx, '#22d3ee', 3.2, 9);
-      kLabels.push({ x: pCom.x, y: pCom.y - vPx, dx: 0.4, dy: -1, text: `v ${f.v.toFixed(1)} m/s`, color: '#22d3ee' });
+      kLabels.push({ x: pCom.x, y: pCom.y - vPx, dx: 0.4, dy: -1, text: 'v', color: '#22d3ee' });
     }
 
     if (state.kinLayers.acc) {
@@ -2998,17 +3316,17 @@
         ctx.save(); ctx.setLineDash([4, 3]);
         draw2DArrow(ctx, pCom.x, pCom.y, axEnd, pCom.y, '#c084fc', 2.2, 7);
         ctx.restore();
-        kLabels.push({ x: axEnd, y: pCom.y, dx: -acPx, dy: 0.3, text: `a_c ${Math.abs(f.ac).toFixed(1)}`, color: '#c084fc' });
+        kLabels.push({ x: axEnd, y: pCom.y, dx: -acPx, dy: 0.3, text: 'a_c', color: '#c084fc' });
       }
       if (Math.abs(atPx) > 4) {
         ctx.save(); ctx.setLineDash([4, 3]);
         draw2DArrow(ctx, pCom.x, pCom.y, pCom.x, ayEnd, '#ddd6fe', 2.1, 7);
         ctx.restore();
-        kLabels.push({ x: pCom.x, y: ayEnd, dx: -0.9, dy: -atPx, text: `a_t ${f.at >= 0 ? '+' : ''}${f.at.toFixed(1)}`, color: '#ddd6fe' });
+        kLabels.push({ x: pCom.x, y: ayEnd, dx: -0.9, dy: -atPx, text: 'a_t', color: '#ddd6fe' });
       }
       if (Math.hypot(acPx, atPx) > 6) {
         draw2DArrow(ctx, pCom.x, pCom.y, axEnd, ayEnd, '#a78bfa', 3.0, 8.5);
-        kLabels.push({ x: axEnd, y: ayEnd, dx: -acPx, dy: -atPx - 0.5, text: `a ${f.aMag.toFixed(1)} m/s²`, color: '#a78bfa' });
+        kLabels.push({ x: axEnd, y: ayEnd, dx: -acPx, dy: -atPx - 0.5, text: 'a', color: '#a78bfa' });
       }
     }
 
@@ -3204,7 +3522,7 @@
       return {
         title: `Parallel · High-G Carved Apex (${turnDir})`,
         body: `Below the fall line hits peak loading: outside edge reaches ${(f.edgeOutRad*RAD).toFixed(1)}°, edge force peaks at ${Math.abs(f.F_edge).toFixed(0)} N, and your legs feel ${f.gForce.toFixed(2)} G (${f.R_perp.toFixed(0)} N)!`,
-        tip: `Notice angulation (${(f.angulation*RAD).toFixed(1)}°): hips drive inside while the torso counter-balances slightly outward so resultant R_⊥ passes directly through COM.`
+        tip: `Notice angulation (${(f.angulation*RAD).toFixed(1)}°): hips drive inside while the torso counter-balances slightly outward so total snow force F_snow passes directly through COM.`
       };
     }
 
@@ -3271,7 +3589,7 @@
     return {
       title: `平行式 · 出弯高 G 值压刃峰值 (${turnDir})`,
       body: `过滚落线后迎来全弯最大压力：外板刃角 ${(f.edgeOutRad*RAD).toFixed(1)}°、立刃力 ${Math.abs(f.F_edge).toFixed(0)} N，双腿承受 ${f.gForce.toFixed(2)} G（${f.R_perp.toFixed(0)} N）雪面总反力！`,
-      tip: `看反弓（${(f.angulation*RAD).toFixed(1)}°）：髋部向弯内顶、上身微向外侧补偿，让刃角大于倾倒角同时确保合力 R_⊥ 精准穿过重心。`
+      tip: `看反弓（${(f.angulation*RAD).toFixed(1)}°）：髋部向弯内顶、上身微向外侧补偿，让刃角大于倾倒角同时确保雪面合力 F_snow 精准穿过重心。`
     };
   }
 
@@ -3311,12 +3629,13 @@
     document.getElementById('tabRear').textContent = tr.tabRear;
     document.getElementById('tabSide').textContent = tr.tabSide;
     document.getElementById('tabFront').textContent = tr.tabFront;
+    document.getElementById('tabTop').textContent = tr.tabTop;
     document.getElementById('tabOrbit').textContent = tr.tabOrbit;
     document.getElementById('lblForceLayers').textContent = tr.forceLayers;
     document.getElementById('flGrav').textContent = tr.flGrav;
-    document.getElementById('flSnow').textContent = tr.flSnow;
     document.getElementById('flRes').textContent = tr.flRes;
-    document.getElementById('flDrag').textContent = tr.flDrag;
+    document.getElementById('flDecomp').textContent = tr.flDecomp;
+    document.getElementById('flDecompBtn').title = tr.flDecompTitle;
     document.getElementById('flAngles').textContent = tr.flAngles;
     document.getElementById('resetCamBtn').textContent = tr.resetCam;
     document.getElementById('orbitHint').textContent = tr.orbitHint;
@@ -3351,6 +3670,25 @@
     document.getElementById('cLegEdge').textContent = tr.cLegEdge;
     document.getElementById('cLegCom').textContent = tr.cLegCom;
     document.getElementById('cLegFe').textContent = tr.cLegFe;
+
+    document.getElementById('notationCardTitle').textContent = tr.notationCardTitle;
+    document.getElementById('notationCardHint').textContent = tr.notationCardHint;
+    document.getElementById('notationGrid').innerHTML = tr.notationCols.map(col => `
+      <div class="notation-col">
+        <div class="notation-col-head">
+          <span class="notation-col-title">${col.title}</span>
+          <span class="notation-eq ${col.eqClass}">${col.eq}</span>
+        </div>
+        <div class="notation-list">
+          ${col.rows.map(r => `
+            <div class="notation-row">
+              <span class="notation-sym"><span class="f-dot" style="background:${r.col}"></span>${r.sym}</span>
+              <span class="notation-desc"><span class="notation-dir">${r.dir}</span>${r.desc}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
 
     document.getElementById('formulaCard').innerHTML = tr.formulas.map(it => `
       <div class="formula-item">
@@ -3389,34 +3727,42 @@
     document.getElementById('mSkidAngle').textContent = tr.skidSub(f.skidDeg.toFixed(1));
 
     const wL = Math.round(f.weightL * 100), wR = 100 - wL;
-    document.getElementById('weightLeftBar').style.width = `${wL}%`;
-    document.getElementById('weightRightBar').style.width = `${wR}%`;
+    const mainSide = Math.abs(f.weightL - f.weightR) < 0.03 ? 'even' : (f.weightL > f.weightR ? 'left' : 'right');
+    const leftBar = document.getElementById('weightLeftBar');
+    const rightBar = document.getElementById('weightRightBar');
+    leftBar.style.width = `${wL}%`;
+    rightBar.style.width = `${wR}%`;
+    leftBar.className = `weight-left ${mainSide === 'left' ? 'main-load' : (mainSide === 'even' ? 'even-load' : '')}`;
+    rightBar.className = `weight-right ${mainSide === 'right' ? 'main-load' : (mainSide === 'even' ? 'even-load' : '')}`;
     document.getElementById('leftWeightLabel').innerHTML =
-      `${tr.leftSki} ${wL}%${f.outsideSki === 'left' ? `<span class="outside-tag">${tr.outsideTag}</span>` : ''}`;
+      `<span style="color:${mainSide === 'left' ? '#fdba74' : 'var(--text-1)'}">${tr.leftSki} ${wL}%</span>${mainSide === 'left' ? `<span class="outside-tag">${tr.outsideTag}</span>` : ''}`;
     document.getElementById('rightWeightLabel').innerHTML =
-      `${f.outsideSki === 'right' ? `<span class="outside-tag">${tr.outsideTag}</span>` : ''}${wR}% ${tr.rightSki}`;
+      `${mainSide === 'right' ? `<span class="outside-tag">${tr.outsideTag}</span>` : ''}<span style="color:${mainSide === 'right' ? '#fdba74' : 'var(--text-1)'}">${wR}% ${tr.rightSki}</span>`;
 
-    const maxFBar = Math.max(f.G * 1.45, f.R_perp * 1.05);
+    const fSnowTotal = Math.hypot(f.N, f.F_edge, f.F_skid + f.F_glide);
+    const maxFBar = Math.max(f.G * 1.45, fSnowTotal * 1.05);
     const fn = tr.fNames;
-    const forceItems = [
-      { name: fn.G, val: f.G, color: '#f87171' },
-      { name: fn.N, val: f.N, color: '#4ade80' },
-      { name: fn.Fe, val: Math.abs(f.F_edge), color: '#fb923c' },
-      { name: fn.R, val: f.R_perp, color: '#fde047' },
-      { name: fn.Gt, val: f.Gt, color: '#fca5a5' },
-      { name: fn.Fskid, val: f.F_skid, color: '#f472b6' },
-      { name: fn.Fother, val: f.F_glide + f.F_air, color: '#c084fc' }
-    ];
-
-    document.getElementById('forceList').innerHTML = forceItems.map(it => `
+    const renderForceRow = (it, bold = false) => `
       <div class="force-row">
-        <div class="force-name"><span class="f-dot" style="background:${it.color}"></span>${it.name}</div>
+        <div class="force-name" style="${bold ? 'color:var(--text-0);font-weight:700;' : ''}"><span class="f-dot" style="background:${it.color}"></span>${it.name}</div>
         <div class="f-bar-bg"><div class="f-bar-fill" style="width:${Math.min(100,(it.val/maxFBar)*100).toFixed(1)}%;background:${it.color}"></div></div>
         <div class="force-num">${it.val.toFixed(0)} N</div>
       </div>
-    `).join('') + `
-      <div class="newton-verify">${tr.newtonCheck((f.F_net_t >= 0 ? '+' : '') + f.F_net_t.toFixed(1), Math.abs(f.F_net_l).toFixed(1))}</div>
     `;
+
+    document.getElementById('forceList').innerHTML =
+      renderForceRow({ name: fn.R, val: fSnowTotal, color: '#fde047' }, true) +
+      `<div class="force-sub-group">` +
+        renderForceRow({ name: fn.N, val: f.N, color: '#4ade80' }) +
+        renderForceRow({ name: fn.Fe, val: Math.abs(f.F_edge), color: '#fb923c' }) +
+        renderForceRow({ name: fn.Fskid, val: f.F_skid + f.F_glide, color: '#f472b6' }) +
+      `</div>` +
+      renderForceRow({ name: fn.G, val: f.G, color: '#f87171' }, true) +
+      `<div class="force-sub-group grav-sub">` +
+        renderForceRow({ name: fn.Gt, val: f.Gt, color: '#fca5a5' }) +
+      `</div>` +
+      renderForceRow({ name: fn.Fother, val: f.F_air, color: '#c084fc' }) +
+      `<div class="newton-verify">${tr.newtonCheck((f.F_net_t >= 0 ? '+' : '') + f.F_net_t.toFixed(1), Math.abs(f.F_net_l).toFixed(1))}</div>`;
 
     const coach = getCoachingCopy(state.method, f);
     document.getElementById('coachMethodTag').textContent = tr.methodShort[state.method];
@@ -3439,11 +3785,29 @@
   // ---------------------------------------------------------------------------
   function updateSlopeBadge(deg) {
     const el = document.getElementById('slopeBadge');
+    const valEl = document.getElementById('slopeVal');
     const d = T().difficulty;
-    if (deg <= 12) { el.textContent = d.green; el.style.background = 'rgba(74,222,128,0.2)'; el.style.color = '#86efac'; }
-    else if (deg <= 18) { el.textContent = d.blue; el.style.background = 'rgba(56,189,248,0.2)'; el.style.color = '#7dd3fc'; }
-    else if (deg <= 24) { el.textContent = d.red; el.style.background = 'rgba(251,146,60,0.2)'; el.style.color = '#fdba74'; }
-    else { el.textContent = d.black; el.style.background = 'rgba(248,113,113,0.22)'; el.style.color = '#fca5a5'; }
+    const pct = Math.round(Math.tan(deg * DEG) * 100);
+    if (valEl) valEl.textContent = `${deg}° (${pct}%)`;
+    // US (NSAA) standard: Green ≤14° (≤25% grade), Blue 15–22° (25–40%), Black 23–30° (40–58%), Double Black >30° (>58%)
+    if (deg <= 14) {
+      el.textContent = d.green;
+      el.style.background = 'rgba(74,222,128,0.20)';
+      el.style.color = '#86efac';
+    } else if (deg <= 22) {
+      el.textContent = d.blue;
+      el.style.background = 'rgba(56,189,248,0.20)';
+      el.style.color = '#7dd3fc';
+    } else if (deg <= 30) {
+      el.textContent = d.black;
+      el.style.background = 'rgba(226,232,240,0.18)';
+      el.style.color = '#f1f5f9';
+    } else {
+      el.textContent = d.doubleBlack;
+      el.style.background = 'rgba(248,113,113,0.22)';
+      el.style.color = '#fca5a5';
+    }
+    el.title = T().slopeGradeTip(el.textContent, pct);
   }
 
   function updatePlayBtn() {
@@ -3470,7 +3834,6 @@
 
   document.getElementById('slopeSlider').addEventListener('input', e => {
     state.slopeDeg = Number(e.target.value);
-    document.getElementById('slopeVal').textContent = `${state.slopeDeg}°`;
     updateSlopeBadge(state.slopeDeg);
     rebuildAllSims();
     renderAll();
@@ -3554,6 +3917,7 @@
       if (state.viewMode === 'rear') { state.orbit.yaw = 0; state.orbit.pitch = 0.14; }
       else if (state.viewMode === 'front') { state.orbit.yaw = Math.PI; state.orbit.pitch = 0.12; }
       else if (state.viewMode === 'side') { state.orbit.yaw = -Math.PI * 0.5 + fCur.beta; state.orbit.pitch = 0.10; }
+      else if (state.viewMode === 'top') { state.orbit.yaw = 0; state.orbit.pitch = 1.48; }
     }
   });
   sceneCanvas.addEventListener('pointermove', e => {
@@ -3577,12 +3941,24 @@
   }, { passive: false });
 
   // Force & Kinematics Layer Toggles
+  function syncForceLayerChips() {
+    document.querySelectorAll('#forceLayerBar [data-flayer]').forEach(c => {
+      c.classList.toggle('on', !!state.forceLayers[c.dataset.flayer]);
+    });
+  }
   document.getElementById('forceLayerBar').addEventListener('click', e => {
     const chip = e.target.closest('[data-flayer]');
     if (!chip) return;
     const k = chip.dataset.flayer;
-    state.forceLayers[k] = !state.forceLayers[k];
-    chip.classList.toggle('on', state.forceLayers[k]);
+    if (k === 'decompose') {
+      const next = !state.forceLayers.decompose;
+      state.forceLayers.decompose = next;
+      state.forceLayers.snow = next;
+      state.forceLayers.drag = next;
+    } else {
+      state.forceLayers[k] = !state.forceLayers[k];
+    }
+    syncForceLayerChips();
     draw3DScene();
   });
   document.getElementById('kinLayerBar').addEventListener('click', e => {

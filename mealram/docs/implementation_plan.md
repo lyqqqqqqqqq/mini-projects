@@ -5,34 +5,41 @@
 Build **MealRAM v2**, a calm, local-first **weekly grocery planner & component meal-prep companion** built from scratch around an **ingredient-first** workflow (replacing the recipe-centric v1 archived in `v1/`).
 
 The core weekly loop is simple:
-1. **Plan a whole week's grocery** (`Weekly Planner`) so that **My Pantry (Long-Term Staples + Weekly Fresh) + This Week's Grocery Cart** is **well-balanced across food groups** and has **rich variety** (different protein sources, rainbow produce colors, and rotation from last week).
-2. **Keep your kitchen organized** (`My Pantry`) with a clear split between **Weekly Fresh** (perishables bought this week) and **Long-Term Staples** (grains, legumes, oils, sauces, spices, frozen backups).
-3. **Meal prep effortlessly from what you have** (`Prep Mode`) by selecting ingredients from My Pantry and viewing **very simple individual cooking guides** grouped by cooking method (`Oven / Sheet Pan`, `Stovetop / Pan`, `Rice Cooker / Pot`, `No-Cook / Wash & Prep`) — just temp, time, minimal seasoning, and fridge life, so you can batch-cook components and mix-and-match meals all week.
-4. **Curate your personal ingredient library** (`Ingredients`) with editable food groups, storage tiers, default weekly buy amounts, and 1–3 simple solo cooking methods per ingredient.
+1. **Plan a whole week's grocery** (`Weekly Planner`) so that **My Pantry (Long-Term Staples + Weekly Fresh) + This Week's Grocery Cart** is **well-balanced across food groups**, **gentle on digestion**, **Low-GI weighted**, and has **rich fresh variety** (different protein sources, rainbow produce colors, complementary carbs alongside pantry grains, and rotation from last week).
+2. **Keep your kitchen organized** (`My Pantry`) with a clear split between **Weekly Fresh** (perishables bought this week) and **Long-Term & Freezer Backups** (dry grains, oils, sauces, spices, plus frozen/canned backups), with a quick **`Low-GI Only (Lunch)`** filter pill.
+3. **Curate your personal ingredient library & click-to-prep guides** (`Ingredients`, plus click any ingredient in **Weekly Planner** or **My Pantry**) — clicking any ingredient opens a calm slide-over drawer showing simple ways to prep it (temp, time, basic seasoning, 2–3 short steps, fridge life) **only for ingredients that need prepping** (omitted for seasonings, sauces, oils, and zero-prep pantry toppers), with one-click `Mark Prepped ✓` and `Edit Ingredient`.
 
 ---
 
-## Core Workspaces (4 Top-Level Tabs)
+## Core Workspaces (3 Top-Level Tabs)
 
 ### 1. Weekly Planner (Hero Workspace)
 - **Live Balance & Variety Dashboard (Combined Kitchen View):**
   - Evaluates **My Pantry (stocked items) + Weekly Cart** together against customizable weekly quotas across **6 core food groups**:
-    1. **Proteins** (default target: `3` distinct — encouraging mix of Poultry, Seafood, Eggs/Dairy, Plant Protein)
-    2. **Leafy & Cruciferous** (default target: `2` distinct)
+    1. **Proteins** (default target: `3` distinct — encouraging mix of Poultry, Seafood, Eggs/Dairy, Pork, Plant Protein)
+    2. **Leafy & Greens** (default target: `2` distinct — gentle greens like spinach, romaine, kale, Swiss chard, bok choy, arugula; gassy brassicas optional)
     3. **Colorful Vegetables** (default target: `3` distinct)
-    4. **Fruits** (default target: `2` distinct)
-    5. **Grains & Starches** (default target: `2` distinct — typically satisfied by Long-Term Staples unless out/low)
+    4. **Fruits** (default target: `2` distinct — fresh & frozen)
+    5. **Grains & Starches (Carbs)** (default target: `2` distinct — pairs stocked dry grains like Multi-Grain Mix with complementary whole-food carbs like Kabocha Pumpkin, Butternut Squash, Baby Gold / Yukon Potatoes, Japanese Sweet Potato, Frozen Corn, or Soba Noodles)
     6. **Healthy Fats & Boosters** (default target: `2` distinct)
   - Displays segmented progress bars (`In Pantry` vs `In Weekly Cart` vs `Weekly Target`) so you never re-buy staples you already have.
-  - Displays a live **Variety Breakdown**:
-    - **Balance Score** (`0–100`) & **Variety Score** (`0–100`)
+  - **Planner Preferences (Live Toggles with Undo):**
+    - **Avoid gassy foods** (default ON): skips gas-producing foods (`broccoli`, `brussels`, `cabbage`, `cauliflower`, `black-beans`, `red-lentils`, plus any custom item flagged `gassy`) in auto-generation and swap suggestions.
+    - **Complement pantry grains** (default ON): when pantry already stocks dry grains (e.g., `Multi-Grain Rice Mix`, `Rolled Oats`), guarantees at least one complementary non-grain carb (`Butternut Squash`, `Acorn / Delicata Squash`, `Spaghetti Squash`, `Japanese Sweet Potato`, `Orange Sweet Potatoes`, `Fresh Taro Root`, `Chinese Yam`, `Kabocha Pumpkin`, `Baby / Yukon Gold Potatoes`, or `100% Buckwheat Soba Noodles`) in the weekly basket.
+    - **Prefer Low-GI foods** (default ON): weights `gi = 'low'` ingredients (`+14`) for steady afternoon energy while still leaving room for `medium` GI variety (e.g., Kabocha Pumpkin, Baby Potatoes, Red Beets, Red Grapes) and discouraging `high` GI auto-picks.
+    - **Favor freezable & long-lasting fresh** (default ON): shops **fresh ingredients first** (`storage = 'weekly'`), favoring fresh options that freeze well at home or keep `14d+` naturally, while keeping frozen/canned `backup = true` items as pantry/freezer reserves that never crowd out fresh weekly buys.
+  - Displays a live **Balance & Variety Breakdown**:
+    - **Balance Score** (`0–100`): weighted combination of **Food-Group Coverage (65%)** and **Minerals & Key Nutrients Coverage (35%)** across 8 essential micronutrients (**Iron**, **Calcium**, **Magnesium**, **Potassium**, **Zinc**, **Omega-3**, **Vitamin C**, and **Vit A & Folate** — targeting `2+` distinct food sources per week for each, with hover tooltips listing exact pantry + cart sources)
+    - **Variety Score** (`0–100`)
     - **Produce Color Spectrum** (5 colors: Green, Red/Orange, Yellow, Purple/Blue, White/Tan)
     - **Protein Source Diversity** (distinct protein sub-types this week)
+    - **Carb Variety** (distinct carb sub-types across pantry + cart, e.g., `Whole Grain, Squash & Pumpkin`)
+    - **Low-GI Picks** (count of Low-GI items in basket)
+    - **Freezable / 14d+ Picks** (count of home-freezable or `14d+` long-lasting picks in basket)
     - **Week-to-Week Rotation** (`New this week` vs `Repeat from last week`)
   - Compact **Edit Weekly Targets** controls so targets adapt to household size or travel weeks.
 - **Auto-Generate, Lock, Swap & Customize Weekly Basket:**
   - **`Generate Balanced Week`** / **`Regenerate Unlocked`**: deterministically fills remaining food-group gaps while maximizing sub-type diversity, color diversity, and novelty vs. last week, never overwriting locked items and never duplicating well-stocked pantry items.
-  - **Low-Staple Restock Strip**: surfaces any **Long-Term Staples** marked `Running Low` or `Out` with one-click `+ Add to Cart`.
   - **Per-Item Controls**:
     - **Lock / Unlock** (`🔒`) to pin must-have items across regenerations
     - **Swap** (`⇄`) opens an inline/popover list of smart alternatives in the same food group (highlighting color, sub-type, and whether it's new this week)
@@ -46,38 +53,17 @@ The core weekly loop is simple:
 ### 2. My Pantry (Live Kitchen Stock — Weekly Fresh vs. Long-Term Staples)
 - **Two-Tier Inventory Architecture:**
   - **`Weekly Fresh`**: perishables bought for the week (proteins, leafy greens, colorful veg, fruits, tofu, yogurt). Displays freshness status (`Fresh`, `Use First`), days on shelf, `Prepped ✓` indicator, and one-click actions (`Use First`, `Used Up`, `Prep`).
-  - **`Long-Term Staples`**: shelf-stable & freezer staples (grains, dried/canned beans, oils, vinegars, sauces, spices, nuts/seeds). Displays stock state (`In Stock`, `Running Low`) with one-click **`Running Low`** toggle and **`+ Cart`** shortcut to queue a restock in the Weekly Planner.
+  - **`Long-Term & Freezer Backups`**: shelf-stable dry staples (grains, oils, vinegars, sauces, spices, nuts/seeds) plus frozen/canned backup reserves (`backup = true`, badged `Backup`), with one-click **`+ Cart`** when you want to add a staple manually. Backups stay ready in your fridge/freezer without blocking fresh weekly buys.
 - **Filter & Quick Add:**
-  - Tier filter pills (`All`, `Weekly Fresh`, `Long-Term Staples`), food-group filter pills, search input, and a compact top **Quick Add to Pantry** bar.
-  - Click any pantry card/row to adjust quantity, switch tier/status, or peek at its solo cooking guide.
-  - Direct **`Start Meal Prep with Pantry →`** CTA linking straight to **Prep Mode**.
+  - Tier filter pills (`All`, `Weekly Fresh`, `Long-Term Staples`), **`Low-GI Only (Lunch)`** toggle pill for lunch meal prep, food-group filter dropdown, search input, and a compact top **Quick Add to Pantry** bar.
+  - Click any pantry card/row to open the **Prep-First Ingredient Drawer** (showing simple ways to prep it when needed, `Mark Prepped ✓` toggle, pantry/cart controls, and `Edit Ingredient`).
 
-### 3. Prep Mode (Simple Individual Ingredient Cooking Guides)
-- **Step 1 — Pick What You're Prepping:**
-  - Displays your currently stocked **Weekly Fresh** and **Long-Term Staples** (excluding seasonings that don't need solo cooking) as quick toggle chips/cards, flagging `Use First` items.
-  - One-click presets: **`Select Weekly Fresh`**, **`Balanced Batch`** (picks proteins + 1 grain + veggies from pantry), and **`Clear`**.
-- **Step 2 — Grouped Parallel Batch-Prep Board:**
-  - Automatically organizes selected ingredients into **4 simple cooking method groups** so you can cook in parallel:
-    1. **Oven / Sheet Pan** (displays shared oven temperature guidance, e.g., `400–425°F`)
-    2. **Stovetop / Pan**
-    3. **Rice Cooker / Pot**
-    4. **No-Cook / Wash & Prep**
-  - Each ingredient card is ultra-concise and practical:
-    - Ingredient name, pantry quantity, and **method switcher pills** (e.g., `Oven Roast` | `Air Fryer` | `Steam`) — switching methods immediately moves the card to the corresponding group.
-    - **Temp & Time** badge + **Fridge Life** badge (`Keeps 4 days`).
-    - **Basic Seasoning** line (e.g., `Olive oil, salt, pepper, garlic powder`).
-    - **2–3 short bullet steps** (cut, cook, doneness cue).
-    - **`Mark Prepped ✓`** checkbox — syncs `prepped = true` back to **My Pantry** and updates the session progress bar.
-- **Mix-and-Match Assembly Hint (Lightweight):**
-  - A compact bottom strip showing simple component pairings from what you're prepping (`1 Protein + 1 Grain/Carb + 2 Veggies + 1 Fat/Sauce`) with zero complex recipe overhead.
-
-### 4. Ingredients (Editable Reference Database)
-- Full-width searchable, filterable library of ingredients across all 7 groups (`Protein`, `Leafy & Cruciferous`, `Colorful Veg`, `Fruit`, `Grain & Starch`, `Healthy Fat & Dairy`, `Seasoning & Pantry`) and storage filter (`All` | `Weekly Fresh` | `Long-Term`).
-- Each row shows: Name, Food Group, Sub-type, Color dot, Storage Tier, Default Weekly Buy Qty, Primary Solo Cooking Method + Time, and live quick toggles (`In Pantry` / `+ Pantry`, `In Cart` / `+ Cart`).
-- **Click any row** to open the **Ingredient & Cooking Guide Drawer** (no redundant Edit buttons):
-  - Edit name, food group, sub-type, color, storage tier, default weekly qty, shelf life, and notes.
-  - View, edit, add, or remove **Simple Solo Cooking Guides** (method group, label, temp, time, basic seasoning, 2–3 steps, cooked fridge life).
-- **`+ Add Ingredient`** button to create new custom ingredients.
+### 3. Ingredients (Editable Reference Database) & Click-to-Prep Drawer
+- Full-width searchable, filterable library of ~133 curated ingredients across all 7 groups (`Protein`, `Leafy & Greens`, `Colorful Veg`, `Fruit`, `Grain & Starch`, `Healthy Fat & Dairy`, `Seasoning & Pantry` — including Chinese vegetables & seasonings alongside Mediterranean, Japanese, Korean, and American staples), storage filter (`All` | `Weekly Fresh` | `Long-Term`), and trait filter (`All Traits` | `Low GI (Lunch-Friendly)` | `Gentle (Non-Gassy)` | `Freezer-Friendly` | `Long-Lasting (14d+ / Freeze)` | `Freezer / Canned Backups` | `Flagged Gassy`).
+- Each row shows: Name (with `Low GI` / `Med GI` / `High GI`, `Backup`, and optional `Gassy` badges), Food Group, Sub-type, Color dot, Storage Tier + Shelf Life + `❄️` Freezable indicator, Default Weekly Buy Qty, Primary Solo Prep method + Time (or `No prep needed` for seasonings/oils/zero-prep toppers), and live quick toggles (`In Pantry` / `+ Pantry`, `In Cart` / `+ Cart`).
+- **Click any ingredient** (in **Weekly Planner**, **My Pantry**, or **Ingredients**) to open the **Prep-First Ingredient Drawer**:
+  - **View Mode (Default):** Shows ingredient traits (GI lunch suitability, storage, freezable, backup, gassy), key minerals & nutrients, notes, quick Pantry/Cart/`Mark Prepped ✓` buttons, and **Simple Ways to Prep** cards **only for ingredients that need prepping** (completely omitted for seasonings, sauces, oils, and zero-prep pantry toppers). Each prep card includes a **Cuisine badge** (`Chinese`, `Cantonese`, `Sichuan`, `Japanese`, `Korean`, `Mediterranean`, `American`, etc.), inline **Cuisine filter pills** when multiple cuisines exist, temp, time, basic seasoning, 2–3 short steps, cooked fridge life, and an optional clickable **Recipe Source** link (e.g., *Made With Lau*, *The Woks of Life*, *Just One Cookbook*, *Maangchi*, *Serious Eats*).
+  - **Edit Mode (`Edit Ingredient` or `+ Add Ingredient`):** Edit name, food group, sub-type, color, storage tier, default weekly qty, shelf life, `Glycemic Index (GI)`, `Freezer-friendly`, `Backup item`, `May cause gas`, key minerals & nutrients, notes, and (for non-seasonings) view, edit, add, or remove simple prep methods including **Cuisine**, **Recipe Source**, and **Source URL**.
 
 ---
 
@@ -87,9 +73,9 @@ The core weekly loop is simple:
 
 ```mermaid
 flowchart LR
-    UI["Responsive Web UI\n(Weekly Planner / My Pantry /\nPrep Mode / Ingredients)"]
+    UI["Responsive Web UI\n(Weekly Planner / My Pantry /\nIngredients + Click-to-Prep Drawer)"]
     OPT["Deterministic Weekly Planner\n& Variety Scorer"]
-    API["Local API Routes\n(/api/ingredients, /api/pantry,\n/api/planner, /api/prep)"]
+    API["Local API Routes\n(/api/ingredients, /api/pantry,\n/api/planner)"]
     DB[("Local SQLite DB\ndata/mealram_v2.db")]
 
     UI <--> API
@@ -117,7 +103,17 @@ erDiagram
         text storage_tier
         text default_qty
         int raw_shelf_days
+        text gi
+        int freezable
+        int backup
+        int gassy
+        text nutrients_json
         text notes
+    }
+
+    PLANNER_PREFERENCES {
+        text key PK
+        int enabled
     }
 
     PREP_GUIDES {
@@ -125,11 +121,14 @@ erDiagram
         text ingredient_id FK
         text method_group
         text label
+        text cuisine
         text temp
         text time_label
         text seasoning
         text steps_json
         int keeps_days
+        text source_name
+        text source_url
         int sort_order
     }
 
@@ -175,14 +174,20 @@ erDiagram
 
 ### Deterministic Weekly Generator Rules
 1. **Preserve User Intent:** Keep all `locked` items in the current weekly cart unchanged.
-2. **Respect Existing Pantry:** Count `in_stock` Weekly Fresh items and `in_stock` Long-Term Staples (`grain`, `fat`) toward weekly food-group quotas so the generator complements—never duplicates—what you already own.
-3. **Maximize Weekly Balance & Variety:** For each food group below its weekly target, score candidate ingredients by:
-   - Preferring `weekly` storage items for regular weekly shopping (`+40`)
-   - Unrepresented `sub_type` within that food group (`+30`, e.g., balancing Poultry + Seafood + Plant Protein)
-   - Unrepresented produce `color` across the week (`+25`, encouraging a 5-color rainbow)
-   - Novelty vs. `last_week_ids` (`+20`, rotating items week to week)
-   - Penalizing items already well-stocked in My Pantry (`-40`)
-   - Deterministic seed tie-breaker so each click of **Regenerate Unlocked** produces a fresh, balanced combination.
+2. **Gentle-Gut Exclusion (`avoid_gassy`):** When enabled (default ON), exclude ingredients flagged `gassy = true` (broccoli, Brussels sprouts, cabbage, cauliflower, black beans, red lentils, or any user-flagged item) from auto-generation and swap lists.
+3. **Fresh-First Shopping (Backups Stay as Reserves):** Prefer fresh (`storage = 'weekly'`, `backup = false`) items (`+46`). Frozen/canned backup items (`backup = true`) live in **My Pantry → Long-Term & Freezer Backups**, do not reduce fresh weekly produce/protein quotas, and are excluded from weekly auto-picks unless manually added.
+4. **Respect Existing Pantry & Complement Pantry Grains (`complement_carbs`):** Count `in_stock` Weekly Fresh items and non-backup Long-Term Staples (`grain`, `fat`) toward weekly food-group quotas so the generator complements—never duplicates—what you already own. When `complement_carbs` is enabled (default ON) and your pantry already holds dry grains (e.g., `Multi-Grain Rice Mix`), guarantee at least one complementary non-grain carb (`Squash & Pumpkin`, `Potato & Tuber`, `Noodle`) in the weekly basket.
+5. **Maximize Weekly Balance, Variety, Low-GI & Fresh Longevity:** For each food group below its weekly target (or needing a complementary carb), score candidate ingredients by:
+   - Fresh weekly availability (`+46`), or pantry complementary carbs like 100% Buckwheat Soba (`+38`)
+   - Complementary carb bonus when pairing with pantry grains (`+22`)
+   - Unrepresented `sub_type` within that food group (`+30`)
+   - Unrepresented produce `color` across the week (`+20`, encouraging a 5-color rainbow)
+   - **Minerals & Key Nutrients gap filling:** `+18` per completely missing essential mineral/nutrient (`Iron`, `Calcium`, `Magnesium`, `Potassium`, `Zinc`, `Omega-3`, `Vitamin C`, `Vit A & Folate`) and `+10` per under-covered nutrient (`< 2` weekly sources), capped at `+34` per candidate so nutrient density improves balance without sacrificing variety
+   - **Low-GI weighting (`prefer_low_gi`, default ON):** `gi = 'low'` (`+14`), `gi = 'medium'` (`0` — allowed freely for dinner/snack variety), `gi = 'high'` (`-24`)
+   - **Home-freezable & shelf longevity weighting (`prioritize_long_lasting`, default ON):** fresh `freezable` + `14d+` (`+20`), fresh `freezable` or `21d+` shelf life (`+16`), `14d+` (`+13`), `10d+` (`+8`), while deprioritizing fragile `<= 5d` non-freezable items (`-14`)
+   - Novelty vs. `last_week_ids` (`+22` new, `-12` repeat)
+   - Penalizing items already well-stocked in My Pantry (`-65`)
+   - Deterministic seed tie-breaker (`0..26`) so each click of **Regenerate Unlocked** produces rich week-to-week variety across ~100 curated ingredients.
 
 ---
 
@@ -196,7 +201,6 @@ erDiagram
 
 ## Verification Plan
 - Open [docs/mealram_prototype.html](mealram_prototype.html) in a real browser and verify:
-  - Weekly Planner: auto-generate balanced week, lock an item, regenerate unlocked (locked item persists), swap an item, edit quantity, add custom item, check off items, finish shopping → verify items move to My Pantry (split correctly into Weekly Fresh vs Long-Term Staples), and verify Undo cleanly reverts.
-  - My Pantry: filter Weekly Fresh vs Long-Term Staples, flag `Use First` / `Running Low`, add low staple to Weekly Cart, mark item `Used Up` with Undo, quick-add new pantry item.
-  - Prep Mode: select ingredients from My Pantry (Weekly Fresh + Long-Term), verify grouping across Oven / Stovetop / Rice Cooker / No-Cook, switch an ingredient's cooking method and verify it re-groups live, check off `Mark Prepped ✓` and confirm sync with My Pantry.
-  - Ingredients: filter by food group & storage tier, click a row to edit details and solo cooking steps, add a brand-new ingredient and confirm it immediately appears in Planner, Pantry, and Prep Mode.
+  - Weekly Planner: auto-generate balanced fresh week (no gassy items, Low-GI weighted, complementary carb alongside Multi-Grain), lock an item, regenerate unlocked, swap an item, click any cart ingredient to see its prep guide drawer, check off items, finish shopping → verify items move to My Pantry with Undo.
+  - My Pantry: filter Weekly Fresh vs Long-Term & Freezer Backups and toggle `Low-GI Only (Lunch)`, click a cookable item to view prep steps and toggle `Mark Prepped ✓`, click a seasoning to confirm no prep section appears, flag `Use First`, add a staple to Weekly Cart via `+ Cart`, mark item `Used Up` with Undo.
+  - Ingredients: filter by food group, storage tier, and traits (`Low GI`, `Gentle`, `Freezer-Friendly`, `Backup`, `Flagged Gassy`), click any row to inspect prep ways (or confirm `No prep needed` for seasonings/oils), switch to `Edit Ingredient`, and add a custom ingredient.
