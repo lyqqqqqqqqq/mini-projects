@@ -278,8 +278,6 @@
   .phase-pill.loading .pulse { background: #fb923c; }
   .phase-pill.lifted { border-color: rgba(248,113,113,0.75); color: #fca5a5; }
   .phase-pill.lifted .pulse { background: #f87171; }
-  .phase-pill.settling { border-color: rgba(45,212,191,0.65); color: #5eead4; }
-  .phase-pill.settling .pulse { background: #2dd4bf; }
   .phase-pill.danger { border-color: rgba(239,68,68,0.95); background: rgba(127,29,29,0.88); color: #fecaca; }
   .phase-pill.danger .pulse { background: #ef4444; }
 
@@ -1111,8 +1109,7 @@
       liveDiag: 'Live Diagnostics',
       phaseFree: 'PHASE 1: FREE FALL — Rope Slack (T = 0 kN) · Take-in Window Open',
       phaseLoading: 'PHASE 2: ROPE TAUT — Dynamic Stretch & Arrest (Tension Rising)',
-      phaseLifted: 'PHASE 3: BELAYER LIFTED — Coupled Deceleration & Peak Load',
-      phaseSettling: 'PHASE 4: REBOUND & SETTLING — Damping to Static Hang',
+      phaseLifted: 'PHASE 3: BELAYER LIFTED — Coupled Deceleration & Fall Arrest',
       phaseGround: 'GROUND FALL! Climber struck the ground',
       phaseLedge: 'LEDGE IMPACT! Climber hit the platform',
       kfStart: 'Slip (0s)',
@@ -1213,8 +1210,7 @@
       liveDiag: '实时诊断',
       phaseFree: '阶段 1: 自由落体 — 绳索松弛未受力 (T = 0) · 有效收绳窗口！',
       phaseLoading: '阶段 2: 绳索绷紧 — 动力绳拉伸制动，张力快速攀升',
-      phaseLifted: '阶段 3: 保护员被拉离地面 — 双向耦合减速与峰值载荷',
-      phaseSettling: '阶段 4: 回弹衰减 — 趋于静悬挂平衡',
+      phaseLifted: '阶段 3: 保护员被拉离地面 — 双向耦合减速与制停',
       phaseGround: '危险：冲底！攀岩者撞击地面',
       phaseLedge: '危险：撞台！攀岩者撞击下方平台',
       kfStart: '脱落 (0s)',
@@ -1662,8 +1658,8 @@
       if (Fbolt > peakBolt) peakBolt = Fbolt;
       if (climberFeelG > peakG && !onLedge && yFeetC > 0.05) peakG = climberFeelG;
       if (e > peakStretch) peakStretch = e;
-      // Detect first fall arrest bottom (first time vyc turns >= 0 after rope goes taut)
-      if (tTaut !== null && tArrest === null && time > tTaut + 0.03 && vyc >= 0) {
+      // Detect fall arrest bottom (when downward velocity is arrested after peak tension)
+      if (tTaut !== null && tArrest === null && time > tTaut + 0.08 && time > tPeak + 0.05 && vyc >= -0.22) {
         tArrest = time;
       }
       if (yc < lowestYc && (tArrest === null || time <= tArrest + 0.45)) {
@@ -1671,12 +1667,11 @@
         tLowest = time;
       }
 
-      // Determine phase for this sample
+      // Determine phase for this sample (3 phases: Free Fall -> Rope Taut -> Belayer Lifted / Arrest)
       let phase = 'freefall';
       if (impactType === 'ground' && time >= tImpact) phase = 'ground';
       else if (impactType === 'ledge' && time >= tImpact) phase = 'ledge';
       else if (e <= 0 && tTaut === null) phase = 'freefall';
-      else if (tLowest > 0 && time > tLowest + 0.12 && Tc < peakTc * 0.65) phase = 'settling';
       else if (belayerAirH > 0.04 || tLift !== null) phase = 'lifted';
       else phase = 'loading';
 
@@ -1744,20 +1739,15 @@
       }
     }
 
-    // Re-tag settling cleanly using arrest bottom and trim long trailing Phase 4 tail!
+    // End simulation cleanly at fall arrest / impact (no Phase 4 rebound tail)
     const arrestRef = tArrest !== null ? tArrest : tLowest;
-    for (const f of frames) {
-      if (f.phase !== 'ground' && f.phase !== 'ledge') {
-        if (tTaut !== null && f.t > arrestRef + 0.08) {
-          f.phase = 'settling';
-        }
-      }
-    }
-
-    const baseEnd = Math.max(1.35, arrestRef + 0.50);
-    const viewEnd = Math.min(totalTime, tImpact !== null ? Math.max(baseEnd, tImpact + 0.38) : baseEnd);
+    const endTarget = tImpact !== null
+      ? Math.max(tImpact + 0.08, Math.min(arrestRef + 0.06, tImpact + 0.15))
+      : arrestRef + 0.08;
+    const viewEnd = Math.min(totalTime, Math.max(0.85, endTarget));
     const trimmedFrames = frames.filter(fr => fr.t <= viewEnd + 0.001);
     const actualTotalTime = trimmedFrames.length ? trimmedFrames[trimmedFrames.length - 1].t : viewEnd;
+    if (tLowest > actualTotalTime) tLowest = actualTotalTime;
 
     const totalDrop = Math.max(0, yc0 - lowestYc);
     const lowestFeet = Math.max(0, lowestYc - CLIMBER_FOOT_OFF);
@@ -2684,10 +2674,9 @@
         ctx.fillStyle = 'rgba(74, 222, 128, 0.12)';
         ctx.fillRect(toX(sim.cfg.react), padT, toX(sim.tTaut) - toX(sim.cfg.react), plotH);
       }
-      // Arrest/Tension band
-      const arrestEnd = Math.min(maxT, sim.tLowest + 0.15);
+      // Arrest/Tension band (extends to end of arrest)
       ctx.fillStyle = 'rgba(251, 146, 60, 0.09)';
-      ctx.fillRect(toX(sim.tTaut), padT, Math.max(0, toX(arrestEnd) - toX(sim.tTaut)), plotH);
+      ctx.fillRect(toX(sim.tTaut), padT, Math.max(0, toX(maxT) - toX(sim.tTaut)), plotH);
     }
 
     // Grid
@@ -2838,9 +2827,7 @@
       if (sim.cfg.react < sim.tTaut) {
         html += `<div class="phase-seg" style="left:${pct(sim.cfg.react)}%;width:${pct(sim.tTaut) - pct(sim.cfg.react)}%;background:rgba(74,222,128,0.65)"></div>`;
       }
-      const endArrest = Math.min(maxT, sim.tLowest + 0.14);
-      html += `<div class="phase-seg" style="left:${pct(sim.tTaut)}%;width:${Math.max(1, pct(endArrest) - pct(sim.tTaut))}%;background:rgba(251,146,60,0.72)"></div>`;
-      html += `<div class="phase-seg" style="left:${pct(endArrest)}%;width:${100 - pct(endArrest)}%;background:rgba(45,212,191,0.35)"></div>`;
+      html += `<div class="phase-seg" style="left:${pct(sim.tTaut)}%;width:${Math.max(1, 100 - pct(sim.tTaut))}%;background:rgba(251,146,60,0.72)"></div>`;
     } else {
       html += `<div class="phase-seg" style="left:0%;width:100%;background:rgba(248,113,113,0.55)"></div>`;
     }
@@ -3129,12 +3116,9 @@
     } else if (f.phase === 'loading') {
       pill.classList.add('loading');
       pTxt.textContent = t('phaseLoading');
-    } else if (f.phase === 'lifted') {
+    } else {
       pill.classList.add('lifted');
       pTxt.textContent = t('phaseLifted');
-    } else {
-      pill.classList.add('settling');
-      pTxt.textContent = t('phaseSettling');
     }
 
     document.getElementById('timeBadge').textContent = `t = ${f.t.toFixed(3)} s`;
