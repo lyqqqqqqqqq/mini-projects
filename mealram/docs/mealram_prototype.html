@@ -194,6 +194,96 @@
     gap: 8px;
   }
 
+  .sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .sync-pill:hover {
+    background: var(--surface-soft);
+    color: var(--text);
+  }
+  .sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--text-faint);
+    flex-shrink: 0;
+  }
+  .sync-pill.synced {
+    background: var(--primary-soft);
+    border-color: var(--primary-border);
+    color: var(--primary);
+  }
+  .sync-pill.synced .sync-dot { background: var(--primary); }
+  .sync-pill.syncing, .sync-pill.pending {
+    background: var(--warn-soft);
+    border-color: var(--warn-border);
+    color: var(--warn);
+  }
+  .sync-pill.syncing .sync-dot, .sync-pill.pending .sync-dot { background: var(--warn); }
+  .sync-pill.error, .sync-pill.conflict {
+    background: var(--danger-soft);
+    border-color: #F4C4C4;
+    color: var(--danger);
+  }
+  .sync-pill.error .sync-dot, .sync-pill.conflict .sync-dot { background: var(--danger); }
+
+  .sync-box {
+    padding: 16px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+  .sync-card {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sync-card.conflict {
+    background: var(--warn-soft);
+    border-color: var(--warn-border);
+  }
+  .sync-card.error {
+    background: var(--danger-soft);
+    border-color: #F4C4C4;
+    color: var(--danger);
+  }
+  .sync-steps {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12.5px;
+    color: var(--text);
+  }
+  .sync-steps a {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .sync-steps a:hover { text-decoration: underline; }
+  .sync-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+  }
+
   /* Main Container */
   .main {
     max-width: 1240px;
@@ -416,6 +506,80 @@
   .badge-medgi { background: #FEF6E4; color: #9A5B13; }
   .badge-highgi { background: #FEE2E2; color: #991B1B; }
   .badge-backup { background: #EDEBF5; color: #52438A; }
+  .badge-store-grocery { background: #EEF2F0; color: #3D4A43; border: 1px solid #D7E0DB; }
+  .badge-store-asian { background: #FDF2E9; color: #9C4A1A; border: 1px solid #F3D5BE; }
+  .badge-store-italian { background: #EEF4EA; color: #365C2B; border: 1px solid #CFE0C6; }
+  .badge-avail-easy { background: #E8F5EC; color: #1E6B47; }
+  .badge-avail-seasonal { background: #FEF6E4; color: #9A5B13; border: 1px solid #F3D9A4; }
+  .badge-avail-hard { background: #FCE8E8; color: #9B2226; border: 1px solid #F4C4C4; }
+
+  .store-toggle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .store-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.12s ease;
+  }
+  .store-chip input {
+    margin: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  .store-chip.on {
+    border-color: var(--primary-border);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .seg-toggle {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .seg-btn {
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition: all 0.12s ease;
+  }
+  .seg-btn:hover { color: var(--text); }
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .trip-stops-bar {
+    padding: 9px 20px;
+    background: #FAF9F6;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
 
   .pref-panel {
     background: var(--surface-soft);
@@ -1373,6 +1537,10 @@
     <nav class="nav-tabs" id="navTabs" aria-label="Main Workspaces"></nav>
 
     <div class="topbar-actions">
+      <button class="sync-pill" id="syncBtn" title="Cross-device sync via Private GitHub Gist">
+        <span class="sync-dot"></span>
+        <span id="syncBtnLabel">Cloud Sync</span>
+      </button>
       <button class="btn btn-ghost btn-sm" id="resetDemoBtn" title="Reset starter demo data">Reset Demo</button>
     </div>
   </div>
@@ -1401,7 +1569,24 @@
   'use strict';
 
   const STORAGE_KEY = 'mealram_v2_state_v1';
-  const SCHEMA_VERSION = 7;
+  const SYNC_CONFIG_KEY = 'mealram_v2_sync_config_v1';
+  const GIST_FILENAME = 'mealram_v2_state.json';
+  const GIST_DESCRIPTION = 'MealRAM v2 — Personal Cross-Device Sync Data';
+  const SCHEMA_VERSION = 8;
+
+  const STORES = [
+    { id: 'grocery', label: 'US Grocery',     short: 'US Grocery',  badge: 'badge-store-grocery', desc: 'Standard US supermarket (Trader Joe’s, Whole Foods, Kroger, Costco)' },
+    { id: 'asian',   label: 'Asian Market',   short: 'Asian Mkt',   badge: 'badge-store-asian',   desc: 'Asian / Chinese supermarket (H Mart, 99 Ranch, Mitsuwa, local Asian market)' },
+    { id: 'italian', label: 'Italian Market', short: 'Italian Mkt', badge: 'badge-store-italian', desc: 'Italian grocer, deli, or specialty Mediterranean market' }
+  ];
+  const STORE_MAP = Object.fromEntries(STORES.map(s => [s.id, s]));
+
+  const AVAILABILITY = [
+    { id: 'everyday', label: 'Easy in US (Year-Round)', short: 'Easy in US', badge: 'badge-avail-easy',     desc: 'Reliably stocked year-round at listed US stores' },
+    { id: 'seasonal', label: 'Seasonal in US',          short: 'Seasonal',   badge: 'badge-avail-seasonal', desc: 'Seasonal or depends on store size in the US' },
+    { id: 'hard',     label: 'Hard to Find in US',      short: 'Hard in US', badge: 'badge-avail-hard',     desc: 'Scarce, regional, or frequently out of stock in the US even at specialty markets' }
+  ];
+  const AVAILABILITY_MAP = Object.fromEntries(AVAILABILITY.map(a => [a.id, a]));
 
   const NUTRIENTS = [
     { id: 'iron',      label: 'Iron',           short: 'Iron',      kind: 'Mineral',  target: 2, desc: 'Energy & oxygen transport' },
@@ -1540,6 +1725,14 @@
       notes: 'High-protein, low-GI, zero-cook option that keeps 2 weeks in the fridge.',
       prepMethods: [
         { methodGroup: 'nocook', label: 'Scoop & Season', temp: 'No Heat', time: '1 min', seasoning: 'Savory: olive oil + black pepper + cucumber · Sweet: berries + walnuts', steps: ['Scoop directly as a quick side protein or lunch topper.'], keepsDays: 10 }
+      ]
+    },
+    {
+      id: 'ricotta', name: 'Fresh Part-Skim Ricotta', group: 'protein', subType: 'Eggs & Dairy', color: 'white-tan',
+      storage: 'weekly', defaultQty: '15 oz tub', rawShelfDays: 10, freezable: false, gassy: false, gi: 'low',
+      notes: 'Creamy Italian market protein — low GI, rich in calcium, zero cooking needed.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: 'Whipped Herb & Lemon Bowl Base', cuisine: 'Italian', temp: 'No Heat', time: '2 min', seasoning: '1 tbsp extra-virgin olive oil, lemon zest, flaky salt, cracked black pepper', steps: ['Spoon ricotta into a shallow bowl and swirl with olive oil, lemon zest, and pepper.', 'Top with roasted zucchini, cherry tomatoes, or warm farro.'], keepsDays: 5 }
       ]
     },
     {
@@ -1787,6 +1980,14 @@
       notes: 'Classic Cantonese green (brassica family, flagged gassy when Avoid Gassy is on).',
       prepMethods: [
         { methodGroup: 'pot', label: 'Cantonese Blanched with Oyster Sauce', cuisine: 'Cantonese', temp: 'Boil', time: '4 min', seasoning: '1.5 tbsp oyster sauce, 1 tsp soy sauce, ½ tsp sesame oil, ginger slices', steps: ['Split thick stems lengthwise and blanch in boiling water with a drop of oil for 2–3 min until crisp-tender.', 'Drain well and drizzle with oyster sauce and sesame oil.'], keepsDays: 3 }
+      ]
+    },
+    {
+      id: 'broccoli-rabe', name: 'Broccoli Rabe (Rapini)', group: 'leafy', subType: 'Cruciferous', color: 'green',
+      storage: 'weekly', defaultQty: '1 bunch', rawShelfDays: 6, freezable: false, gassy: true, gi: 'low',
+      notes: 'Classic Italian market green (brassica family, flagged gassy when Avoid Gassy is on); quick blanch tames bitterness.',
+      prepMethods: [
+        { methodGroup: 'stovetop', label: 'Italian Garlic & Chili Sauté', cuisine: 'Italian', temp: 'Med-High', time: '7 min', seasoning: '2 tbsp olive oil, 3 sliced garlic cloves, pinch of red pepper flakes, lemon', steps: ['Blanch trimmed rapini 90 sec in salted boiling water, then drain well.', 'Sauté garlic in olive oil 1 min, toss in rapini 3–4 min until tender, and finish with lemon.'], keepsDays: 4 }
       ]
     },
 
@@ -2301,6 +2502,14 @@
       ]
     },
     {
+      id: 'farro', name: 'Italian Farro (Emmer Wheat)', group: 'grain', subType: 'Whole Grain', color: 'white-tan',
+      storage: 'long_term', defaultQty: '1 lb bag', rawShelfDays: 365, freezable: true, gassy: false, gi: 'low',
+      notes: 'Low GI (~45), nutty chewy Italian whole grain — cooks in 20–25 min and freezes cleanly for bowls.',
+      prepMethods: [
+        { methodGroup: 'pot', label: 'Italian Pasta-Method Simmer', cuisine: 'Italian', temp: 'Simmer', time: '22 min', seasoning: 'Salted water, finish with 1 tbsp extra-virgin olive oil & lemon', steps: ['Rinse farro and simmer in plenty of salted water 20–25 min until tender with a gentle chew.', 'Drain well like pasta and toss with olive oil so grains stay separate for meal prep.'], keepsDays: 5 }
+      ]
+    },
+    {
       id: 'black-rice', name: 'Forbidden Black Rice', group: 'grain', subType: 'Whole Grain', color: 'purple-blue',
       storage: 'long_term', defaultQty: '1.5 lb bag', rawShelfDays: 365, freezable: true, gassy: false, gi: 'low',
       notes: 'Low GI (~42), antioxidant-rich purple whole grain that freezes great in lunch packs.',
@@ -2388,6 +2597,12 @@
       id: 'olives', name: 'Castelvetrano / Kalamata Olives', group: 'fat', subType: 'Fresh Fat', color: 'green',
       storage: 'weekly', defaultQty: '1 jar', rawShelfDays: 30, freezable: false, gassy: false, gi: 'low',
       notes: 'Zero GI, lasts months chilled — instant savory Mediterranean lift for lunch bowls.',
+      prepMethods: []
+    },
+    {
+      id: 'parmigiano', name: 'Parmigiano-Reggiano', group: 'fat', subType: 'Aged Cheese', color: 'yellow',
+      storage: 'long_term', defaultQty: '8 oz wedge', rawShelfDays: 90, freezable: true, gassy: false, gi: 'low',
+      notes: 'Aged Italian umami finisher (virtually lactose-free), lasts months wrapped in fridge & freezes great.',
       prepMethods: []
     },
     {
@@ -2531,6 +2746,24 @@
       storage: 'long_term', defaultQty: '1 pouch', rawShelfDays: 365, freezable: false, gassy: false, gi: 'low',
       notes: 'Citrusy floral tingle — infuse in warm oil for cold cucumber, wood ear, chicken, or tofu.',
       prepMethods: []
+    },
+    {
+      id: 'balsamic-vinegar', name: 'Aged Balsamic Vinegar', group: 'seasoning', subType: 'Italian Vinegar', color: 'white-tan',
+      storage: 'long_term', defaultQty: '1 bottle', rawShelfDays: 730, freezable: false, gassy: false, gi: 'low',
+      notes: 'Sweet-tangy Italian market staple for roasted radicchio, fennel, eggplant, and tomatoes; lowers meal GI.',
+      prepMethods: []
+    },
+    {
+      id: 'san-marzano-tomatoes', name: 'Canned San Marzano Tomatoes', group: 'seasoning', subType: 'Italian Pantry', color: 'red-orange',
+      storage: 'long_term', backup: true, defaultQty: '2 cans (28 oz)', rawShelfDays: 730, freezable: false, gassy: false, gi: 'low',
+      notes: 'Sweet low-acid Italian tomatoes — simmer 10 min with garlic & olive oil for an instant braising base.',
+      prepMethods: []
+    },
+    {
+      id: 'capers', name: 'Capers in Brine', group: 'seasoning', subType: 'Italian Pantry', color: 'green',
+      storage: 'long_term', defaultQty: '1 jar', rawShelfDays: 365, freezable: false, gassy: false, gi: 'low',
+      notes: 'Briny Italian punch that transforms pan-seared branzino, chicken, zucchini, and roasted fennel.',
+      prepMethods: []
     }
   ];
 
@@ -2548,6 +2781,7 @@
     'tofu':              ['calcium', 'iron', 'magnesium', 'zinc'],
     'eggs':              ['iron', 'zinc', 'folateA', 'omega3'],
     'cottage-cheese':    ['calcium', 'zinc'],
+    'ricotta':           ['calcium', 'zinc'],
     'halloumi':          ['calcium', 'zinc'],
     'ground-turkey':     ['iron', 'zinc', 'potassium'],
     'pork-tenderloin':   ['zinc', 'potassium', 'iron'],
@@ -2579,6 +2813,7 @@
     'amaranth-greens':   ['iron', 'calcium', 'folateA', 'vitC'],
     'tong-hao':          ['folateA', 'potassium', 'calcium'],
     'gai-lan':           ['calcium', 'vitC', 'folateA'],
+    'broccoli-rabe':     ['calcium', 'vitC', 'folateA'],
 
     // Colorful Vegetables
     'fresh-green-beans': ['vitC', 'folateA', 'magnesium'],
@@ -2644,6 +2879,7 @@
     'yukon-potatoes':    ['potassium', 'vitC', 'magnesium'],
     'soba-noodles':      ['magnesium', 'iron', 'zinc'],
     'pearl-barley':      ['magnesium', 'iron', 'zinc'],
+    'farro':             ['magnesium', 'iron', 'zinc'],
     'black-rice':        ['iron', 'magnesium', 'zinc'],
     'quinoa':            ['magnesium', 'iron', 'zinc', 'folateA'],
     'rolled-oats':       ['magnesium', 'iron', 'zinc'],
@@ -2657,6 +2893,7 @@
     'avocado':           ['potassium', 'magnesium', 'folateA'],
     'greek-yogurt':      ['calcium', 'zinc', 'potassium'],
     'olives':            ['iron', 'calcium'],
+    'parmigiano':        ['calcium', 'zinc'],
     'olive-oil':         [],
     'walnuts':           ['omega3', 'magnesium', 'zinc'],
     'pumpkin-seeds':     ['magnesium', 'zinc', 'iron'],
@@ -2681,7 +2918,169 @@
     'chili-crisp':       [],
     'doubanjiang':       [],
     'fermented-black-beans': ['iron'],
-    'sichuan-peppercorn': []
+    'sichuan-peppercorn': [],
+    'balsamic-vinegar':  [],
+    'san-marzano-tomatoes': ['vitC', 'potassium'],
+    'capers':            []
+  };
+
+  // US Store availability & sourcing map per curated ingredient
+  // stores: reliable US store types ('grocery', 'asian', 'italian')
+  // availability: 'everyday' (year-round reliable), 'seasonal' (seasonal / store-dependent), 'hard' (hard to find in US)
+  const DEFAULT_SOURCING_MAP = {
+    // Proteins
+    'chicken-thigh':     { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
+    'chicken-breast':    { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
+    'salmon':            { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
+    'sea-bass':          { stores: ['italian', 'asian'],            availability: 'everyday' },
+    'trout':             { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'mackerel':          { stores: ['asian'],                       availability: 'seasonal' },
+    'shrimp':            { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
+    'cod':               { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
+    'tofu':              { stores: ['grocery', 'asian'],            availability: 'everyday' },
+    'eggs':              { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
+    'cottage-cheese':    { stores: ['grocery'],                     availability: 'everyday' },
+    'ricotta':           { stores: ['italian', 'grocery'],          availability: 'everyday' },
+    'halloumi':          { stores: ['italian', 'grocery'],          availability: 'seasonal' },
+    'ground-turkey':     { stores: ['grocery'],                     availability: 'everyday' },
+    'pork-tenderloin':   { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
+    'ground-beef':       { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
+    'tempeh':            { stores: ['grocery'],                     availability: 'everyday' },
+    'steak':             { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
+    'chicken-meatballs': { stores: ['grocery'],                     availability: 'everyday' },
+    'canned-tuna':       { stores: ['grocery', 'italian'],          availability: 'everyday' },
+
+    // Leafy & Greens
+    'romaine-hearts':    { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
+    'choy-sum':          { stores: ['asian'],                       availability: 'everyday' },
+    'kale':              { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'swiss-chard':       { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'collard-greens':    { stores: ['grocery'],                     availability: 'everyday' },
+    'bok-choy':          { stores: ['grocery', 'asian'],            availability: 'everyday' },
+    'butter-lettuce':    { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'endive':            { stores: ['italian'],                     availability: 'everyday' },
+    'arugula':           { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'spinach':           { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
+    'mixed-greens':      { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'frozen-spinach':    { stores: ['grocery'],                     availability: 'everyday' },
+    'broccoli':          { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
+    'brussels':          { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'cabbage':           { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
+    'water-spinach':     { stores: ['asian'],                       availability: 'hard' },
+    'a-choy':            { stores: ['asian'],                       availability: 'everyday' },
+    'pea-shoots':        { stores: ['asian'],                       availability: 'seasonal' },
+    'amaranth-greens':   { stores: ['asian'],                       availability: 'seasonal' },
+    'tong-hao':          { stores: ['asian'],                       availability: 'seasonal' },
+    'gai-lan':           { stores: ['asian'],                       availability: 'everyday' },
+    'broccoli-rabe':     { stores: ['italian'],                     availability: 'everyday' },
+
+    // Colorful Vegetables
+    'fresh-green-beans':   { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
+    'fennel':              { stores: ['italian', 'grocery'],          availability: 'everyday' },
+    'carrots':             { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
+    'radicchio':           { stores: ['italian'],                     availability: 'everyday' },
+    'yellow-bell-peppers': { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'purple-carrots':      { stores: ['grocery', 'italian'],          availability: 'seasonal' },
+    'shiitake':            { stores: ['asian', 'grocery'],            availability: 'everyday' },
+    'bell-peppers':        { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
+    'daikon-radish':       { stores: ['asian'],                       availability: 'everyday' },
+    'radishes':            { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'lotus-root':          { stores: ['asian'],                       availability: 'seasonal' },
+    'celery':              { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
+    'snap-peas':           { stores: ['grocery', 'asian'],            availability: 'everyday' },
+    'okra':                { stores: ['grocery', 'asian'],            availability: 'seasonal' },
+    'beets':               { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'cherry-tomatoes':     { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'zucchini':            { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
+    'eggplant':            { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'yellow-squash':       { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'mushrooms':           { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
+    'cucumber':            { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
+    'asparagus':           { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'frozen-green-beans':  { stores: ['grocery'],                     availability: 'everyday' },
+    'frozen-mixed-veg':    { stores: ['grocery'],                     availability: 'everyday' },
+    'cauliflower':         { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'winter-melon':        { stores: ['asian'],                       availability: 'everyday' },
+    'luffa':               { stores: ['asian'],                       availability: 'seasonal' },
+    'bitter-melon':        { stores: ['asian'],                       availability: 'everyday' },
+    'chinese-eggplant':    { stores: ['asian'],                       availability: 'everyday' },
+    'wood-ear':            { stores: ['asian'],                       availability: 'everyday' },
+    'celtuce':             { stores: ['asian'],                       availability: 'hard' },
+    'bamboo-shoots':       { stores: ['asian'],                       availability: 'hard' },
+
+    // Fruits
+    'apples':            { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
+    'pears':             { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
+    'grapefruit':        { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'oranges':           { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
+    'mandarins':         { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
+    'blueberries':       { stores: ['grocery'],                     availability: 'everyday' },
+    'raspberries':       { stores: ['grocery'],                     availability: 'everyday' },
+    'plums':             { stores: ['grocery', 'italian', 'asian'], availability: 'seasonal' },
+    'kiwi':              { stores: ['grocery', 'asian'],            availability: 'seasonal' },
+    'grapes':            { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'strawberries':      { stores: ['grocery'],                     availability: 'everyday' },
+    'bananas':           { stores: ['grocery', 'asian'],            availability: 'everyday' },
+    'frozen-berries':    { stores: ['grocery'],                     availability: 'everyday' },
+    'frozen-mango':      { stores: ['grocery', 'asian'],            availability: 'everyday' },
+
+    // Grains & Starches / Carbs
+    'multi-grain':           { stores: ['asian'],                       availability: 'everyday' },
+    'butternut-squash':      { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'acorn-squash':          { stores: ['grocery', 'italian'],          availability: 'seasonal' },
+    'spaghetti-squash':      { stores: ['grocery'],                     availability: 'everyday' },
+    'japanese-sweet-potato': { stores: ['asian', 'grocery'],            availability: 'everyday' },
+    'sweet-potato':          { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'taro':                  { stores: ['asian'],                       availability: 'everyday' },
+    'chinese-yam':           { stores: ['asian'],                       availability: 'everyday' },
+    'kabocha-pumpkin':       { stores: ['asian'],                       availability: 'everyday' },
+    'baby-potatoes':         { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'yukon-potatoes':        { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'soba-noodles':          { stores: ['asian'],                       availability: 'everyday' },
+    'pearl-barley':          { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
+    'farro':                 { stores: ['italian', 'grocery'],          availability: 'everyday' },
+    'black-rice':            { stores: ['asian', 'grocery'],            availability: 'everyday' },
+    'quinoa':                { stores: ['grocery'],                     availability: 'everyday' },
+    'rolled-oats':           { stores: ['grocery'],                     availability: 'everyday' },
+    'brown-rice':            { stores: ['grocery', 'asian'],            availability: 'everyday' },
+    'jasmine-rice':          { stores: ['grocery', 'asian'],            availability: 'everyday' },
+    'frozen-corn':           { stores: ['grocery'],                     availability: 'everyday' },
+    'black-beans':           { stores: ['grocery'],                     availability: 'everyday' },
+    'red-lentils':           { stores: ['grocery', 'italian'],          availability: 'everyday' },
+
+    // Healthy Fats & Dairy
+    'avocado':           { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'greek-yogurt':      { stores: ['grocery'],                     availability: 'everyday' },
+    'olives':            { stores: ['italian', 'grocery'],          availability: 'everyday' },
+    'parmigiano':        { stores: ['italian', 'grocery'],          availability: 'everyday' },
+    'olive-oil':         { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'walnuts':           { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'pumpkin-seeds':     { stores: ['grocery'],                     availability: 'everyday' },
+    'chia-seeds':        { stores: ['grocery'],                     availability: 'everyday' },
+    'tahini':            { stores: ['grocery', 'italian'],          availability: 'everyday' },
+
+    // Seasonings
+    'garlic':                { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
+    'lemons':                { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
+    'soy-sauce':             { stores: ['grocery', 'asian'],            availability: 'everyday' },
+    'miso':                  { stores: ['asian'],                       availability: 'everyday' },
+    'paprika':               { stores: ['grocery', 'italian'],          availability: 'everyday' },
+    'sesame-oil':            { stores: ['grocery', 'asian'],            availability: 'everyday' },
+    'oyster-sauce':          { stores: ['asian'],                       availability: 'everyday' },
+    'dark-soy-sauce':        { stores: ['asian'],                       availability: 'everyday' },
+    'shaoxing-wine':         { stores: ['asian'],                       availability: 'everyday' },
+    'chinkiang-vinegar':     { stores: ['asian'],                       availability: 'everyday' },
+    'fresh-ginger':          { stores: ['grocery', 'asian'],            availability: 'everyday' },
+    'scallions':             { stores: ['grocery', 'asian'],            availability: 'everyday' },
+    'white-pepper':          { stores: ['grocery', 'asian'],            availability: 'everyday' },
+    'five-spice':            { stores: ['asian'],                       availability: 'everyday' },
+    'chili-crisp':           { stores: ['asian'],                       availability: 'everyday' },
+    'doubanjiang':           { stores: ['asian'],                       availability: 'everyday' },
+    'fermented-black-beans': { stores: ['asian'],                       availability: 'everyday' },
+    'sichuan-peppercorn':    { stores: ['asian'],                       availability: 'everyday' },
+    'balsamic-vinegar':      { stores: ['italian', 'grocery'],          availability: 'everyday' },
+    'san-marzano-tomatoes':  { stores: ['italian', 'grocery'],          availability: 'everyday' },
+    'capers':                { stores: ['italian', 'grocery'],          availability: 'everyday' }
   };
 
   // Multi-cuisine cooking ways + verified recipe sources added onto core ingredients
@@ -2698,7 +3097,8 @@
       { methodGroup: 'pot', label: 'Cantonese Ginger-Scallion Steamed Salmon', cuisine: 'Cantonese', temp: 'Steam', time: '9 min', seasoning: 'Ginger strips, scallions, 1 tbsp soy sauce, 1 tsp Shaoxing wine, 1 tsp hot oil', steps: ['Place fillets over ginger slices with a splash of Shaoxing wine and steam 8–9 min until flaky.', 'Top with julienned scallions, spoon hot oil over, and drizzle soy sauce around edges.'], keepsDays: 3, sourceName: 'Made With Lau', sourceUrl: 'https://madewithlau.com/recipes/steamed-fish-ginger-scallion' }
     ],
     'sea-bass': [
-      { methodGroup: 'pot', label: 'Cantonese Steamed Fish with Ginger & Scallion', cuisine: 'Cantonese', temp: 'Steam', time: '10 min', seasoning: 'Ginger strips, scallions, 1.5 tbsp light soy sauce, 1 tsp Shaoxing wine, 1 tbsp hot oil', steps: ['Set fillets on ginger strips, splash with Shaoxing wine, and steam 8–10 min until just opaque.', 'Pour off cloudy steam water, pile scallion strips on top, sizzle with hot oil, and drizzle soy sauce around fish.'], keepsDays: 3, sourceName: 'Made With Lau', sourceUrl: 'https://madewithlau.com/recipes/steamed-fish-ginger-scallion' }
+      { methodGroup: 'pot', label: 'Cantonese Steamed Fish with Ginger & Scallion', cuisine: 'Cantonese', temp: 'Steam', time: '10 min', seasoning: 'Ginger strips, scallions, 1.5 tbsp light soy sauce, 1 tsp Shaoxing wine, 1 tbsp hot oil', steps: ['Set fillets on ginger strips, splash with Shaoxing wine, and steam 8–10 min until just opaque.', 'Pour off cloudy steam water, pile scallion strips on top, sizzle with hot oil, and drizzle soy sauce around fish.'], keepsDays: 3, sourceName: 'Made With Lau', sourceUrl: 'https://madewithlau.com/recipes/steamed-fish-ginger-scallion' },
+      { methodGroup: 'stovetop', label: 'Italian Pan-Seared Branzino with Lemon & Capers', cuisine: 'Italian', temp: 'Med-High', time: '8 min', seasoning: '1 tbsp olive oil, 1 tbsp capers, lemon juice, kosher salt, black pepper', steps: ['Pat fillets dry and sear skin-side down 4–5 min pressing gently until crisp.', 'Flip 2 min, then toss capers and lemon juice into the pan to spoon over fish.'], keepsDays: 3 }
     ],
     'cod': [
       { methodGroup: 'pot', label: 'Cantonese Steamed Fish with Black Beans (豆豉蒸鱼)', cuisine: 'Cantonese', temp: 'Steam', time: '10 min', seasoning: '1 tsp rinsed fermented black beans, minced garlic, ginger strips, 1 tsp soy sauce, scallions', steps: ['Scatter smashed black beans, garlic, and ginger over cod fillets on a heatproof plate.', 'Steam 9–10 min until flaky; finish with scallions and a drizzle of hot sesame/neutral oil.'], keepsDays: 3, sourceName: 'The Woks of Life', sourceUrl: 'https://thewoksoflife.com/steamed-fish-black-bean-sauce/' }
@@ -2778,7 +3178,17 @@
       { methodGroup: 'stovetop', label: 'Korean Sesame-Garlic Zucchini (Hobak-bokkeum)', cuisine: 'Korean', temp: 'Med-High', time: '6 min', seasoning: '1 tsp oil, minced garlic, 1 tsp soy sauce or pinch of salt, ½ tsp sesame oil, scallions', steps: ['Slice into ¼-inch half-moons and sauté with garlic 4–5 min until bright green and tender-crisp; finish with sesame oil.'], keepsDays: 4 }
     ],
     'fennel': [
+      { methodGroup: 'oven', label: 'Italian Roasted Fennel & Parmigiano', cuisine: 'Italian', temp: '425°F', time: '24 min', seasoning: '1.5 tbsp olive oil, 2 tbsp grated Parmigiano-Reggiano, kosher salt, black pepper', steps: ['Slice bulbs into ½-inch wedges, toss with olive oil and salt, and roast 18 min until tender.', 'Dust with Parmigiano-Reggiano and bake 5 min more until golden and crisp.'], keepsDays: 5 },
       { methodGroup: 'stovetop', label: 'Chinese Five-Spice & Sesame Sauté', cuisine: 'Chinese', temp: 'Med-High', time: '7 min', seasoning: '1 tbsp oil, pinch of five-spice, 1 tsp soy sauce, ½ tsp sesame oil', steps: ['Thinly slice fennel bulb and sauté over medium-high 6–7 min until edges brown; finish with soy and sesame oil.'], keepsDays: 4 }
+    ],
+    'radicchio': [
+      { methodGroup: 'oven', label: 'Italian Balsamic-Glazed Radicchio Wedges', cuisine: 'Italian', temp: '425°F', time: '12 min', seasoning: '1 tbsp olive oil, 1 tbsp aged balsamic vinegar, flaky salt, shaved Parmigiano', steps: ['Quarter radicchio through core, brush with olive oil, and roast 10–12 min until edges crisp.', 'Finish warm wedges with aged balsamic vinegar and shaved Parmigiano.'], keepsDays: 4 }
+    ],
+    'endive': [
+      { methodGroup: 'stovetop', label: 'Italian Garlic & Olive Oil Braised Escarole', cuisine: 'Italian', temp: 'Medium', time: '8 min', seasoning: '2 tbsp olive oil, 3 sliced garlic cloves, pinch of red pepper flakes, squeeze of lemon', steps: ['Roughly chop washed escarole leaves and gently sizzle garlic in olive oil 1 min.', 'Toss in escarole with 2 tbsp water, cover 5–6 min until silky tender, and finish with lemon.'], keepsDays: 4 }
+    ],
+    'kale': [
+      { methodGroup: 'stovetop', label: 'Tuscan Lacinato Kale with Garlic & Parmigiano', cuisine: 'Italian', temp: 'Medium', time: '6 min', seasoning: '1.5 tbsp olive oil, sliced garlic, lemon juice, 1 tbsp grated Parmigiano', steps: ['De-stem and ribbon-slice Tuscan kale; sauté with garlic and 2 tbsp water 5 min until tender.', 'Finish off heat with lemon juice and grated Parmigiano.'], keepsDays: 4 }
     ]
   };
 
@@ -2788,12 +3198,16 @@
     if (text.includes('oyster') || text.includes('shaoxing') || text.includes('chinkiang') || text.includes('black bean') || text.includes('five-spice') || text.includes('doubanjiang')) return 'Chinese';
     if (text.includes('miso') || text.includes('soba') || text.includes('saba') || text.includes('daikon') || text.includes('teriyaki')) return 'Japanese';
     if (text.includes('soy') || text.includes('sesame') || text.includes('bok choy') || text.includes('choy sum') || text.includes('lotus') || text.includes('nagaimo') || text.includes('taro')) return 'Chinese';
+    if (text.includes('balsamic') || text.includes('parmigiano') || text.includes('ricotta') || text.includes('farro') || text.includes('rapini') || text.includes('capers') || text.includes('branzino')) return 'Italian';
     if (text.includes('olive oil') || text.includes('lemon') || text.includes('oregano') || text.includes('tahini') || text.includes('fennel') || text.includes('radicchio') || text.includes('halloumi')) return 'Mediterranean';
     return 'Simple Home';
   }
 
   DEFAULT_INGREDIENTS.forEach(ing => {
     ing.nutrients = Array.isArray(ing.nutrients) ? ing.nutrients : (DEFAULT_NUTRIENTS_MAP[ing.id] || []);
+    const src = DEFAULT_SOURCING_MAP[ing.id] || { stores: ['grocery'], availability: 'everyday' };
+    ing.stores = Array.isArray(ing.stores) && ing.stores.length ? ing.stores : [...src.stores];
+    ing.availability = ing.availability || src.availability;
     const extras = EXTRA_CUISINE_METHODS[ing.id] || [];
     if (extras.length && ing.group !== 'seasoning') {
       const seen = new Set((ing.prepMethods || []).map(m => m.label));
@@ -2826,6 +3240,7 @@
   function createStarterState() {
     const state = {
       schemaVersion: SCHEMA_VERSION,
+      updatedAt: '',
       activeTab: 'planner',
       ingredients: JSON.parse(JSON.stringify(DEFAULT_INGREDIENTS)),
       targets: {
@@ -2840,7 +3255,13 @@
         avoidGassy: true,
         complementCarbs: true,
         prioritizeLongLasting: true,
-        preferLowGI: true
+        preferLowGI: true,
+        avoidHardToFind: true,
+        stores: {
+          grocery: true,
+          asian: true,
+          italian: true
+        }
       },
       pantry: [
         // Weekly Fresh (long-lasting fresh items on hand)
@@ -2866,6 +3287,7 @@
       ],
       lastWeekIds: ['chicken-breast', 'cod', 'bok-choy', 'zucchini', 'apples', 'strawberries', 'yukon-potatoes'],
       cart: [],
+      cartGroupBy: 'group', // 'group' | 'store'
       genSeed: 1,
       includeLongTermInBalance: true,
       showTargetEditor: false,
@@ -2875,6 +3297,7 @@
       pantrySearch: '',
       dbFilterGroup: 'all',
       dbFilterStorage: 'all',
+      dbFilterStore: 'all',
       dbFilterTrait: 'all',
       dbSearch: ''
     };
@@ -2937,8 +3360,16 @@
       if (!Array.isArray(ing.nutrients)) {
         ing.nutrients = def ? [...(def.nutrients || [])] : [];
       }
-      // Merge newly added multi-cuisine prep methods & cuisine labels on v5 -> v6 upgrade
-      if (def && prevVersion < 6 && ing.group !== 'seasoning') {
+      if (!Array.isArray(ing.stores) || !ing.stores.length) {
+        const src = DEFAULT_SOURCING_MAP[ing.id];
+        ing.stores = def && Array.isArray(def.stores) ? [...def.stores] : (src ? [...src.stores] : ['grocery']);
+      }
+      if (!ing.availability) {
+        const src = DEFAULT_SOURCING_MAP[ing.id];
+        ing.availability = def && def.availability ? def.availability : (src ? src.availability : 'everyday');
+      }
+      // Merge newly added multi-cuisine prep methods & cuisine labels on v5 -> v6 and v7 -> v8 upgrades
+      if (def && prevVersion < 8 && ing.group !== 'seasoning') {
         const existingLabels = new Set((ing.prepMethods || []).map(m => m.label));
         (def.prepMethods || []).forEach(dm => {
           if (!existingLabels.has(dm.label)) {
@@ -2958,25 +3389,36 @@
       }
     });
 
+    const prevStores = (parsed.prefs && parsed.prefs.stores) || {};
     parsed.prefs = {
       avoidGassy: true,
       complementCarbs: true,
       prioritizeLongLasting: true,
       preferLowGI: true,
-      ...(parsed.prefs || {})
+      avoidHardToFind: true,
+      ...(parsed.prefs || {}),
+      stores: {
+        grocery: true,
+        asian: true,
+        italian: true,
+        ...prevStores
+      }
     };
     if (!parsed.dbFilterTrait) parsed.dbFilterTrait = 'all';
+    if (!parsed.dbFilterStore) parsed.dbFilterStore = 'all';
+    if (!parsed.cartGroupBy) parsed.cartGroupBy = 'group';
     if (typeof parsed.pantryFilterLowGi !== 'boolean') parsed.pantryFilterLowGi = false;
     if (parsed.activeTab === 'prep') parsed.activeTab = 'pantry';
     (parsed.pantry || []).forEach(p => {
       if (p.status === 'low') p.status = 'in_stock';
     });
 
-    // Upgrade v1/v2/v3 -> v4
+    // Upgrade v1..v7 -> v8
     if (prevVersion < SCHEMA_VERSION) {
       parsed.schemaVersion = SCHEMA_VERSION;
       const gassyIds = new Set(parsed.ingredients.filter(i => i.gassy).map(i => i.id));
       const backupIds = new Set(parsed.ingredients.filter(i => i.backup).map(i => i.id));
+      const hardIds = new Set(parsed.ingredients.filter(i => i.availability === 'hard').map(i => i.id));
       if (prevVersion < 2 && parsed.prefs.avoidGassy) {
         parsed.pantry = (parsed.pantry || []).filter(p => p.ingredientId !== 'black-beans');
         if (!parsed.pantry.some(p => p.ingredientId === 'multi-grain')) {
@@ -2994,6 +3436,13 @@
         // Remove unlocked gassy or backup-frozen items from cart so weekly cart stays fresh-first
         parsed.cart = (parsed.cart || []).filter(c => c.locked || (!gassyIds.has(c.ingredientId) && !backupIds.has(c.ingredientId)));
         parsed.cart = generateWeeklyCart(parsed, false);
+      } else if (prevVersion < 8 && parsed.prefs.avoidHardToFind) {
+        // Replace any unlocked hard-to-find US items in cart with easy US picks
+        const hadHard = (parsed.cart || []).some(c => !c.locked && hardIds.has(c.ingredientId));
+        if (hadHard) {
+          parsed.cart = (parsed.cart || []).filter(c => c.locked || !hardIds.has(c.ingredientId));
+          parsed.cart = generateWeeklyCart(parsed, false);
+        }
       }
     }
     return parsed;
@@ -3006,6 +3455,7 @@
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.ingredients) && parsed.targets) {
           const migrated = migrateState(parsed);
+          if (typeof migrated.updatedAt !== 'string') migrated.updatedAt = '';
           localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
           return migrated;
         }
@@ -3014,19 +3464,530 @@
     return createStarterState();
   }
 
-  function saveState() {
+  // =========================================================================
+  // CROSS-DEVICE SYNC (Private GitHub Gist — Offline-First)
+  // =========================================================================
+  function loadSyncConfig() {
     try {
+      const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return {
+            token: parsed.token || '',
+            gistId: parsed.gistId || '',
+            autoSync: parsed.autoSync !== false,
+            username: parsed.username || '',
+            lastSyncedAt: parsed.lastSyncedAt || '',
+            lastRemoteUpdatedAt: parsed.lastRemoteUpdatedAt || ''
+          };
+        }
+      }
+    } catch (e) { /* ignore */ }
+    return { token: '', gistId: '', autoSync: true, username: '', lastSyncedAt: '', lastRemoteUpdatedAt: '' };
+  }
+
+  let syncConfig = loadSyncConfig();
+  let syncPushTimer = null;
+  let syncInFlight = false;
+  let syncModalOpen = false;
+  let syncRuntime = {
+    status: (syncConfig.token && syncConfig.gistId) ? 'synced' : 'idle', // 'idle' | 'syncing' | 'synced' | 'pending' | 'conflict' | 'error'
+    error: '',
+    dirty: false,
+    conflictRemote: null,
+    lastPullAttemptMs: 0
+  };
+
+  function isSyncConfigured() {
+    return !!(syncConfig.token && syncConfig.gistId);
+  }
+
+  function saveSyncConfig() {
+    try {
+      localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+    } catch (e) { /* ignore */ }
+  }
+
+  function formatRelativeTime(iso) {
+    if (!iso) return 'Never';
+    const ts = Date.parse(iso);
+    if (Number.isNaN(ts)) return iso;
+    const diffSec = Math.max(0, Math.round((Date.now() - ts) / 1000));
+    if (diffSec < 15) return 'Just now';
+    if (diffSec < 60) return `${diffSec}s ago`;
+    const diffMin = Math.round(diffSec / 60);
+    if (diffMin < 60) return `${diffMin}m ago`;
+    const diffHr = Math.round(diffMin / 60);
+    if (diffHr < 24) return `${diffHr}h ago`;
+    return new Date(ts).toLocaleString();
+  }
+
+  function serializeStateForSync(st = state) {
+    const clean = JSON.parse(JSON.stringify(st));
+    // Never include transient search strings in synced payload
+    clean.pantrySearch = '';
+    clean.dbSearch = '';
+    clean.showTargetEditor = false;
+    return JSON.stringify(clean, null, 2);
+  }
+
+  function updateSyncBadge() {
+    const btn = document.getElementById('syncBtn');
+    const lbl = document.getElementById('syncBtnLabel');
+    if (!btn || !lbl) return;
+    btn.className = 'sync-pill';
+    if (!isSyncConfigured()) {
+      lbl.textContent = 'Cloud Sync';
+      btn.title = 'Set up cross-device sync via Private GitHub Gist';
+      return;
+    }
+    const st = syncRuntime.status;
+    if (st === 'syncing') {
+      btn.classList.add('syncing');
+      lbl.textContent = 'Syncing…';
+    } else if (st === 'conflict') {
+      btn.classList.add('conflict');
+      lbl.textContent = 'Sync Conflict';
+    } else if (st === 'error') {
+      btn.classList.add('error');
+      lbl.textContent = 'Sync Error';
+    } else if (st === 'pending' || syncRuntime.dirty) {
+      btn.classList.add('pending');
+      lbl.textContent = 'Unsynced';
+    } else {
+      btn.classList.add('synced');
+      lbl.textContent = 'Synced';
+    }
+    btn.title = syncRuntime.error
+      ? `Sync issue: ${syncRuntime.error}`
+      : `Private Gist Sync · Last synced: ${formatRelativeTime(syncConfig.lastSyncedAt)}`;
+  }
+
+  async function githubApi(path, { method = 'GET', token = syncConfig.token, body = null } = {}) {
+    const headers = {
+      'Accept': 'application/vnd.github+json',
+      'Authorization': `Bearer ${token}`,
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+    if (body !== null) headers['Content-Type'] = 'application/json';
+    let resp;
+    try {
+      resp = await fetch(`https://api.github.com${path}`, {
+        method,
+        headers,
+        body: body !== null ? JSON.stringify(body) : undefined,
+        cache: 'no-store'
+      });
+    } catch (err) {
+      throw new Error('Offline or unable to reach GitHub — your edits are saved locally.');
+    }
+    if (!resp.ok) {
+      if (resp.status === 401) throw new Error('Invalid or expired GitHub token. Check your token and try again.');
+      if (resp.status === 403) throw new Error('GitHub token is missing Gist permission (needs the "gist" scope).');
+      if (resp.status === 404) throw new Error('Private Gist not found. Leave Gist ID blank to auto-find or create a new one.');
+      let detail = '';
+      try {
+        const j = await resp.json();
+        detail = j && j.message ? `: ${j.message}` : '';
+      } catch (e) { /* ignore */ }
+      throw new Error(`GitHub API error (${resp.status})${detail}`);
+    }
+    return resp.json();
+  }
+
+  async function readGistStatePayload(gist, token = syncConfig.token) {
+    const file = gist && gist.files && gist.files[GIST_FILENAME];
+    if (!file) return null;
+    let rawText = file.content || '';
+    if (file.truncated && file.raw_url) {
+      const r = await fetch(file.raw_url, { cache: 'no-store' });
+      if (!r.ok) throw new Error('Failed to download full Gist content.');
+      rawText = await r.text();
+    }
+    let parsed;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch (e) {
+      throw new Error('Cloud Gist JSON is invalid and could not be parsed.');
+    }
+    if (!parsed || !Array.isArray(parsed.ingredients) || !parsed.targets) {
+      throw new Error('Cloud Gist does not contain valid MealRAM v2 data.');
+    }
+    return parsed;
+  }
+
+  function applyRemoteState(remoteObj, remoteGistUpdatedAt, { recordUndo = true } = {}) {
+    if (recordUndo) undoSnapshot = cloneStateForUndo(true);
+    const keepTab = state.activeTab;
+    const remoteStamp = remoteObj.updatedAt || remoteGistUpdatedAt || new Date().toISOString();
+    const migrated = migrateState(JSON.parse(JSON.stringify(remoteObj)));
+    migrated.updatedAt = remoteStamp;
+    migrated.activeTab = keepTab || migrated.activeTab || 'planner';
+    state = migrated;
+    saveState({ fromRemote: true, skipTimestamp: true });
+    syncConfig.lastSyncedAt = new Date().toISOString();
+    syncConfig.lastRemoteUpdatedAt = remoteGistUpdatedAt || syncConfig.lastRemoteUpdatedAt;
+    saveSyncConfig();
+    syncRuntime.dirty = false;
+    syncRuntime.error = '';
+    syncRuntime.conflictRemote = null;
+    syncRuntime.status = 'synced';
+    updateSyncBadge();
+    render();
+  }
+
+  function scheduleAutoPush() {
+    if (!isSyncConfigured() || !syncConfig.autoSync) return;
+    clearTimeout(syncPushTimer);
+    syncRuntime.status = 'pending';
+    updateSyncBadge();
+    syncPushTimer = setTimeout(() => {
+      pushToGist({ silent: true });
+    }, 1800);
+  }
+
+  async function pushToGist({ force = false, silent = false } = {}) {
+    if (!isSyncConfigured()) return false;
+    if (syncInFlight) {
+      syncRuntime.dirty = true;
+      return false;
+    }
+    syncInFlight = true;
+    syncRuntime.status = 'syncing';
+    syncRuntime.error = '';
+    updateSyncBadge();
+    if (syncModalOpen) renderSyncModal();
+
+    try {
+      // Check remote Gist timestamp before overwriting unless force=true
+      if (!force && syncConfig.lastRemoteUpdatedAt) {
+        const remoteGist = await githubApi(`/gists/${encodeURIComponent(syncConfig.gistId)}`);
+        if (remoteGist.updated_at && remoteGist.updated_at !== syncConfig.lastRemoteUpdatedAt) {
+          const remoteState = await readGistStatePayload(remoteGist);
+          if (remoteState && remoteState.updatedAt !== state.updatedAt) {
+            syncRuntime.status = 'conflict';
+            syncRuntime.conflictRemote = {
+              stateObj: remoteState,
+              remoteUpdatedAt: remoteGist.updated_at
+            };
+            updateSyncBadge();
+            if (syncModalOpen) renderSyncModal();
+            showToast('Another device updated MealRAM — open Cloud Sync to choose which version to keep.');
+            return false;
+          }
+        }
+      }
+
+      if (!state.updatedAt) {
+        state.updatedAt = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      const updated = await githubApi(`/gists/${encodeURIComponent(syncConfig.gistId)}`, {
+        method: 'PATCH',
+        body: {
+          description: GIST_DESCRIPTION,
+          files: {
+            [GIST_FILENAME]: {
+              content: serializeStateForSync(state)
+            }
+          }
+        }
+      });
+
+      syncConfig.lastSyncedAt = new Date().toISOString();
+      syncConfig.lastRemoteUpdatedAt = updated.updated_at || syncConfig.lastRemoteUpdatedAt;
+      if (updated.owner && updated.owner.login) syncConfig.username = updated.owner.login;
+      saveSyncConfig();
+
+      syncRuntime.dirty = false;
+      syncRuntime.error = '';
+      syncRuntime.conflictRemote = null;
+      syncRuntime.status = 'synced';
+      updateSyncBadge();
+      if (syncModalOpen) renderSyncModal();
+      if (!silent) showToast('Saved changes to Private GitHub Gist.');
+      return true;
+    } catch (err) {
+      syncRuntime.status = 'error';
+      syncRuntime.error = err.message || 'Failed to sync to GitHub Gist.';
+      updateSyncBadge();
+      if (syncModalOpen) renderSyncModal();
+      if (!silent) showToast(syncRuntime.error);
+      return false;
+    } finally {
+      syncInFlight = false;
+    }
+  }
+
+  async function pullFromGist({ force = false, silent = false } = {}) {
+    if (!isSyncConfigured()) return false;
+    if (syncInFlight) return false;
+    syncInFlight = true;
+    syncRuntime.lastPullAttemptMs = Date.now();
+    syncRuntime.status = 'syncing';
+    syncRuntime.error = '';
+    updateSyncBadge();
+    if (syncModalOpen) renderSyncModal();
+
+    try {
+      const remoteGist = await githubApi(`/gists/${encodeURIComponent(syncConfig.gistId)}`);
+      if (remoteGist.owner && remoteGist.owner.login) syncConfig.username = remoteGist.owner.login;
+      const remoteState = await readGistStatePayload(remoteGist);
+      if (!remoteState) {
+        throw new Error(`Gist does not contain ${GIST_FILENAME}. Push from this device to initialize it.`);
+      }
+
+      const remoteChanged = !syncConfig.lastRemoteUpdatedAt || remoteGist.updated_at !== syncConfig.lastRemoteUpdatedAt;
+      const remoteNewer = !state.updatedAt || (remoteState.updatedAt && remoteState.updatedAt > state.updatedAt);
+
+      if (!force && syncRuntime.dirty && remoteChanged && remoteState.updatedAt !== state.updatedAt) {
+        syncRuntime.status = 'conflict';
+        syncRuntime.conflictRemote = {
+          stateObj: remoteState,
+          remoteUpdatedAt: remoteGist.updated_at
+        };
+        updateSyncBadge();
+        if (syncModalOpen) renderSyncModal();
+        showToast('Sync conflict — open Cloud Sync to choose Cloud or Local.');
+        return false;
+      }
+
+      if (force || remoteChanged || remoteNewer) {
+        applyRemoteState(remoteState, remoteGist.updated_at, { recordUndo: !silent });
+        if (syncModalOpen) renderSyncModal();
+        showToast('Synced latest data from Private GitHub Gist.', !silent);
+        return true;
+      }
+
+      syncConfig.lastSyncedAt = new Date().toISOString();
+      syncConfig.lastRemoteUpdatedAt = remoteGist.updated_at || syncConfig.lastRemoteUpdatedAt;
+      saveSyncConfig();
+      syncRuntime.status = syncRuntime.dirty ? 'pending' : 'synced';
+      updateSyncBadge();
+      if (syncModalOpen) renderSyncModal();
+      if (!silent) showToast('Already up to date with Cloud.');
+      return true;
+    } catch (err) {
+      syncRuntime.status = 'error';
+      syncRuntime.error = err.message || 'Failed to pull from GitHub Gist.';
+      updateSyncBadge();
+      if (syncModalOpen) renderSyncModal();
+      if (!silent) showToast(syncRuntime.error);
+      return false;
+    } finally {
+      syncInFlight = false;
+    }
+  }
+
+  async function syncNow({ silent = false } = {}) {
+    if (!isSyncConfigured() || syncInFlight) return;
+    syncInFlight = true;
+    syncRuntime.lastPullAttemptMs = Date.now();
+    syncRuntime.status = 'syncing';
+    syncRuntime.error = '';
+    updateSyncBadge();
+    if (syncModalOpen) renderSyncModal();
+
+    try {
+      const remoteGist = await githubApi(`/gists/${encodeURIComponent(syncConfig.gistId)}`);
+      if (remoteGist.owner && remoteGist.owner.login) syncConfig.username = remoteGist.owner.login;
+      const remoteState = await readGistStatePayload(remoteGist);
+
+      const remoteChanged = !syncConfig.lastRemoteUpdatedAt || remoteGist.updated_at !== syncConfig.lastRemoteUpdatedAt;
+
+      if (remoteState && syncRuntime.dirty && remoteChanged && remoteState.updatedAt !== state.updatedAt) {
+        syncRuntime.status = 'conflict';
+        syncRuntime.conflictRemote = {
+          stateObj: remoteState,
+          remoteUpdatedAt: remoteGist.updated_at
+        };
+        updateSyncBadge();
+        if (syncModalOpen) renderSyncModal();
+        showToast('Cloud & this device both have changes — open Cloud Sync to choose.');
+        return;
+      }
+
+      const localHasEdits = !!state.updatedAt;
+      const remoteNewer = remoteState && (!localHasEdits || (remoteState.updatedAt && remoteState.updatedAt > state.updatedAt));
+
+      if (remoteState && (remoteNewer || (remoteChanged && !syncRuntime.dirty))) {
+        applyRemoteState(remoteState, remoteGist.updated_at, { recordUndo: !silent });
+        if (syncModalOpen) renderSyncModal();
+        showToast('Synced latest MealRAM updates from cloud.', !silent);
+        return;
+      }
+
+      if (syncRuntime.dirty || !remoteState || (localHasEdits && (!remoteState.updatedAt || state.updatedAt > remoteState.updatedAt))) {
+        syncInFlight = false;
+        await pushToGist({ force: true, silent });
+        return;
+      }
+
+      syncConfig.lastSyncedAt = new Date().toISOString();
+      syncConfig.lastRemoteUpdatedAt = remoteGist.updated_at || syncConfig.lastRemoteUpdatedAt;
+      saveSyncConfig();
+      syncRuntime.status = 'synced';
+      updateSyncBadge();
+      if (syncModalOpen) renderSyncModal();
+      if (!silent) showToast('Everything is already up to date.');
+    } catch (err) {
+      syncRuntime.status = 'error';
+      syncRuntime.error = err.message || 'Sync failed.';
+      updateSyncBadge();
+      if (syncModalOpen) renderSyncModal();
+      if (!silent) showToast(syncRuntime.error);
+    } finally {
+      syncInFlight = false;
+    }
+  }
+
+  async function connectGistSync(rawToken, rawGistId = '') {
+    const token = String(rawToken || '').trim();
+    const explicitId = String(rawGistId || '').trim();
+    if (!token) throw new Error('Please paste your GitHub Personal Access Token.');
+
+    syncInFlight = true;
+    syncRuntime.status = 'syncing';
+    syncRuntime.error = '';
+    updateSyncBadge();
+    if (syncModalOpen) renderSyncModal();
+
+    try {
+      let targetGist = null;
+
+      if (explicitId) {
+        targetGist = await githubApi(`/gists/${encodeURIComponent(explicitId)}`, { token });
+      } else {
+        // Auto-discover existing private MealRAM Gist on this GitHub account (makes phone setup 1-step!)
+        const list = await githubApi('/gists?per_page=100', { token });
+        const match = Array.isArray(list) ? list.find(g => g && g.files && g.files[GIST_FILENAME]) : null;
+        if (match) {
+          targetGist = await githubApi(`/gists/${encodeURIComponent(match.id)}`, { token });
+        }
+      }
+
+      if (targetGist) {
+        syncConfig.token = token;
+        syncConfig.gistId = targetGist.id;
+        syncConfig.username = (targetGist.owner && targetGist.owner.login) || '';
+        saveSyncConfig();
+
+        const remoteState = await readGistStatePayload(targetGist, token);
+        if (!remoteState) {
+          // Existing gist without our file: upload current state
+          syncInFlight = false;
+          await pushToGist({ force: true, silent: false });
+          return { mode: 'pushed', gistId: targetGist.id };
+        }
+
+        const localUntouched = !state.updatedAt;
+        if (localUntouched || (remoteState.updatedAt && remoteState.updatedAt >= state.updatedAt)) {
+          applyRemoteState(remoteState, targetGist.updated_at, { recordUndo: !localUntouched });
+          if (syncModalOpen) renderSyncModal();
+          showToast('Connected & loaded your MealRAM data from Private Gist!');
+          return { mode: 'pulled', gistId: targetGist.id };
+        }
+
+        // Local device also has newer unsynced edits — let user choose safely
+        syncRuntime.status = 'conflict';
+        syncRuntime.dirty = true;
+        syncRuntime.conflictRemote = {
+          stateObj: remoteState,
+          remoteUpdatedAt: targetGist.updated_at
+        };
+        updateSyncBadge();
+        if (syncModalOpen) renderSyncModal();
+        showToast('Found your existing Gist — choose whether to load Cloud or push Local.');
+        return { mode: 'conflict', gistId: targetGist.id };
+      }
+
+      // First device: create a brand-new secret (private) Gist
+      if (!state.updatedAt) {
+        state.updatedAt = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+      const created = await githubApi('/gists', {
+        method: 'POST',
+        token,
+        body: {
+          description: GIST_DESCRIPTION,
+          public: false,
+          files: {
+            [GIST_FILENAME]: {
+              content: serializeStateForSync(state)
+            }
+          }
+        }
+      });
+
+      syncConfig.token = token;
+      syncConfig.gistId = created.id;
+      syncConfig.username = (created.owner && created.owner.login) || '';
+      syncConfig.lastSyncedAt = new Date().toISOString();
+      syncConfig.lastRemoteUpdatedAt = created.updated_at || '';
+      saveSyncConfig();
+
+      syncRuntime.dirty = false;
+      syncRuntime.error = '';
+      syncRuntime.conflictRemote = null;
+      syncRuntime.status = 'synced';
+      updateSyncBadge();
+      if (syncModalOpen) renderSyncModal();
+      showToast('Created Private GitHub Gist & synced! Use the same token on your phone.');
+      return { mode: 'created', gistId: created.id };
+    } catch (err) {
+      syncRuntime.status = isSyncConfigured() ? 'error' : 'idle';
+      syncRuntime.error = err.message || 'Could not connect to GitHub Gist.';
+      updateSyncBadge();
+      if (syncModalOpen) renderSyncModal();
+      throw err;
+    } finally {
+      syncInFlight = false;
+    }
+  }
+
+  function disconnectGistSync() {
+    clearTimeout(syncPushTimer);
+    syncConfig = { token: '', gistId: '', autoSync: true, username: '', lastSyncedAt: '', lastRemoteUpdatedAt: '' };
+    localStorage.removeItem(SYNC_CONFIG_KEY);
+    syncRuntime = { status: 'idle', error: '', dirty: false, conflictRemote: null, lastPullAttemptMs: 0 };
+    updateSyncBadge();
+    if (syncModalOpen) renderSyncModal();
+    showToast('Disconnected Cloud Sync on this device (your private Gist remains safe on GitHub).');
+  }
+
+  function saveState(opts = {}) {
+    try {
+      if (!opts.uiOnly && !opts.skipTimestamp) {
+        state.updatedAt = new Date().toISOString();
+      }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (!opts.uiOnly && !opts.fromRemote && isSyncConfigured()) {
+        syncRuntime.dirty = true;
+        if (syncConfig.autoSync) {
+          scheduleAutoPush();
+        } else {
+          syncRuntime.status = 'pending';
+          updateSyncBadge();
+        }
+      }
     } catch (e) { /* ignore quota */ }
   }
 
-  function cloneStateForUndo() {
-    return JSON.parse(JSON.stringify({
+  function cloneStateForUndo(includeFull = false) {
+    const snap = {
       pantry: state.pantry,
       cart: state.cart,
       lastWeekIds: state.lastWeekIds,
       prefs: getPrefs()
-    }));
+    };
+    if (includeFull) {
+      snap.ingredients = state.ingredients;
+      snap.targets = state.targets;
+    }
+    return JSON.parse(JSON.stringify(snap));
   }
 
   function showToast(msg, canUndo = false) {
@@ -3048,6 +4009,8 @@
     state.cart = undoSnapshot.cart;
     state.lastWeekIds = undoSnapshot.lastWeekIds;
     if (undoSnapshot.prefs) state.prefs = undoSnapshot.prefs;
+    if (undoSnapshot.ingredients) state.ingredients = undoSnapshot.ingredients;
+    if (undoSnapshot.targets) state.targets = undoSnapshot.targets;
     undoSnapshot = null;
     saveState();
     document.getElementById('toast').classList.remove('show');
@@ -3104,13 +4067,59 @@
   }
 
   function getPrefs(st = state) {
+    const rawStores = (st.prefs && st.prefs.stores) || {};
     return {
       avoidGassy: true,
       complementCarbs: true,
       prioritizeLongLasting: true,
       preferLowGI: true,
-      ...(st.prefs || {})
+      avoidHardToFind: true,
+      ...(st.prefs || {}),
+      stores: {
+        grocery: true,
+        asian: true,
+        italian: true,
+        ...rawStores
+      }
     };
+  }
+
+  function getIngStores(ing) {
+    if (!ing) return ['grocery'];
+    return Array.isArray(ing.stores) && ing.stores.length ? ing.stores : ['grocery'];
+  }
+
+  function isAvailableAtEnabledStores(ing, prefs = getPrefs()) {
+    const stores = getIngStores(ing);
+    const enabled = prefs.stores || { grocery: true, asian: true, italian: true };
+    return stores.some(s => !!enabled[s]);
+  }
+
+  function getPrimaryStore(ing, prefs = getPrefs()) {
+    const stores = getIngStores(ing);
+    const enabled = prefs.stores || { grocery: true, asian: true, italian: true };
+    if (stores.includes('grocery') && enabled.grocery) return 'grocery';
+    const enabledMatch = stores.find(s => enabled[s]);
+    return enabledMatch || stores[0] || 'grocery';
+  }
+
+  function renderStoreBadges(ing, showGrocery = false) {
+    if (!ing) return '';
+    const stores = getIngStores(ing);
+    if (!showGrocery && stores.includes('grocery')) return '';
+    return stores.map(sid => {
+      const s = STORE_MAP[sid];
+      if (!s) return '';
+      return `<span class="badge ${s.badge}" title="${escapeHtml(s.desc)}">${escapeHtml(showGrocery ? s.label : s.short)}</span>`;
+    }).join('');
+  }
+
+  function renderAvailabilityBadge(ing, showEasy = false) {
+    if (!ing) return '';
+    const av = ing.availability || 'everyday';
+    const meta = AVAILABILITY_MAP[av] || AVAILABILITY_MAP.everyday;
+    if (av === 'everyday' && !showEasy) return '';
+    return `<span class="badge ${meta.badge}" title="${escapeHtml(meta.desc)}">${escapeHtml(showEasy ? meta.label : meta.short)}</span>`;
   }
 
   function renderGiBadge(ing, compact = false) {
@@ -3213,9 +4222,19 @@
         let candidates = st.ingredients.filter(ing =>
           ing.group === g.id &&
           !usedIds.has(ing.id) &&
-          (!prefs.avoidGassy || !ing.gassy)
+          (!prefs.avoidGassy || !ing.gassy) &&
+          (!prefs.avoidHardToFind || (ing.availability || 'everyday') !== 'hard')
         );
         if (!candidates.length) break;
+
+        // Filter to stores the user has enabled for this week
+        const storeMatched = candidates.filter(ing => isAvailableAtEnabledStores(ing, prefs));
+        if (storeMatched.length) {
+          candidates = storeMatched;
+        } else {
+          // If no items in this group exist at the currently enabled stores, skip rather than suggesting unavailable items
+          break;
+        }
 
         // Fresh-first: exclude frozen/canned backup items from regular weekly auto-picks
         // (unless no fresh options remain).
@@ -3313,6 +4332,16 @@
             } else if (cand.rawShelfDays <= 5) {
               score -= 14;
             }
+          }
+
+          // 4b. US availability weighting (hard items already excluded when avoidHardToFind is ON)
+          const avail = cand.availability || 'everyday';
+          if (avail === 'everyday') {
+            score += 4;
+          } else if (avail === 'seasonal') {
+            score -= 4;
+          } else if (avail === 'hard') {
+            score -= 18;
           }
 
           // 5. Week-to-week rotation & avoid duplicating stocked pantry items
@@ -3482,6 +4511,18 @@
       return ing && (ing.gi || 'low') === 'low';
     }).length;
 
+    // Store stops breakdown for current weekly basket
+    const prefs = getPrefs(state);
+    const storeCounts = { grocery: 0, asian: 0, italian: 0 };
+    state.cart.forEach(c => {
+      const ing = c.ingredientId ? getIng(c.ingredientId) : null;
+      const stId = ing ? getPrimaryStore(ing, prefs) : 'grocery';
+      if (storeCounts[stId] !== undefined) storeCounts[stId]++;
+    });
+    const storeStops = STORES
+      .map(s => ({ ...s, count: storeCounts[s.id] || 0 }))
+      .filter(s => s.count > 0);
+
     // Variety Score (0-100): distinct count + color spectrum + protein & carb diversity + rotation
     const distinctComponent = Math.min(1, distinctIds.size / 13) * 30;
     const colorComponent = Math.min(1, colorsHit / 4) * 28;
@@ -3507,6 +4548,7 @@
       freshPicks,
       longLastingCartCount,
       lowGiCartCount,
+      storeStops,
       cartTotal: cartWithIds.length
     };
   }
@@ -3530,7 +4572,7 @@
     nav.querySelectorAll('.nav-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         state.activeTab = btn.dataset.tab;
-        saveState();
+        saveState({ uiOnly: true });
         render();
       });
     });
@@ -3545,14 +4587,29 @@
     const lastWeekSet = new Set(state.lastWeekIds || []);
     const checkedCount = state.cart.filter(c => c.checked).length;
 
-    // Group cart items by food group order
-    const groupedCart = FOOD_GROUPS.map(g => ({
-      group: g,
-      items: state.cart.filter(c => {
-        const ing = c.ingredientId ? getIng(c.ingredientId) : null;
-        return (ing ? ing.group : c.group) === g.id;
-      })
-    })).filter(bucket => bucket.items.length > 0);
+    // Group cart items either by Food Group or by Store Trip
+    const cartGroupBy = state.cartGroupBy || 'group';
+    const groupedCart = cartGroupBy === 'store'
+      ? STORES.map(s => ({
+          id: s.id,
+          label: s.label,
+          short: s.short,
+          badge: s.badge,
+          items: state.cart.filter(c => {
+            const ing = c.ingredientId ? getIng(c.ingredientId) : null;
+            return (ing ? getPrimaryStore(ing, prefs) : 'grocery') === s.id;
+          })
+        })).filter(bucket => bucket.items.length > 0)
+      : FOOD_GROUPS.map(g => ({
+          id: g.id,
+          label: g.label,
+          short: g.short,
+          badge: '',
+          items: state.cart.filter(c => {
+            const ing = c.ingredientId ? getIng(c.ingredientId) : null;
+            return (ing ? ing.group : c.group) === g.id;
+          })
+        })).filter(bucket => bucket.items.length > 0);
 
     return `
       <div class="page-head">
@@ -3613,7 +4670,30 @@
           ` : ''}
 
           <div class="pref-panel">
+            <div class="pref-title">My Stores (US Access)</div>
+            <div class="store-toggle-row">
+              ${STORES.map(s => {
+                const on = !!prefs.stores[s.id];
+                return `
+                  <label class="store-chip ${on ? 'on' : ''}" title="${escapeHtml(s.desc)}">
+                    <input type="checkbox" data-pref-store="${s.id}" ${on ? 'checked' : ''} />
+                    <span>${escapeHtml(s.label)}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+            <span class="pref-sub" style="margin-top:-2px">Uncheck a store for weeks you want fewer stops</span>
+          </div>
+
+          <div class="pref-panel">
             <div class="pref-title">Planner Preferences</div>
+            <label class="pref-row">
+              <input type="checkbox" id="prefAvoidHardToFind" ${prefs.avoidHardToFind ? 'checked' : ''} />
+              <span>
+                <strong>Avoid hard-to-find US items</strong>
+                <span class="pref-sub">Skips scarce/regional US picks &amp; favors year-round stock</span>
+              </span>
+            </label>
             <label class="pref-row">
               <input type="checkbox" id="prefAvoidGassy" ${prefs.avoidGassy ? 'checked' : ''} />
               <span>
@@ -3755,6 +4835,10 @@
               <span class="muted">Week-to-Week Rotation</span>
               <strong>${m.freshPicks}/${m.cartTotal} new vs. last week</strong>
             </div>
+            <div class="flex-between">
+              <span class="muted">Store Stops</span>
+              <strong style="text-align:right">${m.storeStops.length ? m.storeStops.map(s => `${s.short} (${s.count})`).join(', ') : 'None yet'}</strong>
+            </div>
           </div>
         </aside>
 
@@ -3767,10 +4851,14 @@
                 <span class="badge badge-neutral">${state.cart.length} items</span>
               </h2>
               <div class="muted" style="font-size:12px;margin-top:2px">
-                Lock favorites, swap any pick for variety, or check off items as you shop.
+                Lock favorites, swap any pick for variety, or switch to Store view when shopping.
               </div>
             </div>
             <div class="flex-row">
+              <div class="seg-toggle" role="group" aria-label="Group basket by">
+                <button class="seg-btn ${cartGroupBy === 'group' ? 'active' : ''}" data-cart-groupby="group">Food Group</button>
+                <button class="seg-btn ${cartGroupBy === 'store' ? 'active' : ''}" data-cart-groupby="store">By Store</button>
+              </div>
               <button class="btn btn-soft btn-sm" id="autoFillGapsBtn">+ Auto-Fill Gaps</button>
               <button class="btn btn-secondary btn-sm" id="checkAllCartBtn">
                 ${checkedCount === state.cart.length && state.cart.length > 0 ? 'Uncheck All' : 'Check All'}
@@ -3778,6 +4866,20 @@
               <button class="btn btn-ghost btn-sm" id="clearCartBtn">Clear</button>
             </div>
           </div>
+
+          ${state.cart.length > 0 && m.storeStops.length > 0 ? `
+            <div class="trip-stops-bar">
+              <div class="flex-row" style="gap:6px">
+                <span class="muted" style="font-weight:600">Trip Stops:</span>
+                ${m.storeStops.map(s => `
+                  <span class="badge ${s.badge}" title="${escapeHtml(s.desc)}">${escapeHtml(s.label)} · ${s.count}</span>
+                `).join('')}
+              </div>
+              ${cartGroupBy === 'group' && m.storeStops.length > 1 ? `
+                <button class="btn btn-ghost btn-xs" data-cart-groupby="store">View by Store →</button>
+              ` : ''}
+            </div>
+          ` : ''}
 
           ${state.cart.length === 0 ? `
             <div class="empty-state">
@@ -3789,7 +4891,7 @@
             <div>
               ${groupedCart.map(bucket => `
                 <div class="cart-group-head">
-                  <span>${bucket.group.label}</span>
+                  <span>${escapeHtml(bucket.label)}</span>
                   <span>${bucket.items.length} ${bucket.items.length === 1 ? 'item' : 'items'}</span>
                 </div>
                 ${bucket.items.map(item => {
@@ -3797,6 +4899,7 @@
                   const name = ing ? ing.name : item.customName;
                   const isRepeat = ing && lastWeekSet.has(ing.id);
                   const primaryPrep = needsPrep(ing) ? ing.prepMethods[0] : null;
+                  const swapLabel = ing ? (GROUP_MAP[ing.group]?.short || ing.group) : bucket.short;
                   return `
                     <div class="cart-row ${item.checked ? 'checked' : ''}">
                       <button class="check-box ${item.checked ? 'checked' : ''}" data-cart-check="${item.id}" aria-label="Check off ${escapeHtml(name)}">✓</button>
@@ -3805,6 +4908,8 @@
                           ${ing ? `<span class="color-dot c-${ing.color}"></span>` : ''}
                           <span class="cart-name">${escapeHtml(name)}</span>
                           ${item.locked ? `<span class="badge badge-neutral">Locked</span>` : ''}
+                          ${ing && cartGroupBy !== 'store' ? renderStoreBadges(ing, false) : ''}
+                          ${ing ? renderAvailabilityBadge(ing, false) : ''}
                           ${ing ? renderGiBadge(ing, true) : ''}
                           ${ing && ing.backup ? `<span class="badge badge-backup">Backup</span>` : ''}
                           ${ing && ing.freezable ? `<span class="badge badge-freeze" title="Freezes well at home">❄️ Freezable</span>` : ''}
@@ -3814,14 +4919,14 @@
                           ${ing && ing.gassy ? `<span class="badge badge-gassy">Gassy</span>` : ''}
                         </div>
                         <div class="cart-meta">
-                          ${ing ? `<span>${escapeHtml(ing.subType)}</span>` : '<span>Custom item</span>'}
+                          ${ing ? `<span>${escapeHtml(cartGroupBy === 'store' ? `${GROUP_MAP[ing.group]?.short || ing.group} · ${ing.subType}` : ing.subType)}</span>` : '<span>Custom item</span>'}
                           ${item.reason ? `<span>· ${escapeHtml(item.reason)}</span>` : ''}
                           ${primaryPrep ? `<span>· Prep: ${escapeHtml(primaryPrep.label)} (${escapeHtml(primaryPrep.time)})</span>` : ''}
                         </div>
                       </div>
                       <input class="qty-input" type="text" value="${escapeHtml(item.qty)}" data-cart-qty="${item.id}" aria-label="Quantity for ${escapeHtml(name)}" />
                       <div class="cart-actions">
-                        ${ing ? `<button class="btn btn-ghost btn-xs" data-cart-swap="${item.id}" title="Swap for another ${escapeHtml(bucket.group.short)}">⇄ Swap</button>` : ''}
+                        ${ing ? `<button class="btn btn-ghost btn-xs" data-cart-swap="${item.id}" title="Swap for another ${escapeHtml(swapLabel)}">⇄ Swap</button>` : ''}
                         <button class="icon-btn ${item.locked ? 'active' : ''}" data-cart-lock="${item.id}" title="${item.locked ? 'Unlock item' : 'Lock item during regeneration'}">
                           ${item.locked ? '🔒' : '🔓'}
                         </button>
@@ -3883,7 +4988,7 @@
 
     document.getElementById('toggleTargetEditorBtn')?.addEventListener('click', () => {
       state.showTargetEditor = !state.showTargetEditor;
-      saveState();
+      saveState({ uiOnly: true });
       render();
     });
 
@@ -3919,6 +5024,38 @@
       render();
       showToast(msg, true);
     };
+
+    document.querySelectorAll('[data-pref-store]').forEach(chk => {
+      chk.addEventListener('change', (e) => {
+        const sid = chk.dataset.prefStore;
+        const cur = getPrefs();
+        const nextStores = { ...cur.stores, [sid]: e.target.checked };
+        if (!Object.values(nextStores).some(Boolean)) {
+          e.target.checked = true;
+          showToast('Keep at least one store enabled for weekly planning.');
+          return;
+        }
+        undoSnapshot = cloneStateForUndo();
+        state.prefs = { ...cur, stores: nextStores };
+        state.cart = generateWeeklyCart(state, false);
+        saveState();
+        render();
+        const label = STORE_MAP[sid]?.label || sid;
+        showToast(e.target.checked ? `Included ${label} picks in weekly planner.` : `Skipped ${label}-only items for this week.`, true);
+      });
+    });
+
+    document.getElementById('prefAvoidHardToFind')?.addEventListener('change', (e) => {
+      applyPrefChange('avoidHardToFind', e.target.checked, e.target.checked ? 'Skipping hard-to-find US items in unlocked picks.' : 'Hard-to-find US items allowed in planner.');
+    });
+
+    document.querySelectorAll('[data-cart-groupby]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.cartGroupBy = btn.dataset.cartGroupby;
+        saveState({ uiOnly: true });
+        render();
+      });
+    });
 
     document.getElementById('prefAvoidGassy')?.addEventListener('change', (e) => {
       applyPrefChange('avoidGassy', e.target.checked, e.target.checked ? 'Avoiding gassy foods in unlocked picks.' : 'Gassy foods allowed in planner.');
@@ -4110,8 +5247,28 @@
     const lastWeekSet = new Set(state.lastWeekIds || []);
     const allGroupOptions = state.ingredients.filter(i => i.group === currentIng.group && i.id !== currentIng.id && !inCartIds.has(i.id));
     const hiddenGassyCount = prefs.avoidGassy ? allGroupOptions.filter(i => i.gassy).length : 0;
+    const hiddenHardCount = prefs.avoidHardToFind ? allGroupOptions.filter(i => (!prefs.avoidGassy || !i.gassy) && (i.availability || 'everyday') === 'hard').length : 0;
+    const hiddenStoreCount = allGroupOptions.filter(i =>
+      (!prefs.avoidGassy || !i.gassy) &&
+      (!prefs.avoidHardToFind || (i.availability || 'everyday') !== 'hard') &&
+      !isAvailableAtEnabledStores(i, prefs)
+    ).length;
+    const hiddenParts = [];
+    if (hiddenGassyCount) hiddenParts.push(`${hiddenGassyCount} gassy`);
+    if (hiddenHardCount) hiddenParts.push(`${hiddenHardCount} hard-to-find US`);
+    if (hiddenStoreCount) hiddenParts.push(`${hiddenStoreCount} at other stores`);
+
+    const availRank = x => {
+      const av = x.availability || 'everyday';
+      return av === 'everyday' ? 0 : (av === 'seasonal' ? 1 : 2);
+    };
+
     const candidates = allGroupOptions
-      .filter(i => !prefs.avoidGassy || !i.gassy)
+      .filter(i =>
+        (!prefs.avoidGassy || !i.gassy) &&
+        (!prefs.avoidHardToFind || (i.availability || 'everyday') !== 'hard') &&
+        isAvailableAtEnabledStores(i, prefs)
+      )
       .sort((a, b) => {
         // Fresh weekly options before frozen/canned backups
         const aBackup = a.backup ? 1 : 0;
@@ -4120,6 +5277,8 @@
         const aPantry = getPantryEntry(a.id) ? 1 : 0;
         const bPantry = getPantryEntry(b.id) ? 1 : 0;
         if (aPantry !== bPantry) return aPantry - bPantry;
+        // Easy year-round US items before seasonal/hard
+        if (availRank(a) !== availRank(b)) return availRank(a) - availRank(b);
         if (prefs.preferLowGI) {
           const giRank = x => x.gi === 'low' ? 0 : (x.gi === 'medium' ? 1 : 2);
           if (giRank(a) !== giRank(b)) return giRank(a) - giRank(b);
@@ -4141,7 +5300,7 @@
           <h3 style="margin:0;font-size:16px">Swap ${escapeHtml(currentIng.name)}</h3>
           <div class="muted" style="font-size:12px">
             Pick another ${escapeHtml(GROUP_MAP[currentIng.group]?.label || '')} option
-            ${hiddenGassyCount ? ` · ${hiddenGassyCount} gassy item${hiddenGassyCount > 1 ? 's' : ''} hidden` : ''}
+            ${hiddenParts.length ? ` · ${hiddenParts.join(', ')} hidden` : ''}
           </div>
         </div>
         <button class="icon-btn" id="closeModalBtn">✕</button>
@@ -4158,6 +5317,8 @@
                 <div class="flex-row" style="gap:7px">
                   <span class="color-dot c-${c.color}"></span>
                   <strong>${escapeHtml(c.name)}</strong>
+                  ${renderStoreBadges(c, false)}
+                  ${renderAvailabilityBadge(c, false)}
                   ${renderGiBadge(c, true)}
                   ${fillsNuts.length ? `<span class="badge badge-green">+ ${escapeHtml(fillsNuts.slice(0, 2).join(', '))}</span>` : ''}
                   ${c.backup ? `<span class="badge badge-backup">Backup</span>` : ''}
@@ -4199,7 +5360,227 @@
   }
 
   function closeModal() {
+    syncModalOpen = false;
     document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  // =========================================================================
+  // CLOUD SYNC MODAL (Private GitHub Gist + JSON Backup)
+  // =========================================================================
+  function openSyncModal() {
+    syncModalOpen = true;
+    renderSyncModal();
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function exportJsonBackup() {
+    const content = serializeStateForSync(state);
+    const blob = new Blob([content], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `mealram-v2-backup-${todayISO()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Exported MealRAM v2 JSON backup.');
+  }
+
+  function importJsonBackupFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        if (!parsed || !Array.isArray(parsed.ingredients) || !parsed.targets) {
+          throw new Error('This file does not look like a MealRAM v2 backup.');
+        }
+        undoSnapshot = cloneStateForUndo(true);
+        const migrated = migrateState(parsed);
+        state = migrated;
+        saveState();
+        render();
+        if (syncModalOpen) renderSyncModal();
+        showToast('Imported backup successfully!', true);
+      } catch (err) {
+        showToast(err.message || 'Could not import JSON file.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function renderSyncModal() {
+    const modal = document.getElementById('modalContent');
+    const connected = isSyncConfigured();
+    const busy = syncInFlight;
+    const conflict = syncRuntime.status === 'conflict' && syncRuntime.conflictRemote;
+
+    modal.innerHTML = `
+      <div class="drawer-head">
+        <div>
+          <h3 style="margin:0;font-size:16px">Cross-Device Cloud Sync</h3>
+          <div class="muted" style="font-size:12px">Private GitHub Gist · Offline-first via localStorage</div>
+        </div>
+        <button class="icon-btn" id="closeModalBtn">✕</button>
+      </div>
+      <div class="sync-box">
+        ${syncRuntime.error ? `
+          <div class="sync-card error">
+            <strong>Sync issue:</strong>
+            <div>${escapeHtml(syncRuntime.error)}</div>
+          </div>
+        ` : ''}
+
+        ${conflict ? `
+          <div class="sync-card conflict">
+            <strong>Both this device and Cloud have changes</strong>
+            <div style="font-size:12px">
+              <div><strong>This device:</strong> ${escapeHtml(formatRelativeTime(state.updatedAt))}</div>
+              <div><strong>Cloud Gist:</strong> ${escapeHtml(formatRelativeTime(conflict.stateObj.updatedAt || conflict.remoteUpdatedAt))}</div>
+            </div>
+            <div class="flex-row" style="margin-top:4px">
+              <button class="btn btn-primary btn-sm" id="resolveUseCloudBtn" ${busy ? 'disabled' : ''}>Use Cloud Version</button>
+              <button class="btn btn-secondary btn-sm" id="resolveUseLocalBtn" ${busy ? 'disabled' : ''}>Keep Local &amp; Overwrite Cloud</button>
+            </div>
+          </div>
+        ` : ''}
+
+        ${!connected ? `
+          <div class="sync-card">
+            <strong style="font-size:13px">Set up in 30 seconds (free forever)</strong>
+            <ol class="sync-steps">
+              <li>
+                Create a GitHub token with only the <strong>gist</strong> scope:
+                <a href="https://github.com/settings/tokens/new?scopes=gist&description=MealRAM%20v2%20Sync" target="_blank" rel="noopener noreferrer">Open GitHub Token Page ↗</a>
+              </li>
+              <li>Paste that token below and click <strong>Connect &amp; Sync</strong>. MealRAM creates one <strong>private (secret) Gist</strong> on your account.</li>
+              <li>On your phone or second device, paste the <strong>same token</strong> — MealRAM auto-finds your private Gist and syncs!</li>
+            </ol>
+            <div class="muted" style="font-size:11.5px">
+              Your token stays strictly in this browser's localStorage and is never uploaded to GitHub.
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="syncTokenInput">GitHub Personal Access Token (gist scope)</label>
+            <input class="input sync-mono" id="syncTokenInput" type="password" placeholder="ghp_... or github_pat_..." autocomplete="off" />
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="syncGistIdInput">Existing Gist ID (optional — auto-detected if left blank)</label>
+            <input class="input sync-mono" id="syncGistIdInput" type="text" placeholder="Leave blank to auto-find or create" autocomplete="off" />
+          </div>
+          <div class="flex-between">
+            <span class="muted" style="font-size:12px">Works offline; syncs automatically when online.</span>
+            <button class="btn btn-primary" id="connectSyncBtn" ${busy ? 'disabled' : ''}>
+              ${busy ? 'Connecting…' : 'Connect & Sync'}
+            </button>
+          </div>
+        ` : `
+          <div class="sync-card">
+            <div class="flex-between">
+              <strong style="font-size:13px">Connected to Private GitHub Gist</strong>
+              <span class="badge ${syncRuntime.status === 'synced' && !syncRuntime.dirty ? 'badge-green' : (syncRuntime.status === 'error' || syncRuntime.status === 'conflict' ? 'badge-gassy' : 'badge-warn')}">
+                ${syncRuntime.status === 'syncing' ? 'Syncing…' : (syncRuntime.status === 'conflict' ? 'Conflict' : (syncRuntime.status === 'error' ? 'Error' : (syncRuntime.dirty ? 'Unsynced changes' : 'Synced')))}
+              </span>
+            </div>
+            <div style="font-size:12px;display:flex;flex-direction:column;gap:4px">
+              ${syncConfig.username ? `<div><span class="muted">Account:</span> <strong>@${escapeHtml(syncConfig.username)}</strong></div>` : ''}
+              <div>
+                <span class="muted">Private Gist:</span>
+                <a href="https://gist.github.com/${encodeURIComponent(syncConfig.gistId)}" target="_blank" rel="noopener noreferrer" class="sync-mono" style="color:var(--primary);font-weight:600;text-decoration:none">${escapeHtml(syncConfig.gistId.slice(0, 12))}… ↗</a>
+                <button class="btn btn-ghost btn-xs" id="copyGistIdBtn" style="margin-left:4px">Copy ID</button>
+              </div>
+              <div><span class="muted">Last synced:</span> <strong>${escapeHtml(formatRelativeTime(syncConfig.lastSyncedAt))}</strong></div>
+              <div><span class="muted">Last local edit:</span> <strong>${escapeHtml(formatRelativeTime(state.updatedAt))}</strong></div>
+            </div>
+            <label class="pref-row" style="margin-top:4px">
+              <input type="checkbox" id="syncAutoToggle" ${syncConfig.autoSync ? 'checked' : ''} />
+              <span><strong>Auto-sync changes to cloud</strong> (saves ~2s after edits &amp; pulls on tab focus)</span>
+            </label>
+          </div>
+
+          <div class="flex-between" style="flex-wrap:wrap">
+            <div class="flex-row">
+              <button class="btn btn-primary btn-sm" id="syncNowBtn" ${busy ? 'disabled' : ''}>↻ Sync Now</button>
+              <button class="btn btn-secondary btn-sm" id="syncPullBtn" ${busy ? 'disabled' : ''}>↓ Pull Cloud</button>
+              <button class="btn btn-secondary btn-sm" id="syncPushBtn" ${busy ? 'disabled' : ''}>↑ Push Local</button>
+            </div>
+            <button class="btn btn-danger-ghost btn-sm" id="disconnectSyncBtn" ${busy ? 'disabled' : ''}>Disconnect</button>
+          </div>
+        `}
+
+        <div class="divider" style="margin:2px 0"></div>
+
+        <div class="flex-between" style="flex-wrap:wrap">
+          <div>
+            <strong style="font-size:12.5px">Local JSON Backup</strong>
+            <div class="muted" style="font-size:11.5px">Export or restore your full library, pantry &amp; weekly cart anytime.</div>
+          </div>
+          <div class="flex-row">
+            <button class="btn btn-secondary btn-xs" id="exportJsonBtn">↓ Export JSON</button>
+            <button class="btn btn-secondary btn-xs" id="importJsonBtn">↑ Import JSON</button>
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none" />
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('closeModalBtn')?.addEventListener('click', closeModal);
+
+    document.getElementById('connectSyncBtn')?.addEventListener('click', async () => {
+      const token = document.getElementById('syncTokenInput').value;
+      const gistId = document.getElementById('syncGistIdInput').value;
+      try {
+        await connectGistSync(token, gistId);
+      } catch (e) { /* error rendered in modal */ }
+    });
+
+    document.getElementById('syncAutoToggle')?.addEventListener('change', (e) => {
+      syncConfig.autoSync = e.target.checked;
+      saveSyncConfig();
+      if (syncConfig.autoSync && syncRuntime.dirty) scheduleAutoPush();
+    });
+
+    document.getElementById('syncNowBtn')?.addEventListener('click', () => syncNow({ silent: false }));
+    document.getElementById('syncPullBtn')?.addEventListener('click', () => pullFromGist({ force: true, silent: false }));
+    document.getElementById('syncPushBtn')?.addEventListener('click', () => pushToGist({ force: true, silent: false }));
+
+    document.getElementById('resolveUseCloudBtn')?.addEventListener('click', () => {
+      if (!syncRuntime.conflictRemote) return;
+      const { stateObj, remoteUpdatedAt } = syncRuntime.conflictRemote;
+      applyRemoteState(stateObj, remoteUpdatedAt, { recordUndo: true });
+      renderSyncModal();
+      showToast('Loaded Cloud version (Undo available).', true);
+    });
+
+    document.getElementById('resolveUseLocalBtn')?.addEventListener('click', () => {
+      pushToGist({ force: true, silent: false });
+    });
+
+    document.getElementById('copyGistIdBtn')?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(syncConfig.gistId);
+        showToast('Copied Private Gist ID.');
+      } catch (e) {
+        showToast(`Gist ID: ${syncConfig.gistId}`);
+      }
+    });
+
+    document.getElementById('disconnectSyncBtn')?.addEventListener('click', () => {
+      if (!confirm('Disconnect Cloud Sync on this device? Your local data and cloud Gist will both remain intact.')) return;
+      disconnectGistSync();
+    });
+
+    document.getElementById('exportJsonBtn')?.addEventListener('click', exportJsonBackup);
+    document.getElementById('importJsonBtn')?.addEventListener('click', () => {
+      document.getElementById('importJsonInput')?.click();
+    });
+    document.getElementById('importJsonInput')?.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) importJsonBackupFile(file);
+      e.target.value = '';
+    });
   }
 
   // =========================================================================
@@ -4376,7 +5757,7 @@
   function bindPantryEvents() {
     document.getElementById('pantryLowGiToggle')?.addEventListener('click', () => {
       state.pantryFilterLowGi = !state.pantryFilterLowGi;
-      saveState();
+      saveState({ uiOnly: true });
       render();
     });
 
@@ -4403,14 +5784,14 @@
     document.querySelectorAll('[data-ptier]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.pantryFilterTier = btn.dataset.ptier;
-        saveState();
+        saveState({ uiOnly: true });
         render();
       });
     });
 
     document.getElementById('pantryGroupFilter')?.addEventListener('change', (e) => {
       state.pantryFilterGroup = e.target.value;
-      saveState();
+      saveState({ uiOnly: true });
       render();
     });
 
@@ -4481,12 +5862,16 @@
     const filtered = state.ingredients.filter(ing => {
       if (state.dbFilterGroup !== 'all' && ing.group !== state.dbFilterGroup) return false;
       if (state.dbFilterStorage !== 'all' && ing.storage !== state.dbFilterStorage) return false;
+      if (state.dbFilterStore && state.dbFilterStore !== 'all' && !getIngStores(ing).includes(state.dbFilterStore)) return false;
       if (state.dbFilterTrait === 'freezable' && !ing.freezable) return false;
       if (state.dbFilterTrait === 'long_lasting' && ing.rawShelfDays < 14 && !ing.freezable) return false;
       if (state.dbFilterTrait === 'low_gi' && (ing.gi || 'low') !== 'low') return false;
       if (state.dbFilterTrait === 'backup' && !ing.backup) return false;
       if (state.dbFilterTrait === 'gentle' && ing.gassy) return false;
       if (state.dbFilterTrait === 'gassy' && !ing.gassy) return false;
+      if (state.dbFilterTrait === 'avail_everyday' && (ing.availability || 'everyday') !== 'everyday') return false;
+      if (state.dbFilterTrait === 'avail_seasonal' && (ing.availability || 'everyday') !== 'seasonal') return false;
+      if (state.dbFilterTrait === 'avail_hard' && (ing.availability || 'everyday') !== 'hard') return false;
       if (state.dbSearch) {
         const q = state.dbSearch.toLowerCase();
         if (!ing.name.toLowerCase().includes(q) && !ing.subType.toLowerCase().includes(q)) return false;
@@ -4520,8 +5905,15 @@
           }).join('')}
         </div>
         <div class="flex-row">
+          <select class="select select-sm" id="dbStoreFilter">
+            <option value="all" ${(state.dbFilterStore || 'all') === 'all' ? 'selected' : ''}>All Stores</option>
+            ${STORES.map(s => `<option value="${s.id}" ${state.dbFilterStore === s.id ? 'selected' : ''}>${escapeHtml(s.label)}</option>`).join('')}
+          </select>
           <select class="select select-sm" id="dbTraitFilter">
             <option value="all" ${(state.dbFilterTrait || 'all') === 'all' ? 'selected' : ''}>All Traits</option>
+            <option value="avail_everyday" ${state.dbFilterTrait === 'avail_everyday' ? 'selected' : ''}>Easy in US (Year-Round)</option>
+            <option value="avail_seasonal" ${state.dbFilterTrait === 'avail_seasonal' ? 'selected' : ''}>Seasonal in US</option>
+            <option value="avail_hard" ${state.dbFilterTrait === 'avail_hard' ? 'selected' : ''}>Hard to Find in US</option>
             <option value="low_gi" ${state.dbFilterTrait === 'low_gi' ? 'selected' : ''}>Low GI (Lunch-Friendly)</option>
             <option value="gentle" ${state.dbFilterTrait === 'gentle' ? 'selected' : ''}>Gentle (Non-Gassy)</option>
             <option value="freezable" ${state.dbFilterTrait === 'freezable' ? 'selected' : ''}>❄️ Freezer-Friendly</option>
@@ -4566,6 +5958,8 @@
                       <div>
                         <div class="flex-row" style="gap:6px">
                           <strong>${escapeHtml(ing.name)}</strong>
+                          ${renderStoreBadges(ing, false)}
+                          ${renderAvailabilityBadge(ing, false)}
                           ${renderGiBadge(ing, true)}
                           ${ing.backup ? `<span class="badge badge-backup">Backup</span>` : ''}
                           ${ing.gassy ? `<span class="badge badge-gassy">Gassy</span>` : ''}
@@ -4617,20 +6011,26 @@
     document.querySelectorAll('[data-db-group]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.dbFilterGroup = btn.dataset.dbGroup;
-        saveState();
+        saveState({ uiOnly: true });
         render();
       });
     });
 
+    document.getElementById('dbStoreFilter')?.addEventListener('change', (e) => {
+      state.dbFilterStore = e.target.value;
+      saveState({ uiOnly: true });
+      render();
+    });
+
     document.getElementById('dbTraitFilter')?.addEventListener('change', (e) => {
       state.dbFilterTrait = e.target.value;
-      saveState();
+      saveState({ uiOnly: true });
       render();
     });
 
     document.getElementById('dbStorageFilter')?.addEventListener('change', (e) => {
       state.dbFilterStorage = e.target.value;
-      saveState();
+      saveState({ uiOnly: true });
       render();
     });
 
@@ -4722,6 +6122,8 @@
           gassy: false,
           gi: 'low',
           backup: false,
+          stores: ['grocery'],
+          availability: 'everyday',
           nutrients: [],
           notes: '',
           prepMethods: [
@@ -4804,6 +6206,12 @@
           ${ing.freezable ? `<span class="badge badge-freeze">❄️ Freezable</span>` : ''}
           ${ing.backup ? `<span class="badge badge-backup">Backup Reserve</span>` : ''}
           ${ing.gassy ? `<span class="badge badge-gassy">Gassy</span>` : ''}
+        </div>
+
+        <div class="flex-row" style="gap:5px">
+          <span class="muted" style="font-size:11.5px;font-weight:600;margin-right:2px">Where to Buy (US):</span>
+          ${renderStoreBadges(ing, true)}
+          ${renderAvailabilityBadge(ing, true)}
         </div>
 
         ${(ing.nutrients && ing.nutrients.length) ? `
@@ -5007,6 +6415,26 @@
               <option value="high" ${ing.gi === 'high' ? 'selected' : ''}>High GI</option>
             </select>
           </div>
+          <div class="form-field">
+            <label class="form-label">US Availability</label>
+            <select class="select" id="fAvailability">
+              ${AVAILABILITY.map(a => `<option value="${a.id}" ${(ing.availability || 'everyday') === a.id ? 'selected' : ''}>${escapeHtml(a.label)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-field full">
+            <label class="form-label">Available Stores (US)</label>
+            <div class="flex-row" style="gap:12px;padding:2px 0">
+              ${STORES.map(s => {
+                const checked = getIngStores(ing).includes(s.id);
+                return `
+                  <label class="pref-row" style="align-items:center;gap:5px">
+                    <input type="checkbox" data-f-store="${s.id}" ${checked ? 'checked' : ''} style="margin-top:0" />
+                    <span>${escapeHtml(s.label)}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
           <div class="form-field full" style="flex-direction:row;gap:14px;flex-wrap:wrap;padding:4px 0">
             <label class="pref-row" style="align-items:center">
               <input type="checkbox" id="fFreezable" ${ing.freezable ? 'checked' : ''} style="margin-top:0" />
@@ -5128,6 +6556,9 @@
       editingIng.defaultQty = document.getElementById('fQty').value.trim() || '1';
       editingIng.rawShelfDays = Math.max(1, Number(document.getElementById('fShelf').value) || 7);
       editingIng.gi = document.getElementById('fGi').value || 'low';
+      editingIng.availability = document.getElementById('fAvailability').value || 'everyday';
+      const pickedStores = Array.from(drawer.querySelectorAll('[data-f-store]:checked')).map(el => el.dataset.fStore);
+      editingIng.stores = pickedStores.length ? pickedStores : ['grocery'];
       editingIng.freezable = document.getElementById('fFreezable').checked;
       editingIng.backup = document.getElementById('fBackup').checked;
       editingIng.gassy = document.getElementById('fGassy').checked;
@@ -5245,6 +6676,8 @@
     }
   });
 
+  document.getElementById('syncBtn')?.addEventListener('click', openSyncModal);
+
   document.getElementById('resetDemoBtn').addEventListener('click', () => {
     if (!confirm('Reset MealRAM v2 back to the starter demo data?')) return;
     localStorage.removeItem(STORAGE_KEY);
@@ -5254,10 +6687,27 @@
     showToast('Reset to starter demo data.');
   });
 
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && isSyncConfigured()) {
+      if (Date.now() - syncRuntime.lastPullAttemptMs > 15000) {
+        syncNow({ silent: true });
+      }
+    }
+  });
+
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('online', () => {
+      if (isSyncConfigured() && syncRuntime.dirty) {
+        syncNow({ silent: true });
+      }
+    });
+  }
+
   // Main Render (3 Workspaces)
   function render() {
     if (state.activeTab === 'prep') state.activeTab = 'pantry';
     renderNav();
+    updateSyncBadge();
     const app = document.getElementById('app');
     if (state.activeTab === 'planner') {
       app.innerHTML = renderPlanner();
@@ -5272,6 +6722,9 @@
   }
 
   render();
+  if (isSyncConfigured()) {
+    syncNow({ silent: true });
+  }
 })();
 </script>
 </body>

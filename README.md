@@ -7,7 +7,7 @@ A collection of standalone interactive web prototypes and visualizers.
 | Project | Folder | Description |
 | --- | --- | --- |
 | **MealRAM v2** | [`mealram/`](./mealram/) | Ingredient-first weekly grocery planner, pantry manager, and component meal-prep guide. ([Open prototype](./mealram/index.html)) |
-| **SkiPhysics Lab** | [`ski-physics/`](./ski-physics/) | Interactive alpine skiing physics visualizer (Snowplow, Stem Christie, Parallel Carving) with 3D force/posture views, top-down kinematics, and Chinese/English toggle. ([Open demo](./ski-physics/index.html)) |
+| **SkiPhysics Lab** | [`ski-physics/`](./ski-physics/) | Interactive alpine skiing physics visualizer (Snowplow, Stem Christie, Skidded Parallel, Carving) with 3D force/posture views, top-down kinematics, and Chinese/English toggle. ([Open demo](./ski-physics/index.html)) |
 | **LeadFall Lab** | [`lead-fall/`](./lead-fall/) | Interactive lead climbing fall & belay physics simulator showing free fall vs rope tension, forces & capstan friction, system slack breakdown, ledge hazards, and low-clip belay tactics (squat vs early take-in) with EN/中文 toggle. ([Open demo](./lead-fall/index.html)) |
 
 ## Repository Layout
