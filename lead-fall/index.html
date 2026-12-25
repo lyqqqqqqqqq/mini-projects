@@ -431,6 +431,51 @@
   .tag.warn { background: rgba(251,191,36,0.18); color: #fde68a; }
   .tag.soft { background: rgba(56,189,248,0.18); color: #7dd3fc; }
 
+  .take-toggle-btn {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: rgba(20, 35, 58, 0.55);
+    color: var(--text-1);
+    padding: 9px 11px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+    margin-bottom: 10px;
+    transition: all 0.15s ease;
+  }
+  .take-toggle-btn:hover { border-color: var(--border-strong); color: var(--text-0); }
+  .take-toggle-btn.active {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: rgba(74, 222, 128, 0.65);
+    color: #fff;
+    box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.22);
+  }
+  .take-toggle-btn .tt-left { display: flex; flex-direction: column; gap: 2px; }
+  .take-toggle-btn .tt-title { font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .take-toggle-btn .tt-sub { font-size: 10.5px; color: var(--text-2); }
+  .take-toggle-btn.active .tt-sub { color: #bbf7d0; }
+  .switch-pill {
+    flex-shrink: 0;
+    min-width: 48px;
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 99px;
+    background: rgba(148, 163, 184, 0.18);
+    color: var(--text-2);
+    border: 1px solid var(--border);
+  }
+  .take-toggle-btn.active .switch-pill {
+    background: #22c55e;
+    color: #052e16;
+    border-color: #4ade80;
+  }
+
   /* Sliders */
   .ctrl-row {
     display: flex;
@@ -775,19 +820,11 @@
         <div class="tech-grid" id="techGrid">
           <button class="tech-btn" data-tech="passive">
             <span class="t-name"><span data-i18n="tPassive">Standing Still</span> <span class="tag warn" data-i18n="tagBaseline">Base</span></span>
-            <span class="t-sub" data-i18n="tPassiveSub">No take-in, no squat, pulled straight up</span>
+            <span class="t-sub" data-i18n="tPassiveSub">Neutral stance, pulled straight up at catch</span>
           </button>
-          <button class="tech-btn" data-tech="squat">
-            <span class="t-name"><span data-i18n="tSquat">Squat Down (蹲下)</span> <span class="tag warn">−0.5m</span></span>
-            <span class="t-sub" data-i18n="tSquatSub">Drops harness ~0.55m quickly; keeps brake hand locked</span>
-          </button>
-          <button class="tech-btn" data-tech="take">
-            <span class="t-name"><span data-i18n="tTake">Take-In Early</span> <span class="tag good">−1.0m</span></span>
-            <span class="t-sub" data-i18n="tTakeSub">Pulls slack through device before tension locks it</span>
-          </button>
-          <button class="tech-btn active" data-tech="takeSquat">
-            <span class="t-name"><span data-i18n="tTakeSquat">Take-In + Squat</span> <span class="tag good" data-i18n="tagBestLow">Low/Ledge</span></span>
-            <span class="t-sub" data-i18n="tTakeSquatSub">Pulls slack + drops hips before getting pulled up</span>
+          <button class="tech-btn active" data-tech="squat">
+            <span class="t-name"><span data-i18n="tSquat">Squat Down (蹲下)</span> <span class="tag good">−0.5m</span></span>
+            <span class="t-sub" data-i18n="tSquatSub">Drops harness ~0.55m quickly; lowers launch height</span>
           </button>
           <button class="tech-btn" data-tech="soft">
             <span class="t-name"><span data-i18n="tSoft">Soft Catch (Hop)</span> <span class="tag soft" data-i18n="tagBestHigh">Clean Wall</span></span>
@@ -798,6 +835,14 @@
             <span class="t-sub" data-i18n="tHardSub">Braces hard on ground; shorter drop, harder wall swing</span>
           </button>
         </div>
+
+        <button class="take-toggle-btn active" id="btnTakeIn" type="button">
+          <span class="tt-left">
+            <span class="tt-title">⚡ <span data-i18n="tTakeToggle">+ Take-In Slack Before Lift</span></span>
+            <span class="tt-sub" data-i18n="tTakeToggleSub">Combinable with any stance — pulls slack out while rope is unloaded</span>
+          </span>
+          <span class="switch-pill" id="takeSwitchPill">ON</span>
+        </button>
 
         <div class="param-grid" style="margin-bottom:8px;">
           <div class="ctrl-row" style="margin-bottom:0;">
@@ -1016,13 +1061,11 @@
       speed: 'Speed:',
       secBelay: 'Belayer Technique & Timing',
       tPassive: 'Standing Still',
-      tPassiveSub: 'No take-in, no squat, pulled straight up',
+      tPassiveSub: 'Neutral stance, pulled straight up at catch',
       tSquat: 'Squat Down (蹲下)',
-      tSquatSub: 'Drops harness ~0.55m quickly; keeps brake hand locked',
-      tTake: 'Take-In Early',
-      tTakeSub: 'Pulls slack through device before tension locks it',
-      tTakeSquat: 'Take-In + Squat',
-      tTakeSquatSub: 'Pulls slack + drops hips before getting pulled up',
+      tSquatSub: 'Drops harness ~0.55m quickly; lowers launch height',
+      tTakeToggle: '+ Take-In Slack Before Lift',
+      tTakeToggleSub: 'Combinable with any stance — pulls slack out while rope is unloaded',
       tSoft: 'Soft Catch (Hop)',
       tSoftSub: 'Hops smoothly at catch; lowest peak G, longer drop',
       tHard: 'Hard Lock (Braced)',
@@ -1119,14 +1162,12 @@
       replay: '重放',
       speed: '倍速:',
       secBelay: '保护员动作与时机',
-      tPassive: '原地站立不动',
-      tPassiveSub: '不收绳也不下蹲，绳绷紧后直接被拉起',
-      tSquat: '仅蹲下 (Squat)',
-      tSquatSub: '重心快速下降~0.55m吃掉余绳，制动端全程不松手',
-      tTake: '拉起前快速收绳',
-      tTakeSub: '趁绳索未受力时迅速拉回余绳，吃力锁死即停',
-      tTakeSquat: '收绳 + 下蹲',
-      tTakeSquatSub: '在被拉起前先收绳再下蹲，最大化缩短冲坠落差',
+      tPassive: '原地站立',
+      tPassiveSub: '自然站姿，绳绷紧后直接被拉起',
+      tSquat: '快速下蹲 (蹲下)',
+      tSquatSub: '重心速降~0.55m吃掉余绳，降低起飞起点',
+      tTakeToggle: '+ 拉起前主动收绳',
+      tTakeToggleSub: '可与任意动作组合 — 趁绳索未受力时迅速拉出余绳',
       tSoft: '主动软接 (顺势起跳)',
       tSoftSub: '绳吃力瞬间顺势起跳，峰值冲击最小但落差更大',
       tHard: '原地硬接 (死锁)',
@@ -1216,27 +1257,27 @@
     lowClip: {
       clips: 2, above: 1.2, loop: 1.1, standoff: 1.6, clipBight: 0.0,
       ledgeOn: false, ledgeH: 3.6, mc: 74, mb: 65, ea: 28000,
-      tech: 'takeSquat', react: 0.22, maxTake: 1.25
+      tech: 'squat', takeIn: true, react: 0.22, maxTake: 1.25
     },
     ledge: {
       clips: 3, above: 1.3, loop: 0.9, standoff: 1.4, clipBight: 0.0,
       ledgeOn: true, ledgeH: 3.2, mc: 74, mb: 66, ea: 28000,
-      tech: 'takeSquat', react: 0.22, maxTake: 1.25
+      tech: 'squat', takeIn: true, react: 0.22, maxTake: 1.25
     },
     highClean: {
       clips: 5, above: 1.6, loop: 0.7, standoff: 1.1, clipBight: 0.0,
       ledgeOn: false, ledgeH: 4.0, mc: 72, mb: 68, ea: 28000,
-      tech: 'soft', react: 0.24, maxTake: 1.25
+      tech: 'soft', takeIn: false, react: 0.24, maxTake: 1.25
     },
     midClip: {
       clips: 4, above: 1.4, loop: 0.6, standoff: 1.2, clipBight: 1.2,
       ledgeOn: false, ledgeH: 4.0, mc: 72, mb: 66, ea: 28000,
-      tech: 'takeSquat', react: 0.20, maxTake: 1.40
+      tech: 'squat', takeIn: true, react: 0.20, maxTake: 1.40
     },
     weightDiff: {
       clips: 4, above: 1.5, loop: 0.7, standoff: 1.3, clipBight: 0.0,
       ledgeOn: false, ledgeH: 4.0, mc: 84, mb: 52, ea: 28000,
-      tech: 'passive', react: 0.25, maxTake: 1.25
+      tech: 'passive', takeIn: false, react: 0.25, maxTake: 1.25
     }
   };
 
@@ -1315,10 +1356,10 @@
     const nominalFreeDrop = 2 * cfg.above + cfg.loop + clipRopeExtra + standoffSlack;
     const fallFactor = Math.min(2.0, nominalFreeDrop / Math.max(L_rope_0, 1.0));
 
-    // Belay technique settings
+    // Belay technique settings (stance + combinable takeIn!)
     const tech = cfg.tech;
-    const canSquat = (tech === 'squat' || tech === 'takeSquat');
-    const canTake = (tech === 'take' || tech === 'takeSquat');
+    const canSquat = (tech === 'squat');
+    const canTake = Boolean(cfg.takeIn);
     const isSoft = (tech === 'soft');
     const isHard = (tech === 'hard');
 
@@ -1338,6 +1379,7 @@
     let tLift = null;
     let tPeak = 0;
     let tLowest = 0;
+    let tArrest = null;
     let tImpact = null;
     let impactType = null; // 'ground' | 'ledge'
     let impactSpeed = 0;
@@ -1457,8 +1499,10 @@
 
         // Relative rope slide speed across top carabiner (>0 means paying out toward climber)
         const vSlide = (ucx * vxc + ucy * vyc) - (ubx * vxb + uby * vyb);
-        const slipDir = Math.tanh(vSlide / 0.25);
-        const fCap = Math.exp(muCarabiner * Math.max(0.4, thetaBend) * slipDir);
+        const slipDir = Math.tanh(vSlide / 0.18);
+        // Static friction is higher than kinetic friction at low slide speeds (prevents slow endless creep)
+        const muEff = muCarabiner * (1 + 0.45 * Math.exp(-Math.abs(vSlide) / 0.25));
+        const fCap = Math.exp(muEff * Math.max(0.4, thetaBend) * slipDir);
         capstanRatio = fCap;
 
         Tc = Tavg * (2 * fCap) / (1 + fCap);
@@ -1618,7 +1662,14 @@
       if (Fbolt > peakBolt) peakBolt = Fbolt;
       if (climberFeelG > peakG && !onLedge && yFeetC > 0.05) peakG = climberFeelG;
       if (e > peakStretch) peakStretch = e;
-      if (yc < lowestYc) { lowestYc = yc; tLowest = time; }
+      // Detect first fall arrest bottom (first time vyc turns >= 0 after rope goes taut)
+      if (tTaut !== null && tArrest === null && time > tTaut + 0.03 && vyc >= 0) {
+        tArrest = time;
+      }
+      if (yc < lowestYc && (tArrest === null || time <= tArrest + 0.45)) {
+        lowestYc = yc;
+        tLowest = time;
+      }
 
       // Determine phase for this sample
       let phase = 'freefall';
@@ -1693,14 +1744,20 @@
       }
     }
 
-    // Re-tag settling cleanly using final tLowest
+    // Re-tag settling cleanly using arrest bottom and trim long trailing Phase 4 tail!
+    const arrestRef = tArrest !== null ? tArrest : tLowest;
     for (const f of frames) {
       if (f.phase !== 'ground' && f.phase !== 'ledge') {
-        if (tTaut !== null && f.t > tLowest + 0.12) {
+        if (tTaut !== null && f.t > arrestRef + 0.08) {
           f.phase = 'settling';
         }
       }
     }
+
+    const baseEnd = Math.max(1.35, arrestRef + 0.50);
+    const viewEnd = Math.min(totalTime, tImpact !== null ? Math.max(baseEnd, tImpact + 0.38) : baseEnd);
+    const trimmedFrames = frames.filter(fr => fr.t <= viewEnd + 0.001);
+    const actualTotalTime = trimmedFrames.length ? trimmedFrames[trimmedFrames.length - 1].t : viewEnd;
 
     const totalDrop = Math.max(0, yc0 - lowestYc);
     const lowestFeet = Math.max(0, lowestYc - CLIMBER_FOOT_OFF);
@@ -1726,8 +1783,8 @@
       draws,
       L_rope_0,
       fallFactor,
-      frames,
-      totalTime,
+      frames: trimmedFrames,
+      totalTime: actualTotalTime,
       tTaut,
       tLift,
       tPeak,
@@ -2613,7 +2670,7 @@
     const padL = 46, padR = 16, padT = 16, padB = 28;
     const plotW = w - padL - padR;
     const plotH = h - padT - padB;
-    const maxT = Math.min(sim.totalTime, Math.max(2.6, (sim.tLowest || 1.5) + 1.4));
+    const maxT = sim.totalTime;
 
     const toX = (tm) => padL + (tm / maxT) * plotW;
 
@@ -2873,7 +2930,7 @@
     const wTxt = document.getElementById('windowText');
     const wRem = document.getElementById('windowRemoved');
 
-    const activeTech = (sim.cfg.tech === 'squat' || sim.cfg.tech === 'take' || sim.cfg.tech === 'takeSquat');
+    const activeTech = (sim.cfg.tech === 'squat' || sim.cfg.takeIn);
     const winSec = sim.tTaut !== null ? (sim.tTaut - sim.cfg.react) : 0;
 
     if (sim.tTaut === null) {
@@ -2957,23 +3014,25 @@
       }
 
       // 2. Squat vs Take-In explanation (directly answers user's question!)
-      if (sim.cfg.tech === 'squat') {
+      if (sim.cfg.tech === 'squat' && !sim.cfg.takeIn) {
         const hitCeilingNote = sim.hitDraw1
-          ? ' ⚠️ 注意：本次冲坠把保护员一直拉到了第 1 把快挂，所以单纯蹲下消除的余绳在上升过程中又“还了回去”——此时必须配合「收绳」才能永久缩短系统绳长！'
-          : ' 优点是<strong>极快且制动端绝对不松手</strong>，还能降低起飞起点高度。若在被拉起前有 ≥0.3s 窗口，配合 <strong>「先收绳再下蹲」</strong> 可多消除 1.0 m+ 永久余绳！';
+          ? ' ⚠️ 注意：本次冲坠把保护员一直拉到了第 1 把快挂，所以单纯蹲下消除的余绳在上升过程中又“还了回去”——此时必须开启「拉起前主动收绳」才能永久缩短系统绳长！'
+          : ' 优点是<strong>极快且制动端绝对不松手</strong>，还能降低起飞起点高度。若在被拉起前有 ≥0.3s 窗口，配合开启 <strong>「+ 拉起前主动收绳」</strong> 可多消除 1.0 m+ 永久余绳！';
         items.push({
           cls: sim.hitDraw1 ? 'warn' : 'info',
           html: `<strong>关于「蹲下 (Squat)」消余绳：</strong>快速下蹲让安全带降低约 0.55 m，本次即时吃掉了 <strong>${sb.squatOnly.toFixed(2)} m</strong> 余绳。${hitCeilingNote}`
         });
-      } else if (sim.cfg.tech === 'take' || sim.cfg.tech === 'takeSquat') {
+      }
+      if (sim.cfg.takeIn) {
         items.push({
           cls: 'info',
-          html: `<strong>为什么必须在「被拉起前」收绳：</strong>一旦绳索绷紧（t = ${sim.tTaut ? sim.tTaut.toFixed(2) : '—'}s），保护器锁死且张力暴涨，人手<strong>完全不可能</strong>再拉动绳子。本次你在有效窗口（${sim.takeWindowAvailable.toFixed(2)}s）内消除了 <strong>${sb.mitigation.toFixed(2)} m</strong> 余绳（收绳 ${sb.takenOnly.toFixed(2)} m + 蹲下 ${sb.squatOnly.toFixed(2)} m）。试着把反应时间拖慢到 0.6s 看看区别！`
+          html: `<strong>为什么必须在「被拉起前」收绳：</strong>一旦绳索绷紧（t = ${sim.tTaut ? sim.tTaut.toFixed(2) : '—'}s），保护器锁死且张力暴涨，人手<strong>完全不可能</strong>再拉动绳子。本次你在有效窗口（${sim.takeWindowAvailable.toFixed(2)}s）内消除了 <strong>${sb.mitigation.toFixed(2)} m</strong> 余绳（收绳 ${sb.takenOnly.toFixed(2)} m${sb.squatOnly > 0.02 ? ' + 蹲下 ' + sb.squatOnly.toFixed(2) + ' m' : ''}）。试着把反应时间拖慢到 0.6s 看看区别！`
         });
-      } else if (sim.cfg.tech === 'soft') {
+      }
+      if (sim.cfg.tech === 'soft') {
         items.push({
           cls: sim.cfg.clips <= 2 || sim.cfg.ledgeOn ? 'warn' : 'info',
-          html: `<strong>软接（主动起跳）的权衡：</strong>顺势起跳让保护员上升了 <strong>${sim.maxBelayerRise.toFixed(2)} m</strong>，显著延长减速距离、降低峰值过载（${sim.peakG.toFixed(1)} G）与摆荡撞墙速度（${sim.maxWallHitSpeed.toFixed(1)} m/s）。<strong>高空干净岩壁强烈推荐</strong>，但前几把快挂或下方有平台时风险极高！`
+          html: `<strong>软接（主动起跳）的权衡：</strong>顺势起跳让保护员上升了 <strong>${sim.maxBelayerRise.toFixed(2)} m</strong>，显著延长减速距离、降低峰值过载（${sim.peakG.toFixed(1)} G）与摆荡撞墙速度（${sim.maxWallHitSpeed.toFixed(1)} m/s）。<strong>高空干净岩壁强烈推荐</strong>（也可叠加「收绳」先吃掉多余余绳再软接），但前几把快挂或下方有平台时风险极高！`
         });
       }
 
@@ -3009,23 +3068,25 @@
         });
       }
 
-      if (sim.cfg.tech === 'squat') {
+      if (sim.cfg.tech === 'squat' && !sim.cfg.takeIn) {
         const hitCeilingNote = sim.hitDraw1
-          ? ' ⚠️ Notice: because the fall pulled the belayer all the way up to Draw 1, squatting alone gave that ~0.5m right back during lift-off! Only pulling rope through the device (Take-In) permanently removes rope from the system.'
-          : ' It is ultra-fast and never risks unweighting your brake hand, though its limit is ~0.5m — combining <strong>Take-In + Squat</strong> before pull-up removes 2–3× more slack!';
+          ? ' ⚠️ Notice: because the fall pulled the belayer all the way up to Draw 1, squatting alone gave that ~0.5m right back during lift-off! Toggle on <strong>+ Take-In Slack Before Lift</strong> to permanently remove rope from the system.'
+          : ' It is ultra-fast and never risks unweighting your brake hand, though its limit is ~0.5m — combining it with <strong>+ Take-In Slack Before Lift</strong> removes 2–3× more slack!';
         items.push({
           cls: sim.hitDraw1 ? 'warn' : 'info',
           html: `<strong>Does Squatting (蹲下) work to remove slack?</strong> Dropping your hips ~0.55 m immediately absorbed <strong>${sb.squatOnly.toFixed(2)} m</strong> of slack.${hitCeilingNote}`
         });
-      } else if (sim.cfg.tech === 'take' || sim.cfg.tech === 'takeSquat') {
+      }
+      if (sim.cfg.takeIn) {
         items.push({
           cls: 'info',
-          html: `<strong>Why you must take BEFORE getting pulled up:</strong> Once the rope goes taut (t = ${sim.tTaut ? sim.tTaut.toFixed(2) : '—'}s), device lock-up makes pulling slack physically impossible. Inside your <strong>${sim.takeWindowAvailable.toFixed(2)} s</strong> free-fall window, you removed <strong>${sb.mitigation.toFixed(2)} m</strong> (take ${sb.takenOnly.toFixed(2)} m + squat ${sb.squatOnly.toFixed(2)} m). Try dragging Reaction Time to 0.65 s to see what happens when you're late!`
+          html: `<strong>Why you must take BEFORE getting pulled up:</strong> Once the rope goes taut (t = ${sim.tTaut ? sim.tTaut.toFixed(2) : '—'}s), device lock-up makes pulling slack physically impossible. Inside your <strong>${sim.takeWindowAvailable.toFixed(2)} s</strong> free-fall window, you removed <strong>${sb.mitigation.toFixed(2)} m</strong> (take ${sb.takenOnly.toFixed(2)} m${sb.squatOnly > 0.02 ? ' + squat ' + sb.squatOnly.toFixed(2) + ' m' : ''}). Try dragging Reaction Time to 0.65 s to see what happens when you're late!`
         });
-      } else if (sim.cfg.tech === 'soft') {
+      }
+      if (sim.cfg.tech === 'soft') {
         items.push({
           cls: sim.cfg.clips <= 2 || sim.cfg.ledgeOn ? 'warn' : 'info',
-          html: `<strong>Soft Catch Trade-Off:</strong> Hopping into the catch let the belayer rise <strong>${sim.maxBelayerRise.toFixed(2)} m</strong>, cutting peak climber deceleration to <strong>${sim.peakG.toFixed(1)} G</strong> and softening wall swing (${sim.maxWallHitSpeed.toFixed(1)} m/s). Ideal on high clean walls — hazardous near ledges or Clips 1–2.`
+          html: `<strong>Soft Catch Trade-Off:</strong> Hopping into the catch let the belayer rise <strong>${sim.maxBelayerRise.toFixed(2)} m</strong>, cutting peak climber deceleration to <strong>${sim.peakG.toFixed(1)} G</strong> and softening wall swing (${sim.maxWallHitSpeed.toFixed(1)} m/s). You can even combine it with <strong>+ Take-In</strong> to trim excess slack first and still give a soft catch — though near ledges or Clips 1–2, avoid hopping.`
         });
       }
 
@@ -3119,6 +3180,7 @@
       mb: state.mb,
       ea: state.ea,
       tech: state.tech,
+      takeIn: state.takeIn,
       react: state.react,
       maxTake: state.maxTake,
     });
@@ -3170,8 +3232,19 @@
     document.getElementById('valReact').textContent = `${state.react.toFixed(2)} s`;
     document.getElementById('slMaxTake').value = state.maxTake;
     document.getElementById('valMaxTake').textContent = `${state.maxTake.toFixed(2)} m`;
-    const takeEnabled = (state.tech === 'take' || state.tech === 'takeSquat');
+    const takeEnabled = Boolean(state.takeIn);
     document.getElementById('maxTakeRow').style.opacity = takeEnabled ? '1' : '0.38';
+    document.getElementById('btnTakeIn').classList.toggle('active', takeEnabled);
+    document.getElementById('takeSwitchPill').textContent = takeEnabled ? (lang === 'zh' ? '开启' : 'ON') : (lang === 'zh' ? '关闭' : 'OFF');
+
+    const stanceLabelMap = {
+      passive: t('tPassive'),
+      squat: t('tSquat'),
+      soft: t('tSoft'),
+      hard: t('tHard'),
+    };
+    const takeTagTxt = takeEnabled ? (lang === 'zh' ? ' + 收绳' : ' + Take-In') : '';
+    document.getElementById('techSummaryTag').textContent = (stanceLabelMap[state.tech] || state.tech) + takeTagTxt;
 
     document.querySelectorAll('.tech-btn').forEach(b => b.classList.toggle('active', b.dataset.tech === state.tech));
     document.querySelectorAll('#ropeTypeBtns .seg-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.ea, 10) === state.ea));
@@ -3225,6 +3298,12 @@
       syncControlsToState();
       recompute(true);
     });
+  });
+
+  document.getElementById('btnTakeIn').addEventListener('click', () => {
+    state.takeIn = !state.takeIn;
+    syncControlsToState();
+    recompute(true);
   });
 
   function bindSlider(id, prop, parseFn, resetTime = false) {
@@ -3370,9 +3449,8 @@
 
     if (state.playing && state.sim) {
       state.tNow += dtReal * state.speed;
-      const stopT = Math.min(state.sim.totalTime, Math.max(2.6, (state.sim.tLowest || 1.5) + 1.4));
-      if (state.tNow >= stopT) {
-        state.tNow = stopT;
+      if (state.tNow >= state.sim.totalTime) {
+        state.tNow = state.sim.totalTime;
         state.playing = false;
         syncPlayBtn();
       }
