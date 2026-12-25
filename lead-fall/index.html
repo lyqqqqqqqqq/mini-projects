@@ -2686,15 +2686,14 @@
     ctx.fillStyle = 'rgba(148, 189, 236, 0.6)';
 
     const isForces = state.chartMode === 'forces';
-    const maxY = isForces
-      ? Math.max(4, Math.ceil((sim.peakBolt / 1000) * 1.18))
-      : Math.max(6, Math.ceil((sim.draws[sim.draws.length - 1].y + sim.cfg.above + 1) * 1.05));
-    const minY = isForces ? 0 : 0;
+    const maxY = isForces ? 12 : 20;
+    const minY = 0;
+    const yTicks = isForces ? 6 : 4;
 
     const toY = (val) => padT + plotH - ((val - minY) / (maxY - minY)) * plotH;
 
-    for (let i = 0; i <= 4; i++) {
-      const v = minY + (i / 4) * (maxY - minY);
+    for (let i = 0; i <= yTicks; i++) {
+      const v = minY + (i / yTicks) * (maxY - minY);
       const y = toY(v);
       ctx.beginPath();
       ctx.moveTo(padL, y);
@@ -2702,7 +2701,7 @@
       ctx.stroke();
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-      ctx.fillText(v.toFixed(1) + (isForces ? '' : 'm'), padL - 6, y);
+      ctx.fillText(isForces ? v.toFixed(0) + ' kN' : v.toFixed(0) + 'm', padL - 6, y);
     }
 
     // Time ticks

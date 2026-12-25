@@ -502,6 +502,7 @@
   .badge-nocook { background: var(--nocook-soft); color: var(--nocook); }
   .badge-freeze { background: #E7F1FA; color: #1E5A8A; }
   .badge-gassy { background: #FEE2E2; color: #991B1B; }
+  .badge-cookfresh { background: #FEF3C7; color: #92400E; }
   .badge-lowgi { background: #E8F5EC; color: #1E6B47; }
   .badge-medgi { background: #FEF6E4; color: #9A5B13; }
   .badge-highgi { background: #FEE2E2; color: #991B1B; }
@@ -1498,7 +1499,7 @@
   const SYNC_CONFIG_KEY = 'mealram_v2_sync_config_v1';
   const GIST_FILENAME = 'mealram_v2_state.json';
   const GIST_DESCRIPTION = 'MealRAM v2 — Personal Cross-Device Sync Data';
-  const SCHEMA_VERSION = 9;
+  const SCHEMA_VERSION = 10;
   const RETIRED_OBSCURE_US_IDS = ['water-spinach', 'pea-shoots', 'amaranth-greens', 'tong-hao', 'purple-carrots', 'luffa', 'celtuce', 'bamboo-shoots'];
 
   const NUTRIENTS = [
@@ -1715,94 +1716,110 @@
       ]
     },
 
-    // LEAFY & GREENS (15: 11 gentle fresh + 1 freezer backup + 3 gassy brassicas)
+    // LEAFY & GREENS (20: 9 no-cook/meal-prep-safe fresh + 5 cook-fresh gentle + 1 freezer backup + 5 gassy brassicas)
     {
       id: 'romaine-hearts', name: 'Romaine Hearts', group: 'leafy', subType: 'Crisp Green', color: 'green',
-      storage: 'weekly', defaultQty: '3-pack hearts', rawShelfDays: 14, freezable: false, gassy: false, gi: 'low',
-      notes: 'Gentle on the gut and stays crisp 2+ weeks in the fridge — far longer than boxed greens.',
+      storage: 'weekly', defaultQty: '3-pack hearts', rawShelfDays: 14, freezable: false, gassy: false, poorLeftover: false, gi: 'low',
+      notes: 'Gentle on the gut, zero cooking required, and stays crisp 2+ weeks in the fridge — far longer than boxed greens.',
       prepMethods: [
         { methodGroup: 'nocook', label: 'Wash & Chop Crunch', temp: 'No Heat', time: '3 min', seasoning: 'Dress right before eating (olive oil + lemon + salt)', steps: ['Chop crosswise into bite-sized ribbons, rinse, and spin dry.', 'Store in a container lined with a paper towel for crispness all week.'], keepsDays: 7 }
       ]
     },
     {
-      id: 'choy-sum', name: 'Choy Sum / Yu Choy', group: 'leafy', subType: 'Asian Green', color: 'green',
-      storage: 'weekly', defaultQty: '1 bunch (1 lb)', rawShelfDays: 7, freezable: false, gassy: false, gi: 'low',
-      notes: 'Sweet, tender Asian green — super gentle on digestion and cooks in 4 minutes.',
+      id: 'red-leaf-lettuce', name: 'Red / Green Leaf Lettuce', group: 'leafy', subType: 'Leaf Lettuce', color: 'green',
+      storage: 'weekly', defaultQty: '1 large head', rawShelfDays: 10, freezable: false, gassy: false, poorLeftover: false, gi: 'low',
+      notes: 'Whole head stays crisp 10+ days raw; no cooking needed — tear fresh leaves for lunch bowls and wraps.',
       prepMethods: [
-        { methodGroup: 'stovetop', label: 'Garlic Oyster / Soy Sauté', temp: 'High', time: '4 min', seasoning: '1 tbsp oil, garlic, 1 tsp soy sauce, few drops sesame oil', steps: ['Cut into 2-inch lengths, keeping stems and leaves separate.', 'Stir-fry stems 2 min, add leaves + splash of water 2 min until glossy green, finish with soy.'], keepsDays: 3 }
+        { methodGroup: 'nocook', label: 'Wash, Spin & Crisp', temp: 'No Heat', time: '3 min', seasoning: 'Keep dry; dress right before eating', steps: ['Separate leaves, rinse in cold water, and spin dry thoroughly.', 'Store loosely wrapped in a dry paper towel inside a zip bag or crisper box.'], keepsDays: 7 }
+      ]
+    },
+    {
+      id: 'baby-kale', name: 'Baby Kale', group: 'leafy', subType: 'Leafy Green', color: 'green',
+      storage: 'weekly', defaultQty: '5 oz box', rawShelfDays: 8, freezable: false, gassy: false, poorLeftover: false, gi: 'low',
+      notes: 'Tender enough to eat raw without massaging or cooking; holds up all week in prepped lunchboxes without wilting.',
+      prepMethods: [
+        { methodGroup: 'nocook', label: 'Ready-to-Toss Greens', temp: 'No Heat', time: '2 min', seasoning: 'Olive oil, lemon juice, pinch of salt right before eating', steps: ['Line box with a dry paper towel to keep leaves crisp.', 'Add a raw handful directly to lunch bowls alongside warm prepped proteins and carbs.'], keepsDays: 6 }
+      ]
+    },
+    {
+      id: 'choy-sum', name: 'Choy Sum / Yu Choy', group: 'leafy', subType: 'Asian Green', color: 'green',
+      storage: 'weekly', defaultQty: '1 bunch (1 lb)', rawShelfDays: 7, freezable: false, gassy: false, poorLeftover: true, gi: 'low',
+      notes: 'Sweet, tender cook-only Asian green — best cooked and eaten fresh rather than stored as multi-day leftovers.',
+      prepMethods: [
+        { methodGroup: 'stovetop', label: 'Garlic Oyster / Soy Sauté', temp: 'High', time: '4 min', seasoning: '1 tbsp oil, garlic, 1 tsp soy sauce, few drops sesame oil', steps: ['Cut into 2-inch lengths, keeping stems and leaves separate.', 'Stir-fry stems 2 min, add leaves + splash of water 2 min until glossy green, finish with soy.'], keepsDays: 1 }
       ]
     },
     {
       id: 'kale', name: 'Lacinato Kale', group: 'leafy', subType: 'Leafy Green', color: 'green',
-      storage: 'weekly', defaultQty: '1 bunch', rawShelfDays: 8, freezable: true, gassy: false, gi: 'low',
-      notes: 'Holds up even dressed — never gets soggy in prepped lunchboxes; extra leaves freeze cleanly.',
+      storage: 'weekly', defaultQty: '1 bunch', rawShelfDays: 8, freezable: true, gassy: false, poorLeftover: false, gi: 'low',
+      notes: 'Sturdy enough to eat raw (massaged) without cooking — stays crisp in lunchboxes for days; extra raw leaves freeze cleanly.',
       prepMethods: [
-        { methodGroup: 'stovetop', label: 'Pan Sauté', temp: 'Medium', time: '5 min', seasoning: '1 tbsp olive oil, garlic, pinch of salt, splash of lemon', steps: ['Strip leaves from thick stems and roughly chop.', 'Sauté in oiled skillet 4–5 min with a splash of water until tender.'], keepsDays: 4 },
-        { methodGroup: 'nocook', label: 'Massaged Salad Prep', temp: 'No Heat', time: '4 min', seasoning: '1 tsp olive oil, pinch of salt, squeeze of lemon', steps: ['De-stem, wash, dry, and thinly ribbon-slice leaves.', 'Massage with oil and salt 1 min until dark green and tender.'], keepsDays: 4 }
+        { methodGroup: 'nocook', label: 'Massaged Salad Prep', temp: 'No Heat', time: '4 min', seasoning: '1 tsp olive oil, pinch of salt, squeeze of lemon', steps: ['De-stem, wash, dry, and thinly ribbon-slice leaves.', 'Massage with oil and salt 1 min until dark green and tender — keeps 4 days dressed without wilting.'], keepsDays: 4 },
+        { methodGroup: 'stovetop', label: 'Pan Sauté (Eat Fresh)', temp: 'Medium', time: '5 min', seasoning: '1 tbsp olive oil, garlic, pinch of salt, splash of lemon', steps: ['Strip leaves from thick stems and roughly chop.', 'Sauté in oiled skillet 4–5 min with a splash of water until tender; best eaten fresh.'], keepsDays: 2 }
       ]
     },
     {
       id: 'swiss-chard', name: 'Rainbow Swiss Chard', group: 'leafy', subType: 'Leafy Green', color: 'green',
-      storage: 'weekly', defaultQty: '1 bunch', rawShelfDays: 7, freezable: true, gassy: false, gi: 'low',
-      notes: 'Mild, silky green with colorful stems; gentle on digestion and freezes cleanly blanched.',
+      storage: 'weekly', defaultQty: '1 bunch', rawShelfDays: 7, freezable: true, gassy: false, poorLeftover: true, gi: 'low',
+      notes: 'Cook-only silky leafy green — best eaten right after cooking rather than stored for days in the fridge.',
       prepMethods: [
-        { methodGroup: 'stovetop', label: 'Quick Garlic Sauté', temp: 'Medium', time: '6 min', seasoning: '1 tbsp olive oil, pinch of salt, squeeze of lemon', steps: ['Slice stems thinly and chop leaves roughly.', 'Sauté stems 3 min in oiled skillet, then toss in leaves for 2–3 min until wilted.'], keepsDays: 4 }
+        { methodGroup: 'stovetop', label: 'Quick Garlic Sauté', temp: 'Medium', time: '6 min', seasoning: '1 tbsp olive oil, pinch of salt, squeeze of lemon', steps: ['Slice stems thinly and chop leaves roughly.', 'Sauté stems 3 min in oiled skillet, then toss in leaves for 2–3 min until wilted.'], keepsDays: 1 }
       ]
     },
     {
       id: 'collard-greens', name: 'Collard Greens', group: 'leafy', subType: 'Hearty Green', color: 'green',
-      storage: 'weekly', defaultQty: '1 bunch', rawShelfDays: 10, freezable: true, gassy: false, gi: 'low',
-      notes: 'Sturdy green that keeps 10+ days in the fridge and reheats beautifully in prepped lunches.',
+      storage: 'weekly', defaultQty: '1 bunch', rawShelfDays: 10, freezable: true, gassy: false, poorLeftover: true, gi: 'low',
+      notes: 'Cook-required leafy green (skipped when avoiding cooked leafy greens for multi-day meal prep).',
       prepMethods: [
-        { methodGroup: 'stovetop', label: 'Thin-Ribbon Braise', temp: 'Medium', time: '8–10 min', seasoning: 'Olive oil, salt, garlic, splash of lemon or vinegar', steps: ['Remove thick center ribs and stack leaves to slice into thin ribbons.', 'Sauté with oil and 3 tbsp water covered 8–10 min until tender.'], keepsDays: 5 }
+        { methodGroup: 'stovetop', label: 'Thin-Ribbon Braise', temp: 'Medium', time: '8–10 min', seasoning: 'Olive oil, salt, garlic, splash of lemon or vinegar', steps: ['Remove thick center ribs and stack leaves to slice into thin ribbons.', 'Sauté with oil and 3 tbsp water covered 8–10 min until tender.'], keepsDays: 2 }
       ]
     },
     {
       id: 'bok-choy', name: 'Baby Bok Choy', group: 'leafy', subType: 'Asian Green', color: 'green',
-      storage: 'weekly', defaultQty: '1 lb', rawShelfDays: 7, freezable: false, gassy: false, gi: 'low',
-      notes: 'Crisp stems + tender greens; mild and pairs wonderfully with multi-grain rice & fish.',
+      storage: 'weekly', defaultQty: '1 lb', rawShelfDays: 7, freezable: false, gassy: false, poorLeftover: true, gi: 'low',
+      notes: 'Cook-only Asian green — crisp and delicious right off the stove, but best eaten fresh rather than kept as leftovers.',
       prepMethods: [
-        { methodGroup: 'stovetop', label: 'Garlic Skillet Sauté', temp: 'Med-High', time: '5 min', seasoning: '1 tbsp oil, garlic, 1 tsp soy sauce, few drops sesame oil', steps: ['Halve lengthwise and rinse grit from the base.', 'Sear cut-side down 2 min, add 2 tbsp water, cover 2–3 min until stems are crisp-tender.', 'Finish with soy and sesame oil.'], keepsDays: 3 },
-        { methodGroup: 'oven', label: 'Sheet-Pan Roast', temp: '425°F', time: '14 min', seasoning: 'Olive oil, salt, garlic powder', steps: ['Halve, rinse, dry well, and brush with oil.', 'Roast at 425°F for 12–14 min until tender with lightly charred leaves.'], keepsDays: 3 }
+        { methodGroup: 'stovetop', label: 'Garlic Skillet Sauté', temp: 'Med-High', time: '5 min', seasoning: '1 tbsp oil, garlic, 1 tsp soy sauce, few drops sesame oil', steps: ['Halve lengthwise and rinse grit from the base.', 'Sear cut-side down 2 min, add 2 tbsp water, cover 2–3 min until stems are crisp-tender.', 'Finish with soy and sesame oil.'], keepsDays: 1 },
+        { methodGroup: 'oven', label: 'Sheet-Pan Roast', temp: '425°F', time: '14 min', seasoning: 'Olive oil, salt, garlic powder', steps: ['Halve, rinse, dry well, and brush with oil.', 'Roast at 425°F for 12–14 min until tender with lightly charred leaves.'], keepsDays: 1 }
       ]
     },
     {
-      id: 'butter-lettuce', name: 'Little Gem / Butter Lettuce', group: 'leafy', subType: 'Crisp Green', color: 'green',
-      storage: 'weekly', defaultQty: '2 heads', rawShelfDays: 10, freezable: false, gassy: false, gi: 'low',
-      notes: 'Whole heads stay fresh 10+ days; tender sweet cups for wraps or salads.',
+      id: 'butter-lettuce', name: 'Little Gem / Butter Lettuce', group: 'leafy', subType: 'Butterhead', color: 'green',
+      storage: 'weekly', defaultQty: '2 heads', rawShelfDays: 10, freezable: false, gassy: false, poorLeftover: false, gi: 'low',
+      notes: 'Whole heads stay fresh 10+ days raw; no cooking needed — sweet tender cups for wraps or bowls.',
       prepMethods: [
         { methodGroup: 'nocook', label: 'Crisp Cups & Leaves', temp: 'No Heat', time: '2 min', seasoning: 'Keep whole heads dry until ready to eat', steps: ['Pull off whole leaves, rinse gently, and spin dry right before assembling bowls or wraps.'], keepsDays: 7 }
       ]
     },
     {
-      id: 'endive', name: 'Escarole / Belgian Endive', group: 'leafy', subType: 'Crisp Green', color: 'green',
-      storage: 'weekly', defaultQty: '2 heads', rawShelfDays: 10, freezable: false, gassy: false, gi: 'low',
-      notes: 'Lasts 10+ days in the fridge; delicious crisp raw or lightly braised in olive oil.',
+      id: 'endive', name: 'Escarole / Belgian Endive', group: 'leafy', subType: 'Chicory Green', color: 'green',
+      storage: 'weekly', defaultQty: '2 heads', rawShelfDays: 10, freezable: false, gassy: false, poorLeftover: false, gi: 'low',
+      notes: 'Lasts 10+ days crisp in the fridge with zero cooking needed — great raw spears alongside warm prepped mains.',
       prepMethods: [
-        { methodGroup: 'stovetop', label: 'Olive Oil Sear', temp: 'Medium', time: '5 min', seasoning: 'Olive oil, kosher salt, squeeze of lemon', steps: ['Halve endive (or chop escarole) and sear cut-side down 4–5 min until lightly caramelized.'], keepsDays: 4 },
-        { methodGroup: 'nocook', label: 'Crisp Spears', temp: 'No Heat', time: '2 min', seasoning: 'Lemon + olive oil', steps: ['Separate leaves for crunchy, zero-cook scoops alongside proteins.'], keepsDays: 7 }
+        { methodGroup: 'nocook', label: 'Crisp Spears', temp: 'No Heat', time: '2 min', seasoning: 'Lemon + olive oil right before eating', steps: ['Separate whole leaves for crunchy, zero-cook scoops alongside proteins and grains.'], keepsDays: 7 },
+        { methodGroup: 'stovetop', label: 'Olive Oil Sear (Eat Fresh)', temp: 'Medium', time: '5 min', seasoning: 'Olive oil, kosher salt, squeeze of lemon', steps: ['Halve endive (or chop escarole) and sear cut-side down 4–5 min until lightly caramelized.'], keepsDays: 2 }
       ]
     },
     {
       id: 'arugula', name: 'Baby Arugula', group: 'leafy', subType: 'Peppery Green', color: 'green',
-      storage: 'weekly', defaultQty: '5 oz box', rawShelfDays: 6, freezable: false, gassy: false, gi: 'low',
-      notes: 'Peppery, gentle green that requires zero cooking — toss under warm roasted veggies.',
+      storage: 'weekly', defaultQty: '5 oz box', rawShelfDays: 6, freezable: false, gassy: false, poorLeftover: false, gi: 'low',
+      notes: 'Peppery, gentle green that requires zero cooking — grab a raw handful per bowl.',
       prepMethods: [
         { methodGroup: 'nocook', label: 'Crisp & Toss', temp: 'No Heat', time: '1 min', seasoning: 'Olive oil + squeeze of lemon right before eating', steps: ['Line box with a dry paper towel and grab a handful per bowl.'], keepsDays: 5 }
       ]
     },
     {
-      id: 'spinach', name: 'Baby Spinach', group: 'leafy', subType: 'Leafy Green', color: 'green',
-      storage: 'weekly', defaultQty: '5 oz box', rawShelfDays: 5, freezable: false, gassy: false, gi: 'low',
-      notes: 'Eat early in the week raw in salads or wilt into hot bowls in 60 seconds.',
+      id: 'spinach', name: 'Baby Spinach', group: 'leafy', subType: 'Salad Green', color: 'green',
+      storage: 'weekly', defaultQty: '5 oz box', rawShelfDays: 5, freezable: false, gassy: false, poorLeftover: false, gi: 'low',
+      notes: 'Eat raw fresh per meal in salads or bowls — avoid storing cooked spinach for multiple days.',
       prepMethods: [
-        { methodGroup: 'nocook', label: 'Ready-to-Grab Base', temp: 'No Heat', time: '2 min', seasoning: 'Line box with a dry paper towel to keep crisp longer', steps: ['Rinse if not pre-washed and spin completely dry.', 'Store lined with a dry paper towel to absorb moisture.'], keepsDays: 5 },
-        { methodGroup: 'stovetop', label: 'Garlic Wilt', temp: 'Medium', time: '2–3 min', seasoning: '1 tsp olive oil, sliced garlic, pinch of salt', steps: ['Warm oil and garlic in skillet for 30 seconds.', 'Toss in spinach and stir 2 min until just wilted and bright green.'], keepsDays: 3 }
+        { methodGroup: 'nocook', label: 'Ready-to-Grab Raw Base', temp: 'No Heat', time: '2 min', seasoning: 'Line box with a dry paper towel to keep crisp longer', steps: ['Rinse if not pre-washed and spin completely dry.', 'Store lined with a dry paper towel and eat raw per meal.'], keepsDays: 5 },
+        { methodGroup: 'stovetop', label: 'Quick Garlic Wilt (Eat Fresh)', temp: 'Medium', time: '2–3 min', seasoning: '1 tsp olive oil, sliced garlic, pinch of salt', steps: ['Warm oil and garlic in skillet for 30 seconds.', 'Toss in spinach 2 min until just wilted; cook only what you eat that meal.'], keepsDays: 1 }
       ]
     },
     {
-      id: 'mixed-greens', name: 'Mixed Salad Greens', group: 'leafy', subType: 'Leafy Green', color: 'green',
-      storage: 'weekly', defaultQty: '5 oz box', rawShelfDays: 5, freezable: false, gassy: false, gi: 'low',
+      id: 'mixed-greens', name: 'Mixed Salad Greens', group: 'leafy', subType: 'Salad Green', color: 'green',
+      storage: 'weekly', defaultQty: '5 oz box', rawShelfDays: 5, freezable: false, gassy: false, poorLeftover: false, gi: 'low',
       notes: 'Instant no-cook base for leftover prepped proteins.',
       prepMethods: [
         { methodGroup: 'nocook', label: 'Crisp & Store', temp: 'No Heat', time: '2 min', seasoning: 'Dress only right before eating', steps: ['Tuck a dry paper towel inside the container lid to keep leaves crisp.', 'Grab a handful per meal alongside warm prepped items.'], keepsDays: 5 }
@@ -1810,10 +1827,10 @@
     },
     {
       id: 'frozen-spinach', name: 'Frozen Chopped Spinach', group: 'leafy', subType: 'Leafy Green', color: 'green',
-      storage: 'long_term', backup: true, defaultQty: '16 oz bag', rawShelfDays: 180, freezable: true, gassy: false, gi: 'low',
-      notes: 'Freezer backup green — ready whenever fresh greens run out.',
+      storage: 'long_term', backup: true, defaultQty: '16 oz bag', rawShelfDays: 180, freezable: true, gassy: false, poorLeftover: true, gi: 'low',
+      notes: 'Freezer backup green — cook only a single-meal portion to eat fresh right away.',
       prepMethods: [
-        { methodGroup: 'stovetop', label: 'Quick Skillet Sauté', temp: 'Medium', time: '5 min', seasoning: '1 tsp olive oil or sesame oil, pinch of salt, optional garlic/ginger', steps: ['Warm oil in skillet and add frozen spinach directly.', 'Cook 4–5 min until thawed and excess moisture evaporates, then season to taste.'], keepsDays: 4 }
+        { methodGroup: 'stovetop', label: 'Single-Meal Skillet Sauté', temp: 'Medium', time: '5 min', seasoning: '1 tsp olive oil or sesame oil, pinch of salt, optional garlic/ginger', steps: ['Warm oil in skillet and add a single-meal portion of frozen spinach.', 'Cook 4–5 min until thawed and moisture evaporates; eat fresh rather than storing leftovers.'], keepsDays: 1 }
       ]
     },
     {
@@ -1844,27 +1861,27 @@
     },
     {
       id: 'a-choy', name: 'A-Choy / Taiwanese Lettuce (油麦菜)', group: 'leafy', subType: 'Asian Green', color: 'green',
-      storage: 'weekly', defaultQty: '1 bunch (1 lb)', rawShelfDays: 8, freezable: false, gassy: false, gi: 'low',
-      notes: 'Crisp, naturally sweet Chinese leafy green that stays fresh longer than spinach.',
+      storage: 'weekly', defaultQty: '1 bunch (1 lb)', rawShelfDays: 8, freezable: false, gassy: false, poorLeftover: true, gi: 'low',
+      notes: 'Crisp cook-only Chinese leafy green — delicious freshly stir-fried, but not meant for multi-day leftovers.',
       prepMethods: [
-        { methodGroup: 'stovetop', label: 'Garlic & Oyster Sauce Toss', cuisine: 'Cantonese', temp: 'High', time: '3 min', seasoning: '1 tbsp oil, minced garlic, 1 tbsp oyster sauce, pinch of white pepper', steps: ['Cut into 3-inch pieces and rinse well.', 'Stir-fry garlic 20 sec over high heat, add A-choy for 2 min until crisp-tender, and drizzle with oyster sauce.'], keepsDays: 3 },
-        { methodGroup: 'pot', label: 'Blanched with Scallion Oil', cuisine: 'Chinese', temp: 'Boil', time: '2 min', seasoning: '1 tbsp soy sauce + 1 tsp oyster sauce + ½ tsp toasted sesame oil', steps: ['Blanch whole leaves in boiling water with a drop of oil for 45–60 seconds.', 'Drain well and spoon warm soy-oyster-sesame sauce over the top.'], keepsDays: 3 }
+        { methodGroup: 'stovetop', label: 'Garlic & Oyster Sauce Toss', cuisine: 'Cantonese', temp: 'High', time: '3 min', seasoning: '1 tbsp oil, minced garlic, 1 tbsp oyster sauce, pinch of white pepper', steps: ['Cut into 3-inch pieces and rinse well.', 'Stir-fry garlic 20 sec over high heat, add A-choy for 2 min until crisp-tender, and drizzle with oyster sauce.'], keepsDays: 1 },
+        { methodGroup: 'pot', label: 'Blanched with Scallion Oil', cuisine: 'Chinese', temp: 'Boil', time: '2 min', seasoning: '1 tbsp soy sauce + 1 tsp oyster sauce + ½ tsp toasted sesame oil', steps: ['Blanch whole leaves in boiling water with a drop of oil for 45–60 seconds.', 'Drain well and spoon warm soy-oyster-sesame sauce over the top.'], keepsDays: 1 }
       ]
     },
     {
       id: 'gai-lan', name: 'Chinese Broccoli (Gai Lan / 芥兰)', group: 'leafy', subType: 'Cruciferous', color: 'green',
-      storage: 'weekly', defaultQty: '1 lb bunch', rawShelfDays: 8, freezable: false, gassy: true, gi: 'low',
-      notes: 'Classic Cantonese green (brassica family, flagged gassy when Avoid Gassy is on).',
+      storage: 'weekly', defaultQty: '1 lb bunch', rawShelfDays: 8, freezable: false, gassy: true, poorLeftover: true, gi: 'low',
+      notes: 'Classic Cantonese cook-only green (brassica family; best eaten freshly blanched, not stored for days).',
       prepMethods: [
-        { methodGroup: 'pot', label: 'Cantonese Blanched with Oyster Sauce', cuisine: 'Cantonese', temp: 'Boil', time: '4 min', seasoning: '1.5 tbsp oyster sauce, 1 tsp soy sauce, ½ tsp sesame oil, ginger slices', steps: ['Split thick stems lengthwise and blanch in boiling water with a drop of oil for 2–3 min until crisp-tender.', 'Drain well and drizzle with oyster sauce and sesame oil.'], keepsDays: 3 }
+        { methodGroup: 'pot', label: 'Cantonese Blanched with Oyster Sauce', cuisine: 'Cantonese', temp: 'Boil', time: '4 min', seasoning: '1.5 tbsp oyster sauce, 1 tsp soy sauce, ½ tsp sesame oil, ginger slices', steps: ['Split thick stems lengthwise and blanch in boiling water with a drop of oil for 2–3 min until crisp-tender.', 'Drain well and drizzle with oyster sauce and sesame oil.'], keepsDays: 1 }
       ]
     },
     {
       id: 'broccoli-rabe', name: 'Broccoli Rabe (Rapini)', group: 'leafy', subType: 'Cruciferous', color: 'green',
-      storage: 'weekly', defaultQty: '1 bunch', rawShelfDays: 6, freezable: false, gassy: true, gi: 'low',
-      notes: 'Classic Italian market green (brassica family, flagged gassy when Avoid Gassy is on); quick blanch tames bitterness.',
+      storage: 'weekly', defaultQty: '1 bunch', rawShelfDays: 6, freezable: false, gassy: true, poorLeftover: true, gi: 'low',
+      notes: 'Classic Italian cook-only market green (brassica family; best eaten freshly sautéed rather than kept for days).',
       prepMethods: [
-        { methodGroup: 'stovetop', label: 'Italian Garlic & Chili Sauté', cuisine: 'Italian', temp: 'Med-High', time: '7 min', seasoning: '2 tbsp olive oil, 3 sliced garlic cloves, pinch of red pepper flakes, lemon', steps: ['Blanch trimmed rapini 90 sec in salted boiling water, then drain well.', 'Sauté garlic in olive oil 1 min, toss in rapini 3–4 min until tender, and finish with lemon.'], keepsDays: 4 }
+        { methodGroup: 'stovetop', label: 'Italian Garlic & Chili Sauté', cuisine: 'Italian', temp: 'Med-High', time: '7 min', seasoning: '2 tbsp olive oil, 3 sliced garlic cloves, pinch of red pepper flakes, lemon', steps: ['Blanch trimmed rapini 90 sec in salted boiling water, then drain well.', 'Sauté garlic in olive oil 1 min, toss in rapini 3–4 min until tender, and finish with lemon.'], keepsDays: 1 }
       ]
     },
 
@@ -2634,15 +2651,17 @@
     'canned-tuna':       ['omega3', 'potassium', 'zinc'],
 
     // Leafy & Greens
-    'romaine-hearts':    ['folateA', 'potassium'],
+    'romaine-hearts':    ['folateA', 'potassium', 'vitC'],
+    'red-leaf-lettuce':  ['folateA', 'potassium', 'vitC'],
+    'baby-kale':         ['calcium', 'vitC', 'folateA', 'iron'],
     'choy-sum':          ['calcium', 'vitC', 'folateA'],
     'kale':              ['calcium', 'vitC', 'folateA', 'iron'],
     'swiss-chard':       ['magnesium', 'potassium', 'iron', 'folateA'],
     'collard-greens':    ['calcium', 'folateA', 'vitC'],
     'bok-choy':          ['calcium', 'vitC', 'folateA'],
-    'butter-lettuce':    ['folateA', 'iron'],
-    'endive':            ['folateA', 'potassium'],
-    'arugula':           ['calcium', 'folateA'],
+    'butter-lettuce':    ['folateA', 'iron', 'potassium'],
+    'endive':            ['folateA', 'potassium', 'calcium'],
+    'arugula':           ['calcium', 'folateA', 'vitC', 'potassium'],
     'spinach':           ['iron', 'magnesium', 'folateA', 'potassium'],
     'mixed-greens':      ['folateA', 'vitC'],
     'frozen-spinach':    ['iron', 'magnesium', 'folateA', 'potassium'],
@@ -2805,13 +2824,13 @@
       { methodGroup: 'stovetop', label: 'Chinese Oyster-Sauce & Scallion Crumbles', cuisine: 'Chinese', temp: 'Med-High', time: '8 min', seasoning: '1 tbsp oyster sauce, 1 tsp soy sauce, 1 tsp Shaoxing wine, ginger, scallions, white pepper', steps: ['Sear turkey in hot pan until browned, splash Shaoxing wine, and toss with oyster sauce, ginger, and scallions.'], keepsDays: 4 }
     ],
     'bok-choy': [
-      { methodGroup: 'pot', label: 'Cantonese Blanched with Oyster Sauce', cuisine: 'Cantonese', temp: 'Boil', time: '3 min', seasoning: '1 tbsp oyster sauce, 1 tsp soy sauce, ½ tsp toasted sesame oil, minced garlic', steps: ['Blanch halved bok choy 90 sec in boiling water with a drop of oil.', 'Drain well and spoon warm garlic-oyster-sesame sauce across stems.'], keepsDays: 3, sourceName: 'Made With Lau', sourceUrl: 'https://madewithlau.com/recipes/bok-choy-stir-fry' }
+      { methodGroup: 'pot', label: 'Cantonese Blanched with Oyster Sauce', cuisine: 'Cantonese', temp: 'Boil', time: '3 min', seasoning: '1 tbsp oyster sauce, 1 tsp soy sauce, ½ tsp toasted sesame oil, minced garlic', steps: ['Blanch halved bok choy 90 sec in boiling water with a drop of oil.', 'Drain well and spoon warm garlic-oyster-sesame sauce across stems; eat fresh.'], keepsDays: 1, sourceName: 'Made With Lau', sourceUrl: 'https://madewithlau.com/recipes/bok-choy-stir-fry' }
     ],
     'choy-sum': [
-      { methodGroup: 'pot', label: 'Cantonese Blanched Yu Choy with Oyster Sauce', cuisine: 'Cantonese', temp: 'Boil', time: '3 min', seasoning: '1.5 tbsp oyster sauce, 1 tsp soy sauce, ½ tsp sesame oil', steps: ['Blanch stems first for 45 sec, then submerge leaves 45 sec more until vibrant green.', 'Drain thoroughly and drizzle with oyster sauce and sesame oil.'], keepsDays: 3, sourceName: 'The Woks of Life', sourceUrl: 'https://thewoksoflife.com/yu-choy-with-oyster-salad/' }
+      { methodGroup: 'pot', label: 'Cantonese Blanched Yu Choy with Oyster Sauce', cuisine: 'Cantonese', temp: 'Boil', time: '3 min', seasoning: '1.5 tbsp oyster sauce, 1 tsp soy sauce, ½ tsp sesame oil', steps: ['Blanch stems first for 45 sec, then submerge leaves 45 sec more until vibrant green.', 'Drain thoroughly, drizzle with oyster sauce and sesame oil, and serve fresh.'], keepsDays: 1, sourceName: 'The Woks of Life', sourceUrl: 'https://thewoksoflife.com/yu-choy-with-oyster-salad/' }
     ],
     'spinach': [
-      { methodGroup: 'pot', label: 'Korean Seasoned Spinach (Sigeumchi-namul)', cuisine: 'Korean', temp: 'Blanch', time: '4 min', seasoning: '1 tsp soy sauce, 1 tsp toasted sesame oil, minced garlic, pinch of salt, toasted sesame seeds', steps: ['Blanch spinach 30 sec in boiling water, plunge into cold water, and squeeze dry.', 'Fluff and toss with garlic, soy sauce, sesame oil, and sesame seeds.'], keepsDays: 4, sourceName: 'Maangchi', sourceUrl: 'https://www.maangchi.com/recipe/sigumchi-namul' }
+      { methodGroup: 'pot', label: 'Korean Seasoned Spinach (Eat Fresh)', cuisine: 'Korean', temp: 'Blanch', time: '4 min', seasoning: '1 tsp soy sauce, 1 tsp toasted sesame oil, minced garlic, pinch of salt, toasted sesame seeds', steps: ['Blanch a single-meal portion of spinach 30 sec in boiling water, rinse cold, and squeeze dry.', 'Fluff and toss with garlic, soy sauce, sesame oil, and sesame seeds; best eaten same day.'], keepsDays: 1, sourceName: 'Maangchi', sourceUrl: 'https://www.maangchi.com/recipe/sigumchi-namul' }
     ],
     'fresh-green-beans': [
       { methodGroup: 'stovetop', label: 'Sichuan Dry-Fried Green Beans (干煸四季豆)', cuisine: 'Sichuan', temp: 'High', time: '9 min', seasoning: '1 tbsp oil, garlic, ginger, 1 tsp soy sauce, ½ tsp Chinkiang vinegar, pinch of Sichuan peppercorn/chili crisp', steps: ['Sear dry trimmed beans over high heat 6–7 min until skin wrinkles and blisters.', 'Toss with garlic, ginger, soy sauce, and a splash of black vinegar for 1 min.'], keepsDays: 4, sourceName: 'The Woks of Life', sourceUrl: 'https://thewoksoflife.com/dry-fried-string-beans-sichuan/' }
@@ -2860,10 +2879,10 @@
       { methodGroup: 'oven', label: 'Italian Balsamic-Glazed Radicchio Wedges', cuisine: 'Italian', temp: '425°F', time: '12 min', seasoning: '1 tbsp olive oil, 1 tbsp aged balsamic vinegar, flaky salt, shaved Parmigiano', steps: ['Quarter radicchio through core, brush with olive oil, and roast 10–12 min until edges crisp.', 'Finish warm wedges with aged balsamic vinegar and shaved Parmigiano.'], keepsDays: 4 }
     ],
     'endive': [
-      { methodGroup: 'stovetop', label: 'Italian Garlic & Olive Oil Braised Escarole', cuisine: 'Italian', temp: 'Medium', time: '8 min', seasoning: '2 tbsp olive oil, 3 sliced garlic cloves, pinch of red pepper flakes, squeeze of lemon', steps: ['Roughly chop washed escarole leaves and gently sizzle garlic in olive oil 1 min.', 'Toss in escarole with 2 tbsp water, cover 5–6 min until silky tender, and finish with lemon.'], keepsDays: 4 }
+      { methodGroup: 'stovetop', label: 'Italian Garlic & Olive Oil Braised Escarole (Eat Fresh)', cuisine: 'Italian', temp: 'Medium', time: '8 min', seasoning: '2 tbsp olive oil, 3 sliced garlic cloves, pinch of red pepper flakes, squeeze of lemon', steps: ['Roughly chop washed escarole leaves and gently sizzle garlic in olive oil 1 min.', 'Toss in escarole with 2 tbsp water, cover 5–6 min until silky tender, and finish with lemon.'], keepsDays: 2 }
     ],
     'kale': [
-      { methodGroup: 'stovetop', label: 'Tuscan Lacinato Kale with Garlic & Parmigiano', cuisine: 'Italian', temp: 'Medium', time: '6 min', seasoning: '1.5 tbsp olive oil, sliced garlic, lemon juice, 1 tbsp grated Parmigiano', steps: ['De-stem and ribbon-slice Tuscan kale; sauté with garlic and 2 tbsp water 5 min until tender.', 'Finish off heat with lemon juice and grated Parmigiano.'], keepsDays: 4 }
+      { methodGroup: 'stovetop', label: 'Tuscan Lacinato Kale with Garlic & Parmigiano (Eat Fresh)', cuisine: 'Italian', temp: 'Medium', time: '6 min', seasoning: '1.5 tbsp olive oil, sliced garlic, lemon juice, 1 tbsp grated Parmigiano', steps: ['De-stem and ribbon-slice Tuscan kale; sauté with garlic and 2 tbsp water 5 min until tender.', 'Finish off heat with lemon juice and grated Parmigiano.'], keepsDays: 2 }
     ]
   };
 
@@ -2879,6 +2898,7 @@
   }
 
   DEFAULT_INGREDIENTS.forEach(ing => {
+    if (typeof ing.poorLeftover !== 'boolean') ing.poorLeftover = false;
     ing.nutrients = Array.isArray(ing.nutrients) ? ing.nutrients : (DEFAULT_NUTRIENTS_MAP[ing.id] || []);
     const extras = EXTRA_CUISINE_METHODS[ing.id] || [];
     if (extras.length && ing.group !== 'seasoning') {
@@ -2925,6 +2945,7 @@
       },
       prefs: {
         avoidGassy: true,
+        avoidPoorLeftoverGreens: true,
         complementCarbs: true,
         prioritizeLongLasting: true,
         preferLowGI: true
@@ -2951,7 +2972,7 @@
         { ingredientId: 'paprika',        tier: 'long_term', qty: '1 jar',    status: 'in_stock', addedDate: daysAgoISO(60), prepped: false },
         { ingredientId: 'sesame-oil',     tier: 'long_term', qty: '½ bottle', status: 'in_stock', addedDate: daysAgoISO(35), prepped: false }
       ],
-      lastWeekIds: ['chicken-breast', 'cod', 'bok-choy', 'zucchini', 'apples', 'strawberries', 'yukon-potatoes'],
+      lastWeekIds: ['chicken-breast', 'cod', 'arugula', 'zucchini', 'apples', 'strawberries', 'yukon-potatoes'],
       cart: [],
       genSeed: 1,
       includeLongTermInBalance: true,
@@ -2986,6 +3007,26 @@
       }
       if (typeof ing.gassy !== 'boolean') {
         ing.gassy = def ? !!def.gassy : false;
+      }
+      if (typeof ing.poorLeftover !== 'boolean') {
+        ing.poorLeftover = def ? !!def.poorLeftover : false;
+      } else if (def && prevVersion < 10 && def.poorLeftover) {
+        ing.poorLeftover = true;
+      }
+      if (def && prevVersion < 10) {
+        if (ing.id === 'endive' && ing.subType === 'Crisp Green') ing.subType = def.subType;
+        if (ing.id === 'butter-lettuce' && ing.subType === 'Crisp Green') ing.subType = def.subType;
+        if (ing.id === 'spinach' && ing.subType === 'Leafy Green') ing.subType = def.subType;
+        if (ing.id === 'mixed-greens' && ing.subType === 'Leafy Green') ing.subType = def.subType;
+        if (ing.group === 'leafy' && Array.isArray(def.nutrients)) ing.nutrients = [...def.nutrients];
+        // Put no-cook prep first on kale & endive so meal-prep raw options appear upfront
+        if ((ing.id === 'kale' || ing.id === 'endive') && Array.isArray(ing.prepMethods)) {
+          const ncIdx = ing.prepMethods.findIndex(m => m.methodGroup === 'nocook');
+          if (ncIdx > 0) {
+            const [nc] = ing.prepMethods.splice(ncIdx, 1);
+            ing.prepMethods.unshift(nc);
+          }
+        }
       }
       if (!ing.gi) {
         ing.gi = def ? (def.gi || 'low') : 'low';
@@ -3047,6 +3088,7 @@
 
     parsed.prefs = {
       avoidGassy: true,
+      avoidPoorLeftoverGreens: true,
       complementCarbs: true,
       prioritizeLongLasting: true,
       preferLowGI: true,
@@ -3063,10 +3105,11 @@
       if (p.status === 'low') p.status = 'in_stock';
     });
 
-    // Upgrade v1..v8 -> v9
+    // Upgrade v1..v9 -> v10
     if (prevVersion < SCHEMA_VERSION) {
       parsed.schemaVersion = SCHEMA_VERSION;
       const gassyIds = new Set(parsed.ingredients.filter(i => i.gassy).map(i => i.id));
+      const poorLeftoverIds = new Set(parsed.ingredients.filter(i => i.poorLeftover).map(i => i.id));
       const backupIds = new Set(parsed.ingredients.filter(i => i.backup).map(i => i.id));
       const retiredSet = new Set(RETIRED_OBSCURE_US_IDS);
       if (prevVersion < 2 && parsed.prefs.avoidGassy) {
@@ -3092,6 +3135,13 @@
         const hadRetiredInCart = (parsed.cart || []).some(c => !c.locked && retiredSet.has(c.ingredientId));
         if (hadRetiredInCart) {
           parsed.cart = (parsed.cart || []).filter(c => c.locked || !retiredSet.has(c.ingredientId));
+          parsed.cart = generateWeeklyCart(parsed, false);
+        }
+      }
+      if (prevVersion < 10 && parsed.prefs.avoidPoorLeftoverGreens) {
+        const hadPoorLeftoverInCart = (parsed.cart || []).some(c => !c.locked && poorLeftoverIds.has(c.ingredientId));
+        if (hadPoorLeftoverInCart) {
+          parsed.cart = (parsed.cart || []).filter(c => c.locked || !poorLeftoverIds.has(c.ingredientId));
           parsed.cart = generateWeeklyCart(parsed, false);
         }
       }
@@ -3725,6 +3775,7 @@
   function getPrefs(st = state) {
     return {
       avoidGassy: true,
+      avoidPoorLeftoverGreens: true,
       complementCarbs: true,
       prioritizeLongLasting: true,
       preferLowGI: true,
@@ -3832,7 +3883,8 @@
         let candidates = st.ingredients.filter(ing =>
           ing.group === g.id &&
           !usedIds.has(ing.id) &&
-          (!prefs.avoidGassy || !ing.gassy)
+          (!prefs.avoidGassy || !ing.gassy) &&
+          (!prefs.avoidPoorLeftoverGreens || !ing.poorLeftover)
         );
         if (!candidates.length) break;
 
@@ -4241,6 +4293,13 @@
               </span>
             </label>
             <label class="pref-row">
+              <input type="checkbox" id="prefAvoidPoorLeftoverGreens" ${prefs.avoidPoorLeftoverGreens ? 'checked' : ''} />
+              <span>
+                <strong>Avoid short-lived cooked greens</strong>
+                <span class="pref-sub">Skips cook-only leafy greens (bok choy, choy sum, chard, etc.) that don't keep well cooked</span>
+              </span>
+            </label>
+            <label class="pref-row">
               <input type="checkbox" id="prefComplementCarbs" ${prefs.complementCarbs ? 'checked' : ''} />
               <span>
                 <strong>Complement pantry grains</strong>
@@ -4431,6 +4490,7 @@
                           ${ing && !isRepeat ? `<span class="badge badge-green">New</span>` : ''}
                           ${isRepeat ? `<span class="badge badge-neutral">Last wk</span>` : ''}
                           ${ing && ing.gassy ? `<span class="badge badge-gassy">Gassy</span>` : ''}
+                          ${ing && ing.poorLeftover ? `<span class="badge badge-cookfresh" title="Cook-required leafy green — best eaten freshly cooked rather than stored for days">Cook Fresh</span>` : ''}
                         </div>
                         <div class="cart-meta">
                           ${ing ? `<span>${escapeHtml(ing.subType)}</span>` : '<span>Custom item</span>'}
@@ -4541,6 +4601,10 @@
 
     document.getElementById('prefAvoidGassy')?.addEventListener('change', (e) => {
       applyPrefChange('avoidGassy', e.target.checked, e.target.checked ? 'Avoiding gassy foods in unlocked picks.' : 'Gassy foods allowed in planner.');
+    });
+
+    document.getElementById('prefAvoidPoorLeftoverGreens')?.addEventListener('change', (e) => {
+      applyPrefChange('avoidPoorLeftoverGreens', e.target.checked, e.target.checked ? 'Skipping cook-only leafy greens that do not keep well cooked.' : 'Cook-only leafy greens allowed in planner.');
     });
 
     document.getElementById('prefComplementCarbs')?.addEventListener('change', (e) => {
@@ -4729,8 +4793,11 @@
     const lastWeekSet = new Set(state.lastWeekIds || []);
     const allGroupOptions = state.ingredients.filter(i => i.group === currentIng.group && i.id !== currentIng.id && !inCartIds.has(i.id));
     const hiddenGassyCount = prefs.avoidGassy ? allGroupOptions.filter(i => i.gassy).length : 0;
+    const hiddenCookFreshCount = prefs.avoidPoorLeftoverGreens
+      ? allGroupOptions.filter(i => i.poorLeftover && (!prefs.avoidGassy || !i.gassy)).length
+      : 0;
     const candidates = allGroupOptions
-      .filter(i => !prefs.avoidGassy || !i.gassy)
+      .filter(i => (!prefs.avoidGassy || !i.gassy) && (!prefs.avoidPoorLeftoverGreens || !i.poorLeftover))
       .sort((a, b) => {
         // Fresh weekly options before frozen/canned backups
         const aBackup = a.backup ? 1 : 0;
@@ -4761,6 +4828,7 @@
           <div class="muted" style="font-size:12px">
             Pick another ${escapeHtml(GROUP_MAP[currentIng.group]?.label || '')} option
             ${hiddenGassyCount ? ` · ${hiddenGassyCount} gassy item${hiddenGassyCount > 1 ? 's' : ''} hidden` : ''}
+            ${hiddenCookFreshCount ? ` · ${hiddenCookFreshCount} cook-fresh green${hiddenCookFreshCount > 1 ? 's' : ''} hidden` : ''}
           </div>
         </div>
         <button class="icon-btn" id="closeModalBtn">✕</button>
@@ -4785,6 +4853,7 @@
                   ${isNew ? `<span class="badge badge-green">New</span>` : `<span class="badge badge-neutral">Last wk</span>`}
                   ${p ? `<span class="badge badge-teal">In Pantry</span>` : ''}
                   ${c.gassy ? `<span class="badge badge-gassy">Gassy</span>` : ''}
+                  ${c.poorLeftover ? `<span class="badge badge-cookfresh" title="Cook-required leafy green — best eaten freshly cooked rather than stored for days">Cook Fresh</span>` : ''}
                 </div>
                 <div class="muted" style="font-size:12px;margin-top:3px">
                   ${escapeHtml(c.subType)} · ${escapeHtml(c.defaultQty)} ${prep ? `· ${escapeHtml(prep.label)} (${escapeHtml(prep.time)})` : ''}
@@ -5088,6 +5157,7 @@
                 <span class="color-dot c-${ing.color}"></span>
                 <strong style="font-size:13.5px">${escapeHtml(ing.name)}</strong>
                 ${ing.backup ? `<span class="badge badge-backup">Backup</span>` : ''}
+                ${ing.poorLeftover ? `<span class="badge badge-cookfresh" title="Cook-required leafy green — best eaten freshly cooked rather than stored for days">Cook Fresh</span>` : ''}
                 ${renderGiBadge(ing, true)}
                 ${p.status === 'use_first' ? `<span class="badge badge-warn">Use First</span>` : ''}
                 ${p.prepped ? `<span class="badge badge-green">Prepped ✓</span>` : ''}
@@ -5326,6 +5396,7 @@
       if (state.dbFilterTrait === 'backup' && !ing.backup) return false;
       if (state.dbFilterTrait === 'gentle' && ing.gassy) return false;
       if (state.dbFilterTrait === 'gassy' && !ing.gassy) return false;
+      if (state.dbFilterTrait === 'cook_fresh' && !ing.poorLeftover) return false;
       if (state.dbSearch) {
         const q = state.dbSearch.toLowerCase();
         if (!ing.name.toLowerCase().includes(q) && !ing.subType.toLowerCase().includes(q)) return false;
@@ -5366,6 +5437,7 @@
             <option value="freezable" ${state.dbFilterTrait === 'freezable' ? 'selected' : ''}>❄️ Freezer-Friendly</option>
             <option value="long_lasting" ${state.dbFilterTrait === 'long_lasting' ? 'selected' : ''}>Long-Lasting (14d+ / Freeze)</option>
             <option value="backup" ${state.dbFilterTrait === 'backup' ? 'selected' : ''}>Freezer / Canned Backups</option>
+            <option value="cook_fresh" ${state.dbFilterTrait === 'cook_fresh' ? 'selected' : ''}>Cook-Fresh Greens (No Leftovers)</option>
             <option value="gassy" ${state.dbFilterTrait === 'gassy' ? 'selected' : ''}>Flagged Gassy</option>
           </select>
           <select class="select select-sm" id="dbStorageFilter">
@@ -5408,6 +5480,7 @@
                           ${renderGiBadge(ing, true)}
                           ${ing.backup ? `<span class="badge badge-backup">Backup</span>` : ''}
                           ${ing.gassy ? `<span class="badge badge-gassy">Gassy</span>` : ''}
+                          ${ing.poorLeftover ? `<span class="badge badge-cookfresh" title="Cook-required leafy green — best eaten freshly cooked rather than stored for days">Cook Fresh</span>` : ''}
                         </div>
                         <div class="muted" style="font-size:11.5px">${escapeHtml(ing.subType)}</div>
                       </div>
@@ -5559,6 +5632,7 @@
           rawShelfDays: 7,
           freezable: false,
           gassy: false,
+          poorLeftover: false,
           gi: 'low',
           backup: false,
           nutrients: [],
@@ -5643,6 +5717,7 @@
           ${ing.freezable ? `<span class="badge badge-freeze">❄️ Freezable</span>` : ''}
           ${ing.backup ? `<span class="badge badge-backup">Backup Reserve</span>` : ''}
           ${ing.gassy ? `<span class="badge badge-gassy">Gassy</span>` : ''}
+          ${ing.poorLeftover ? `<span class="badge badge-cookfresh" title="Cook-required leafy green — best eaten freshly cooked rather than stored for days">Cook Fresh</span>` : ''}
         </div>
 
         ${(ing.nutrients && ing.nutrients.length) ? `
@@ -5859,6 +5934,10 @@
               <input type="checkbox" id="fGassy" ${ing.gassy ? 'checked' : ''} style="margin-top:0" />
               <span>May cause gas (skip when Avoid Gassy is on)</span>
             </label>
+            <label class="pref-row" style="align-items:center">
+              <input type="checkbox" id="fPoorLeftover" ${ing.poorLeftover ? 'checked' : ''} style="margin-top:0" />
+              <span>Cook-fresh leafy green (skip in meal-prep planner — doesn't keep well cooked)</span>
+            </label>
           </div>
           <div class="form-field full">
             <label class="form-label">Key Minerals &amp; Nutrients</label>
@@ -5970,6 +6049,7 @@
       editingIng.freezable = document.getElementById('fFreezable').checked;
       editingIng.backup = document.getElementById('fBackup').checked;
       editingIng.gassy = document.getElementById('fGassy').checked;
+      editingIng.poorLeftover = document.getElementById('fPoorLeftover').checked;
       editingIng.nutrients = Array.from(drawer.querySelectorAll('[data-f-nut]:checked')).map(el => el.dataset.fNut);
       editingIng.notes = document.getElementById('fNotes').value.trim();
       if (editingIng.group === 'seasoning') {

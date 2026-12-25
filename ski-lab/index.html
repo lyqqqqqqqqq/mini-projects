@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1090,8 +1090,8 @@
       <span class="param-val" id="massVal">70 kg</span>
     </label>
     <div class="lang-switch" role="group" aria-label="Language">
-      <button class="lang-btn active" data-lang="zh">中文</button>
-      <button class="lang-btn" data-lang="en">EN</button>
+      <button class="lang-btn active" data-lang="en">EN</button>
+      <button class="lang-btn" data-lang="zh">中文</button>
     </div>
   </div>
 </header>
@@ -1782,7 +1782,7 @@
   };
 
   const state = {
-    lang: (localStorage.getItem('skiPhysicsLang') === 'en') ? 'en' : 'zh',
+    lang: (localStorage.getItem('skiLabLang') === 'zh') ? 'zh' : 'en',
     method: 'snowplow',
     slopeDeg: 15,
     mass: 70,
@@ -3945,7 +3945,7 @@
   document.querySelectorAll('.lang-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       state.lang = btn.dataset.lang;
-      localStorage.setItem('skiPhysicsLang', state.lang);
+      localStorage.setItem('skiLabLang', state.lang);
       applyStaticStrings();
       renderAll();
     });
