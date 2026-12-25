@@ -506,80 +506,6 @@
   .badge-medgi { background: #FEF6E4; color: #9A5B13; }
   .badge-highgi { background: #FEE2E2; color: #991B1B; }
   .badge-backup { background: #EDEBF5; color: #52438A; }
-  .badge-store-grocery { background: #EEF2F0; color: #3D4A43; border: 1px solid #D7E0DB; }
-  .badge-store-asian { background: #FDF2E9; color: #9C4A1A; border: 1px solid #F3D5BE; }
-  .badge-store-italian { background: #EEF4EA; color: #365C2B; border: 1px solid #CFE0C6; }
-  .badge-avail-easy { background: #E8F5EC; color: #1E6B47; }
-  .badge-avail-seasonal { background: #FEF6E4; color: #9A5B13; border: 1px solid #F3D9A4; }
-  .badge-avail-hard { background: #FCE8E8; color: #9B2226; border: 1px solid #F4C4C4; }
-
-  .store-toggle-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 2px;
-  }
-  .store-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 9px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    font-weight: 600;
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
-    color: var(--text-muted);
-    cursor: pointer;
-    user-select: none;
-    transition: all 0.12s ease;
-  }
-  .store-chip input {
-    margin: 0;
-    accent-color: var(--primary);
-    cursor: pointer;
-  }
-  .store-chip.on {
-    border-color: var(--primary-border);
-    background: var(--primary-soft);
-    color: var(--primary);
-  }
-
-  .seg-toggle {
-    display: inline-flex;
-    align-items: center;
-    background: var(--surface-soft);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 2px;
-    gap: 2px;
-  }
-  .seg-btn {
-    padding: 4px 9px;
-    border-radius: 6px;
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--text-muted);
-    transition: all 0.12s ease;
-  }
-  .seg-btn:hover { color: var(--text); }
-  .seg-btn.active {
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: var(--shadow-sm);
-  }
-
-  .trip-stops-bar {
-    padding: 9px 20px;
-    background: #FAF9F6;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    font-size: 12px;
-  }
 
   .pref-panel {
     background: var(--surface-soft);
@@ -1572,21 +1498,8 @@
   const SYNC_CONFIG_KEY = 'mealram_v2_sync_config_v1';
   const GIST_FILENAME = 'mealram_v2_state.json';
   const GIST_DESCRIPTION = 'MealRAM v2 — Personal Cross-Device Sync Data';
-  const SCHEMA_VERSION = 8;
-
-  const STORES = [
-    { id: 'grocery', label: 'US Grocery',     short: 'US Grocery',  badge: 'badge-store-grocery', desc: 'Standard US supermarket (Trader Joe’s, Whole Foods, Kroger, Costco)' },
-    { id: 'asian',   label: 'Asian Market',   short: 'Asian Mkt',   badge: 'badge-store-asian',   desc: 'Asian / Chinese supermarket (H Mart, 99 Ranch, Mitsuwa, local Asian market)' },
-    { id: 'italian', label: 'Italian Market', short: 'Italian Mkt', badge: 'badge-store-italian', desc: 'Italian grocer, deli, or specialty Mediterranean market' }
-  ];
-  const STORE_MAP = Object.fromEntries(STORES.map(s => [s.id, s]));
-
-  const AVAILABILITY = [
-    { id: 'everyday', label: 'Easy in US (Year-Round)', short: 'Easy in US', badge: 'badge-avail-easy',     desc: 'Reliably stocked year-round at listed US stores' },
-    { id: 'seasonal', label: 'Seasonal in US',          short: 'Seasonal',   badge: 'badge-avail-seasonal', desc: 'Seasonal or depends on store size in the US' },
-    { id: 'hard',     label: 'Hard to Find in US',      short: 'Hard in US', badge: 'badge-avail-hard',     desc: 'Scarce, regional, or frequently out of stock in the US even at specialty markets' }
-  ];
-  const AVAILABILITY_MAP = Object.fromEntries(AVAILABILITY.map(a => [a.id, a]));
+  const SCHEMA_VERSION = 9;
+  const RETIRED_OBSCURE_US_IDS = ['water-spinach', 'pea-shoots', 'amaranth-greens', 'tong-hao', 'purple-carrots', 'luffa', 'celtuce', 'bamboo-shoots'];
 
   const NUTRIENTS = [
     { id: 'iron',      label: 'Iron',           short: 'Iron',      kind: 'Mineral',  target: 2, desc: 'Energy & oxygen transport' },
@@ -1930,48 +1843,12 @@
       ]
     },
     {
-      id: 'water-spinach', name: 'Water Spinach (Ong Choy / 空心菜)', group: 'leafy', subType: 'Asian Green', color: 'green',
-      storage: 'weekly', defaultQty: '1 bunch (1 lb)', rawShelfDays: 5, freezable: false, gassy: false, gi: 'low',
-      notes: 'Hollow-stem Chinese green; gentle on digestion and cooks in 2 minutes flat.',
-      prepMethods: [
-        { methodGroup: 'stovetop', label: 'Cantonese Garlic Wok Sauté', cuisine: 'Cantonese', temp: 'High', time: '3 min', seasoning: '1 tbsp oil, 3 smashed garlic cloves, pinch of salt, splash of Shaoxing wine', steps: ['Cut into 3-inch lengths, keeping firmer stems separate from leaves.', 'Stir-fry garlic and stems over high heat 1 min, add leaves + splash of Shaoxing wine and cook 1–2 min until vibrant green.'], keepsDays: 3, sourceName: 'The Woks of Life', sourceUrl: 'https://thewoksoflife.com/water-spinach/' },
-        { methodGroup: 'stovetop', label: 'Quick Chili-Soy Wilt', cuisine: 'Southeast Asian', temp: 'High', time: '3 min', seasoning: '1 tbsp oil, garlic, 1 tsp soy sauce, ½ tsp chili crisp', steps: ['Flash-fry stems and leaves over high heat with garlic, then toss with soy sauce and chili crisp off heat.'], keepsDays: 3 }
-      ]
-    },
-    {
       id: 'a-choy', name: 'A-Choy / Taiwanese Lettuce (油麦菜)', group: 'leafy', subType: 'Asian Green', color: 'green',
       storage: 'weekly', defaultQty: '1 bunch (1 lb)', rawShelfDays: 8, freezable: false, gassy: false, gi: 'low',
       notes: 'Crisp, naturally sweet Chinese leafy green that stays fresh longer than spinach.',
       prepMethods: [
         { methodGroup: 'stovetop', label: 'Garlic & Oyster Sauce Toss', cuisine: 'Cantonese', temp: 'High', time: '3 min', seasoning: '1 tbsp oil, minced garlic, 1 tbsp oyster sauce, pinch of white pepper', steps: ['Cut into 3-inch pieces and rinse well.', 'Stir-fry garlic 20 sec over high heat, add A-choy for 2 min until crisp-tender, and drizzle with oyster sauce.'], keepsDays: 3 },
         { methodGroup: 'pot', label: 'Blanched with Scallion Oil', cuisine: 'Chinese', temp: 'Boil', time: '2 min', seasoning: '1 tbsp soy sauce + 1 tsp oyster sauce + ½ tsp toasted sesame oil', steps: ['Blanch whole leaves in boiling water with a drop of oil for 45–60 seconds.', 'Drain well and spoon warm soy-oyster-sesame sauce over the top.'], keepsDays: 3 }
-      ]
-    },
-    {
-      id: 'pea-shoots', name: 'Pea Shoots (豆苗)', group: 'leafy', subType: 'Asian Green', color: 'green',
-      storage: 'weekly', defaultQty: '10 oz bag', rawShelfDays: 6, freezable: false, gassy: false, gi: 'low',
-      notes: 'Delicate restaurant-style Chinese green with sweet pea aroma; gentle & low GI.',
-      prepMethods: [
-        { methodGroup: 'stovetop', label: '90-Sec Garlic & Shaoxing Sauté', cuisine: 'Cantonese', temp: 'High', time: '2 min', seasoning: '1 tbsp oil, smashed garlic, 1 tsp Shaoxing wine, pinch of salt & white pepper', steps: ['Sizzle garlic in hot oiled pan 20 sec.', 'Toss in pea shoots + Shaoxing wine and cook 60–90 sec until just wilted and glossy green.'], keepsDays: 2 },
-        { methodGroup: 'pot', label: 'Ginger Broth Poach (上汤豆苗)', cuisine: 'Cantonese', temp: 'Simmer', time: '4 min', seasoning: '1 cup chicken/veg broth, 3 ginger slices, pinch of salt & white pepper', steps: ['Simmer broth with ginger slices 3 min.', 'Submerge pea shoots 60 seconds until vibrant green and tender.'], keepsDays: 2 }
-      ]
-    },
-    {
-      id: 'amaranth-greens', name: 'Chinese Spinach / Amaranth (苋菜)', group: 'leafy', subType: 'Asian Green', color: 'green',
-      storage: 'weekly', defaultQty: '1 bunch', rawShelfDays: 6, freezable: false, gassy: false, gi: 'low',
-      notes: 'Silky Chinese green loaded with iron & calcium — turns broth a pretty ruby pink!',
-      prepMethods: [
-        { methodGroup: 'pot', label: 'Garlic & Ginger Broth Poach (上汤苋菜)', cuisine: 'Cantonese', temp: 'Simmer', time: '5 min', seasoning: '1 cup broth, 4 whole garlic cloves, ginger slices, pinch of salt & sesame oil', steps: ['Sauté whole garlic and ginger in 1 tsp oil until fragrant, then pour in broth and simmer 3 min.', 'Add amaranth greens and simmer 2 min until silky and tender.'], keepsDays: 3 },
-        { methodGroup: 'stovetop', label: 'Garlic Sesame Stir-Fry', cuisine: 'Chinese', temp: 'Med-High', time: '4 min', seasoning: '1 tbsp oil, garlic, salt, few drops toasted sesame oil', steps: ['Stir-fry washed stems and leaves with garlic 3–4 min until wilted, finish with sesame oil.'], keepsDays: 3 }
-      ]
-    },
-    {
-      id: 'tong-hao', name: 'Crown Daisy Greens (茼蒿 / Shungiku)', group: 'leafy', subType: 'Asian Green', color: 'green',
-      storage: 'weekly', defaultQty: '1 bunch', rawShelfDays: 6, freezable: false, gassy: false, gi: 'low',
-      notes: 'Aromatic Chinese & Japanese leafy green; tender and gentle on digestion.',
-      prepMethods: [
-        { methodGroup: 'stovetop', label: 'Garlic & Sesame Quick Sauté', cuisine: 'Chinese', temp: 'High', time: '3 min', seasoning: '1 tbsp oil, garlic, pinch of salt, ½ tsp toasted sesame oil', steps: ['Cut into 2-inch sections and stir-fry stems 1 min, then leaves 1–2 min until fragrant and bright green.'], keepsDays: 3 },
-        { methodGroup: 'pot', label: 'Japanese Goma-ae (Sesame Blanch)', cuisine: 'Japanese', temp: 'Boil', time: '3 min', seasoning: '1 tbsp tahini/sesame paste + 1 tsp soy sauce + 1 tsp warm water', steps: ['Blanch greens 45 sec, plunge into cold water, squeeze dry, and cut into 2-inch pieces.', 'Toss with creamy soy-sesame dressing.'], keepsDays: 3 }
       ]
     },
     {
@@ -2035,14 +1912,6 @@
       prepMethods: [
         { methodGroup: 'oven', label: 'Sheet-Pan Strips', temp: '425°F', time: '18 min', seasoning: 'Olive oil, kosher salt, black pepper', steps: ['Core, slice into ¾-inch strips, toss with oil and salt, and roast 18 min until lightly charred.'], keepsDays: 5 },
         { methodGroup: 'nocook', label: 'Crisp Lunch Strips', temp: 'No Heat', time: '3 min', seasoning: 'Optional pinch of salt or tahini dip', steps: ['Wash, core, and slice into strips for zero-cook lunchbox crunch.'], keepsDays: 5 }
-      ]
-    },
-    {
-      id: 'purple-carrots', name: 'Purple / Heirloom Carrots', group: 'veg', subType: 'Root Veg', color: 'purple-blue',
-      storage: 'weekly', defaultQty: '1 lb bunch', rawShelfDays: 21, freezable: true, gassy: false, gi: 'low',
-      notes: 'Anthocyanin-rich purple variety that lasts 3+ weeks, stays low GI, and roasts sweet.',
-      prepMethods: [
-        { methodGroup: 'oven', label: 'Roasted Halves', temp: '425°F', time: '22 min', seasoning: 'Olive oil, kosher salt, thyme or cumin', steps: ['Scrub, halve lengthwise, toss with oil and salt, and roast at 425°F for 22 min until tender.'], keepsDays: 5 }
       ]
     },
     {
@@ -2221,15 +2090,6 @@
       ]
     },
     {
-      id: 'luffa', name: 'Chinese Luffa / Silk Squash (丝瓜)', group: 'veg', subType: 'Melon & Gourd', color: 'green',
-      storage: 'weekly', defaultQty: '2 squash', rawShelfDays: 7, freezable: false, gassy: false, gi: 'low',
-      notes: 'Naturally sweet, silky Chinese gourd; very gentle on digestion and cooks in 5 minutes.',
-      prepMethods: [
-        { methodGroup: 'stovetop', label: 'Ginger-Garlic Silk Squash Sauté', cuisine: 'Chinese', temp: 'Med-High', time: '5 min', seasoning: '1 tbsp oil, thin ginger strips, garlic, pinch of salt & white pepper', steps: ['Peel ridges lightly and roll-cut into 1-inch chunks.', 'Stir-fry with ginger and garlic 4–5 min until bright green and silky (add 2 tbsp water if pan looks dry).'], keepsDays: 3 },
-        { methodGroup: 'stovetop', label: 'Homestyle Luffa & Egg Skillet (丝瓜炒蛋)', cuisine: 'Chinese', temp: 'Medium', time: '7 min', seasoning: '2 beaten eggs, pinch of salt, splash of Shaoxing wine, white pepper', steps: ['Soft-scramble 2 eggs and set aside.', 'Sauté luffa 4 min until sweet and tender, fold eggs back in with a pinch of salt.'], keepsDays: 3 }
-      ]
-    },
-    {
       id: 'bitter-melon', name: 'Bitter Melon (苦瓜)', group: 'veg', subType: 'Melon & Gourd', color: 'green',
       storage: 'weekly', defaultQty: '1 medium', rawShelfDays: 10, freezable: false, gassy: false, gi: 'low',
       notes: 'Famous low-GI blood-sugar-friendly Chinese veg; salting & blanching tames bitterness cleanly.',
@@ -2254,25 +2114,7 @@
       notes: 'Pantry powerhouse packed with iron & calcium — rehydrates in 15 min with crunchy bite.',
       prepMethods: [
         { methodGroup: 'nocook', label: 'Cold Black Vinegar Salad (凉拌木耳)', cuisine: 'Chinese', temp: 'Blanch & Chill', time: '10 min', seasoning: '1 tbsp Chinkiang black vinegar, 1 tbsp soy sauce, minced garlic, ½ tsp sesame oil, optional chili crisp', steps: ['Soak dried wood ear 15 min in warm water, trim hard stems, and blanch 2 min in boiling water.', 'Rinse under cold water to crisp up, drain well, and toss with vinegar-soy-garlic dressing.'], keepsDays: 5, sourceName: 'The Woks of Life', sourceUrl: 'https://thewoksoflife.com/wood-ear-mushroom-salad/' },
-        { methodGroup: 'stovetop', label: 'Crisp Ginger-Scallion Stir-Fry', cuisine: 'Chinese', temp: 'High', time: '5 min', seasoning: '1 tbsp oil, ginger, scallions, 1 tsp soy sauce, pinch of salt', steps: ['Blanch rehydrated wood ear 1 min and drain well.', 'Stir-fry with ginger, scallions, and soy sauce 3 min (great paired with celtuce or eggs).'], keepsDays: 4 }
-      ]
-    },
-    {
-      id: 'celtuce', name: 'Celtuce / Stem Lettuce (莴笋)', group: 'veg', subType: 'Stalk Veg', color: 'green',
-      storage: 'weekly', defaultQty: '1 large stalk', rawShelfDays: 14, freezable: false, gassy: false, gi: 'low',
-      notes: 'Lasts 2+ weeks in the fridge; ultra-crisp jade-green stalk with nutty-fresh flavor.',
-      prepMethods: [
-        { methodGroup: 'stovetop', label: 'Jade Slice Quick Stir-Fry (清炒莴笋)', cuisine: 'Chinese', temp: 'High', time: '4 min', seasoning: '1 tbsp oil, sliced garlic, pinch of salt, ½ tsp sesame oil', steps: ['Peel fibrous outer skin until tender jade-green core shows, then slice thinly on the diagonal.', 'Stir-fry with garlic over high heat 2–3 min until bright green and still crunchy.'], keepsDays: 4 },
-        { methodGroup: 'nocook', label: 'Sichuan Vinegar-Sesame Cold Shreds (凉拌莴笋丝)', cuisine: 'Sichuan', temp: 'No Heat', time: '8 min', seasoning: '1 tbsp Chinkiang black vinegar, 1 tsp soy sauce, ½ tsp sesame oil, optional chili crisp', steps: ['Peel and julienne into matchsticks, salt lightly 5 min, then squeeze off excess water.', 'Toss with black vinegar, soy sauce, and sesame oil.'], keepsDays: 4 }
-      ]
-    },
-    {
-      id: 'bamboo-shoots', name: 'Fresh / Vacuum Bamboo Shoots (冬笋 / 春笋)', group: 'veg', subType: 'Stalk Veg', color: 'white-tan',
-      storage: 'weekly', defaultQty: '12 oz pack', rawShelfDays: 14, freezable: false, gassy: false, gi: 'low',
-      notes: 'Ultra low GI, crisp & fiber-rich, keeps 2+ weeks vacuum-packed in the fridge.',
-      prepMethods: [
-        { methodGroup: 'stovetop', label: 'Jiangnan Soy-Braised Shoots (油焖笋)', cuisine: 'Chinese', temp: 'Medium', time: '12 min', seasoning: '1 tbsp light soy sauce, ½ tsp dark soy sauce, 1 tsp Shaoxing wine, 2 scallions', steps: ['Slice shoots into ¼-inch wedges and blanch 2 min in boiling water to remove any astringency.', 'Sear in 1 tbsp oil 3 min until edges lightly brown, add sauces + ¼ cup water, and simmer 6–8 min until glazed.'], keepsDays: 5 },
-        { methodGroup: 'stovetop', label: 'Scallion-Oil Crisp Sauté', cuisine: 'Chinese', temp: 'High', time: '5 min', seasoning: '1 tbsp oil, scallions, pinch of salt & white pepper', steps: ['Blanch sliced shoots 2 min, drain, and stir-fry with scallion oil and white pepper 3 min.'], keepsDays: 4 }
+        { methodGroup: 'stovetop', label: 'Crisp Ginger-Scallion Stir-Fry', cuisine: 'Chinese', temp: 'High', time: '5 min', seasoning: '1 tbsp oil, ginger, scallions, 1 tsp soy sauce, pinch of salt', steps: ['Blanch rehydrated wood ear 1 min and drain well.', 'Stir-fry with ginger, scallions, and soy sauce 3 min (great paired with eggs or bok choy).'], keepsDays: 4 }
       ]
     },
 
@@ -2807,11 +2649,7 @@
     'broccoli':          ['vitC', 'folateA', 'potassium'],
     'brussels':          ['vitC', 'folateA', 'potassium'],
     'cabbage':           ['vitC', 'folateA'],
-    'water-spinach':     ['iron', 'folateA', 'vitC', 'calcium'],
     'a-choy':            ['folateA', 'calcium', 'potassium'],
-    'pea-shoots':        ['folateA', 'vitC', 'iron'],
-    'amaranth-greens':   ['iron', 'calcium', 'folateA', 'vitC'],
-    'tong-hao':          ['folateA', 'potassium', 'calcium'],
     'gai-lan':           ['calcium', 'vitC', 'folateA'],
     'broccoli-rabe':     ['calcium', 'vitC', 'folateA'],
 
@@ -2821,7 +2659,6 @@
     'carrots':           ['folateA', 'potassium'],
     'radicchio':         ['folateA', 'potassium'],
     'yellow-bell-peppers': ['vitC', 'folateA', 'potassium'],
-    'purple-carrots':    ['folateA', 'potassium'],
     'shiitake':          ['zinc', 'potassium', 'magnesium'],
     'bell-peppers':      ['vitC', 'folateA', 'potassium'],
     'daikon-radish':     ['vitC', 'potassium'],
@@ -2842,12 +2679,9 @@
     'frozen-mixed-veg':  ['vitC', 'folateA'],
     'cauliflower':       ['vitC', 'folateA', 'potassium'],
     'winter-melon':      ['vitC', 'potassium'],
-    'luffa':             ['vitC', 'folateA', 'potassium', 'magnesium'],
     'bitter-melon':      ['vitC', 'folateA', 'potassium', 'magnesium'],
     'chinese-eggplant':  ['potassium', 'magnesium', 'folateA'],
     'wood-ear':          ['iron', 'calcium', 'potassium'],
-    'celtuce':           ['potassium', 'folateA', 'vitC', 'iron'],
-    'bamboo-shoots':     ['potassium', 'zinc', 'magnesium'],
 
     // Fruits
     'apples':            ['potassium', 'vitC'],
@@ -2922,165 +2756,6 @@
     'balsamic-vinegar':  [],
     'san-marzano-tomatoes': ['vitC', 'potassium'],
     'capers':            []
-  };
-
-  // US Store availability & sourcing map per curated ingredient
-  // stores: reliable US store types ('grocery', 'asian', 'italian')
-  // availability: 'everyday' (year-round reliable), 'seasonal' (seasonal / store-dependent), 'hard' (hard to find in US)
-  const DEFAULT_SOURCING_MAP = {
-    // Proteins
-    'chicken-thigh':     { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
-    'chicken-breast':    { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
-    'salmon':            { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
-    'sea-bass':          { stores: ['italian', 'asian'],            availability: 'everyday' },
-    'trout':             { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'mackerel':          { stores: ['asian'],                       availability: 'seasonal' },
-    'shrimp':            { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
-    'cod':               { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
-    'tofu':              { stores: ['grocery', 'asian'],            availability: 'everyday' },
-    'eggs':              { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
-    'cottage-cheese':    { stores: ['grocery'],                     availability: 'everyday' },
-    'ricotta':           { stores: ['italian', 'grocery'],          availability: 'everyday' },
-    'halloumi':          { stores: ['italian', 'grocery'],          availability: 'seasonal' },
-    'ground-turkey':     { stores: ['grocery'],                     availability: 'everyday' },
-    'pork-tenderloin':   { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
-    'ground-beef':       { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
-    'tempeh':            { stores: ['grocery'],                     availability: 'everyday' },
-    'steak':             { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
-    'chicken-meatballs': { stores: ['grocery'],                     availability: 'everyday' },
-    'canned-tuna':       { stores: ['grocery', 'italian'],          availability: 'everyday' },
-
-    // Leafy & Greens
-    'romaine-hearts':    { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
-    'choy-sum':          { stores: ['asian'],                       availability: 'everyday' },
-    'kale':              { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'swiss-chard':       { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'collard-greens':    { stores: ['grocery'],                     availability: 'everyday' },
-    'bok-choy':          { stores: ['grocery', 'asian'],            availability: 'everyday' },
-    'butter-lettuce':    { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'endive':            { stores: ['italian'],                     availability: 'everyday' },
-    'arugula':           { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'spinach':           { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
-    'mixed-greens':      { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'frozen-spinach':    { stores: ['grocery'],                     availability: 'everyday' },
-    'broccoli':          { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
-    'brussels':          { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'cabbage':           { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
-    'water-spinach':     { stores: ['asian'],                       availability: 'hard' },
-    'a-choy':            { stores: ['asian'],                       availability: 'everyday' },
-    'pea-shoots':        { stores: ['asian'],                       availability: 'seasonal' },
-    'amaranth-greens':   { stores: ['asian'],                       availability: 'seasonal' },
-    'tong-hao':          { stores: ['asian'],                       availability: 'seasonal' },
-    'gai-lan':           { stores: ['asian'],                       availability: 'everyday' },
-    'broccoli-rabe':     { stores: ['italian'],                     availability: 'everyday' },
-
-    // Colorful Vegetables
-    'fresh-green-beans':   { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
-    'fennel':              { stores: ['italian', 'grocery'],          availability: 'everyday' },
-    'carrots':             { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
-    'radicchio':           { stores: ['italian'],                     availability: 'everyday' },
-    'yellow-bell-peppers': { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'purple-carrots':      { stores: ['grocery', 'italian'],          availability: 'seasonal' },
-    'shiitake':            { stores: ['asian', 'grocery'],            availability: 'everyday' },
-    'bell-peppers':        { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
-    'daikon-radish':       { stores: ['asian'],                       availability: 'everyday' },
-    'radishes':            { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'lotus-root':          { stores: ['asian'],                       availability: 'seasonal' },
-    'celery':              { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
-    'snap-peas':           { stores: ['grocery', 'asian'],            availability: 'everyday' },
-    'okra':                { stores: ['grocery', 'asian'],            availability: 'seasonal' },
-    'beets':               { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'cherry-tomatoes':     { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'zucchini':            { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
-    'eggplant':            { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'yellow-squash':       { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'mushrooms':           { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
-    'cucumber':            { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
-    'asparagus':           { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'frozen-green-beans':  { stores: ['grocery'],                     availability: 'everyday' },
-    'frozen-mixed-veg':    { stores: ['grocery'],                     availability: 'everyday' },
-    'cauliflower':         { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'winter-melon':        { stores: ['asian'],                       availability: 'everyday' },
-    'luffa':               { stores: ['asian'],                       availability: 'seasonal' },
-    'bitter-melon':        { stores: ['asian'],                       availability: 'everyday' },
-    'chinese-eggplant':    { stores: ['asian'],                       availability: 'everyday' },
-    'wood-ear':            { stores: ['asian'],                       availability: 'everyday' },
-    'celtuce':             { stores: ['asian'],                       availability: 'hard' },
-    'bamboo-shoots':       { stores: ['asian'],                       availability: 'hard' },
-
-    // Fruits
-    'apples':            { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
-    'pears':             { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
-    'grapefruit':        { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'oranges':           { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
-    'mandarins':         { stores: ['grocery', 'asian', 'italian'], availability: 'everyday' },
-    'blueberries':       { stores: ['grocery'],                     availability: 'everyday' },
-    'raspberries':       { stores: ['grocery'],                     availability: 'everyday' },
-    'plums':             { stores: ['grocery', 'italian', 'asian'], availability: 'seasonal' },
-    'kiwi':              { stores: ['grocery', 'asian'],            availability: 'seasonal' },
-    'grapes':            { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'strawberries':      { stores: ['grocery'],                     availability: 'everyday' },
-    'bananas':           { stores: ['grocery', 'asian'],            availability: 'everyday' },
-    'frozen-berries':    { stores: ['grocery'],                     availability: 'everyday' },
-    'frozen-mango':      { stores: ['grocery', 'asian'],            availability: 'everyday' },
-
-    // Grains & Starches / Carbs
-    'multi-grain':           { stores: ['asian'],                       availability: 'everyday' },
-    'butternut-squash':      { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'acorn-squash':          { stores: ['grocery', 'italian'],          availability: 'seasonal' },
-    'spaghetti-squash':      { stores: ['grocery'],                     availability: 'everyday' },
-    'japanese-sweet-potato': { stores: ['asian', 'grocery'],            availability: 'everyday' },
-    'sweet-potato':          { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'taro':                  { stores: ['asian'],                       availability: 'everyday' },
-    'chinese-yam':           { stores: ['asian'],                       availability: 'everyday' },
-    'kabocha-pumpkin':       { stores: ['asian'],                       availability: 'everyday' },
-    'baby-potatoes':         { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'yukon-potatoes':        { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'soba-noodles':          { stores: ['asian'],                       availability: 'everyday' },
-    'pearl-barley':          { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
-    'farro':                 { stores: ['italian', 'grocery'],          availability: 'everyday' },
-    'black-rice':            { stores: ['asian', 'grocery'],            availability: 'everyday' },
-    'quinoa':                { stores: ['grocery'],                     availability: 'everyday' },
-    'rolled-oats':           { stores: ['grocery'],                     availability: 'everyday' },
-    'brown-rice':            { stores: ['grocery', 'asian'],            availability: 'everyday' },
-    'jasmine-rice':          { stores: ['grocery', 'asian'],            availability: 'everyday' },
-    'frozen-corn':           { stores: ['grocery'],                     availability: 'everyday' },
-    'black-beans':           { stores: ['grocery'],                     availability: 'everyday' },
-    'red-lentils':           { stores: ['grocery', 'italian'],          availability: 'everyday' },
-
-    // Healthy Fats & Dairy
-    'avocado':           { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'greek-yogurt':      { stores: ['grocery'],                     availability: 'everyday' },
-    'olives':            { stores: ['italian', 'grocery'],          availability: 'everyday' },
-    'parmigiano':        { stores: ['italian', 'grocery'],          availability: 'everyday' },
-    'olive-oil':         { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'walnuts':           { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'pumpkin-seeds':     { stores: ['grocery'],                     availability: 'everyday' },
-    'chia-seeds':        { stores: ['grocery'],                     availability: 'everyday' },
-    'tahini':            { stores: ['grocery', 'italian'],          availability: 'everyday' },
-
-    // Seasonings
-    'garlic':                { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
-    'lemons':                { stores: ['grocery', 'italian', 'asian'], availability: 'everyday' },
-    'soy-sauce':             { stores: ['grocery', 'asian'],            availability: 'everyday' },
-    'miso':                  { stores: ['asian'],                       availability: 'everyday' },
-    'paprika':               { stores: ['grocery', 'italian'],          availability: 'everyday' },
-    'sesame-oil':            { stores: ['grocery', 'asian'],            availability: 'everyday' },
-    'oyster-sauce':          { stores: ['asian'],                       availability: 'everyday' },
-    'dark-soy-sauce':        { stores: ['asian'],                       availability: 'everyday' },
-    'shaoxing-wine':         { stores: ['asian'],                       availability: 'everyday' },
-    'chinkiang-vinegar':     { stores: ['asian'],                       availability: 'everyday' },
-    'fresh-ginger':          { stores: ['grocery', 'asian'],            availability: 'everyday' },
-    'scallions':             { stores: ['grocery', 'asian'],            availability: 'everyday' },
-    'white-pepper':          { stores: ['grocery', 'asian'],            availability: 'everyday' },
-    'five-spice':            { stores: ['asian'],                       availability: 'everyday' },
-    'chili-crisp':           { stores: ['asian'],                       availability: 'everyday' },
-    'doubanjiang':           { stores: ['asian'],                       availability: 'everyday' },
-    'fermented-black-beans': { stores: ['asian'],                       availability: 'everyday' },
-    'sichuan-peppercorn':    { stores: ['asian'],                       availability: 'everyday' },
-    'balsamic-vinegar':      { stores: ['italian', 'grocery'],          availability: 'everyday' },
-    'san-marzano-tomatoes':  { stores: ['italian', 'grocery'],          availability: 'everyday' },
-    'capers':                { stores: ['italian', 'grocery'],          availability: 'everyday' }
   };
 
   // Multi-cuisine cooking ways + verified recipe sources added onto core ingredients
@@ -3205,9 +2880,6 @@
 
   DEFAULT_INGREDIENTS.forEach(ing => {
     ing.nutrients = Array.isArray(ing.nutrients) ? ing.nutrients : (DEFAULT_NUTRIENTS_MAP[ing.id] || []);
-    const src = DEFAULT_SOURCING_MAP[ing.id] || { stores: ['grocery'], availability: 'everyday' };
-    ing.stores = Array.isArray(ing.stores) && ing.stores.length ? ing.stores : [...src.stores];
-    ing.availability = ing.availability || src.availability;
     const extras = EXTRA_CUISINE_METHODS[ing.id] || [];
     if (extras.length && ing.group !== 'seasoning') {
       const seen = new Set((ing.prepMethods || []).map(m => m.label));
@@ -3255,13 +2927,7 @@
         avoidGassy: true,
         complementCarbs: true,
         prioritizeLongLasting: true,
-        preferLowGI: true,
-        avoidHardToFind: true,
-        stores: {
-          grocery: true,
-          asian: true,
-          italian: true
-        }
+        preferLowGI: true
       },
       pantry: [
         // Weekly Fresh (long-lasting fresh items on hand)
@@ -3287,7 +2953,6 @@
       ],
       lastWeekIds: ['chicken-breast', 'cod', 'bok-choy', 'zucchini', 'apples', 'strawberries', 'yukon-potatoes'],
       cart: [],
-      cartGroupBy: 'group', // 'group' | 'store'
       genSeed: 1,
       includeLongTermInBalance: true,
       showTargetEditor: false,
@@ -3297,7 +2962,6 @@
       pantrySearch: '',
       dbFilterGroup: 'all',
       dbFilterStorage: 'all',
-      dbFilterStore: 'all',
       dbFilterTrait: 'all',
       dbSearch: ''
     };
@@ -3360,16 +3024,8 @@
       if (!Array.isArray(ing.nutrients)) {
         ing.nutrients = def ? [...(def.nutrients || [])] : [];
       }
-      if (!Array.isArray(ing.stores) || !ing.stores.length) {
-        const src = DEFAULT_SOURCING_MAP[ing.id];
-        ing.stores = def && Array.isArray(def.stores) ? [...def.stores] : (src ? [...src.stores] : ['grocery']);
-      }
-      if (!ing.availability) {
-        const src = DEFAULT_SOURCING_MAP[ing.id];
-        ing.availability = def && def.availability ? def.availability : (src ? src.availability : 'everyday');
-      }
-      // Merge newly added multi-cuisine prep methods & cuisine labels on v5 -> v6 and v7 -> v8 upgrades
-      if (def && prevVersion < 8 && ing.group !== 'seasoning') {
+      // Merge newly added multi-cuisine prep methods & cuisine labels on upgrades
+      if (def && prevVersion < 9 && ing.group !== 'seasoning') {
         const existingLabels = new Set((ing.prepMethods || []).map(m => m.label));
         (def.prepMethods || []).forEach(dm => {
           if (!existingLabels.has(dm.label)) {
@@ -3389,36 +3045,30 @@
       }
     });
 
-    const prevStores = (parsed.prefs && parsed.prefs.stores) || {};
     parsed.prefs = {
       avoidGassy: true,
       complementCarbs: true,
       prioritizeLongLasting: true,
       preferLowGI: true,
-      avoidHardToFind: true,
-      ...(parsed.prefs || {}),
-      stores: {
-        grocery: true,
-        asian: true,
-        italian: true,
-        ...prevStores
-      }
+      ...(parsed.prefs || {})
     };
-    if (!parsed.dbFilterTrait) parsed.dbFilterTrait = 'all';
-    if (!parsed.dbFilterStore) parsed.dbFilterStore = 'all';
-    if (!parsed.cartGroupBy) parsed.cartGroupBy = 'group';
+    delete parsed.prefs.avoidHardToFind;
+    delete parsed.prefs.stores;
+    delete parsed.dbFilterStore;
+    delete parsed.cartGroupBy;
+    if (!parsed.dbFilterTrait || parsed.dbFilterTrait.startsWith('avail_')) parsed.dbFilterTrait = 'all';
     if (typeof parsed.pantryFilterLowGi !== 'boolean') parsed.pantryFilterLowGi = false;
     if (parsed.activeTab === 'prep') parsed.activeTab = 'pantry';
     (parsed.pantry || []).forEach(p => {
       if (p.status === 'low') p.status = 'in_stock';
     });
 
-    // Upgrade v1..v7 -> v8
+    // Upgrade v1..v8 -> v9
     if (prevVersion < SCHEMA_VERSION) {
       parsed.schemaVersion = SCHEMA_VERSION;
       const gassyIds = new Set(parsed.ingredients.filter(i => i.gassy).map(i => i.id));
       const backupIds = new Set(parsed.ingredients.filter(i => i.backup).map(i => i.id));
-      const hardIds = new Set(parsed.ingredients.filter(i => i.availability === 'hard').map(i => i.id));
+      const retiredSet = new Set(RETIRED_OBSCURE_US_IDS);
       if (prevVersion < 2 && parsed.prefs.avoidGassy) {
         parsed.pantry = (parsed.pantry || []).filter(p => p.ingredientId !== 'black-beans');
         if (!parsed.pantry.some(p => p.ingredientId === 'multi-grain')) {
@@ -3432,17 +3082,23 @@
           });
         }
       }
+      if (prevVersion < 9) {
+        // Retire hard-to-find / obscure US default items unless user currently keeps them in Pantry or locked in Cart
+        const keepIds = new Set([
+          ...(parsed.pantry || []).map(p => p.ingredientId),
+          ...(parsed.cart || []).filter(c => c.locked).map(c => c.ingredientId)
+        ]);
+        parsed.ingredients = parsed.ingredients.filter(i => !retiredSet.has(i.id) || keepIds.has(i.id));
+        const hadRetiredInCart = (parsed.cart || []).some(c => !c.locked && retiredSet.has(c.ingredientId));
+        if (hadRetiredInCart) {
+          parsed.cart = (parsed.cart || []).filter(c => c.locked || !retiredSet.has(c.ingredientId));
+          parsed.cart = generateWeeklyCart(parsed, false);
+        }
+      }
       if (prevVersion < 3) {
         // Remove unlocked gassy or backup-frozen items from cart so weekly cart stays fresh-first
         parsed.cart = (parsed.cart || []).filter(c => c.locked || (!gassyIds.has(c.ingredientId) && !backupIds.has(c.ingredientId)));
         parsed.cart = generateWeeklyCart(parsed, false);
-      } else if (prevVersion < 8 && parsed.prefs.avoidHardToFind) {
-        // Replace any unlocked hard-to-find US items in cart with easy US picks
-        const hadHard = (parsed.cart || []).some(c => !c.locked && hardIds.has(c.ingredientId));
-        if (hadHard) {
-          parsed.cart = (parsed.cart || []).filter(c => c.locked || !hardIds.has(c.ingredientId));
-          parsed.cart = generateWeeklyCart(parsed, false);
-        }
       }
     }
     return parsed;
@@ -4067,59 +3723,13 @@
   }
 
   function getPrefs(st = state) {
-    const rawStores = (st.prefs && st.prefs.stores) || {};
     return {
       avoidGassy: true,
       complementCarbs: true,
       prioritizeLongLasting: true,
       preferLowGI: true,
-      avoidHardToFind: true,
-      ...(st.prefs || {}),
-      stores: {
-        grocery: true,
-        asian: true,
-        italian: true,
-        ...rawStores
-      }
+      ...(st.prefs || {})
     };
-  }
-
-  function getIngStores(ing) {
-    if (!ing) return ['grocery'];
-    return Array.isArray(ing.stores) && ing.stores.length ? ing.stores : ['grocery'];
-  }
-
-  function isAvailableAtEnabledStores(ing, prefs = getPrefs()) {
-    const stores = getIngStores(ing);
-    const enabled = prefs.stores || { grocery: true, asian: true, italian: true };
-    return stores.some(s => !!enabled[s]);
-  }
-
-  function getPrimaryStore(ing, prefs = getPrefs()) {
-    const stores = getIngStores(ing);
-    const enabled = prefs.stores || { grocery: true, asian: true, italian: true };
-    if (stores.includes('grocery') && enabled.grocery) return 'grocery';
-    const enabledMatch = stores.find(s => enabled[s]);
-    return enabledMatch || stores[0] || 'grocery';
-  }
-
-  function renderStoreBadges(ing, showGrocery = false) {
-    if (!ing) return '';
-    const stores = getIngStores(ing);
-    if (!showGrocery && stores.includes('grocery')) return '';
-    return stores.map(sid => {
-      const s = STORE_MAP[sid];
-      if (!s) return '';
-      return `<span class="badge ${s.badge}" title="${escapeHtml(s.desc)}">${escapeHtml(showGrocery ? s.label : s.short)}</span>`;
-    }).join('');
-  }
-
-  function renderAvailabilityBadge(ing, showEasy = false) {
-    if (!ing) return '';
-    const av = ing.availability || 'everyday';
-    const meta = AVAILABILITY_MAP[av] || AVAILABILITY_MAP.everyday;
-    if (av === 'everyday' && !showEasy) return '';
-    return `<span class="badge ${meta.badge}" title="${escapeHtml(meta.desc)}">${escapeHtml(showEasy ? meta.label : meta.short)}</span>`;
   }
 
   function renderGiBadge(ing, compact = false) {
@@ -4222,19 +3832,9 @@
         let candidates = st.ingredients.filter(ing =>
           ing.group === g.id &&
           !usedIds.has(ing.id) &&
-          (!prefs.avoidGassy || !ing.gassy) &&
-          (!prefs.avoidHardToFind || (ing.availability || 'everyday') !== 'hard')
+          (!prefs.avoidGassy || !ing.gassy)
         );
         if (!candidates.length) break;
-
-        // Filter to stores the user has enabled for this week
-        const storeMatched = candidates.filter(ing => isAvailableAtEnabledStores(ing, prefs));
-        if (storeMatched.length) {
-          candidates = storeMatched;
-        } else {
-          // If no items in this group exist at the currently enabled stores, skip rather than suggesting unavailable items
-          break;
-        }
 
         // Fresh-first: exclude frozen/canned backup items from regular weekly auto-picks
         // (unless no fresh options remain).
@@ -4332,16 +3932,6 @@
             } else if (cand.rawShelfDays <= 5) {
               score -= 14;
             }
-          }
-
-          // 4b. US availability weighting (hard items already excluded when avoidHardToFind is ON)
-          const avail = cand.availability || 'everyday';
-          if (avail === 'everyday') {
-            score += 4;
-          } else if (avail === 'seasonal') {
-            score -= 4;
-          } else if (avail === 'hard') {
-            score -= 18;
           }
 
           // 5. Week-to-week rotation & avoid duplicating stocked pantry items
@@ -4511,18 +4101,6 @@
       return ing && (ing.gi || 'low') === 'low';
     }).length;
 
-    // Store stops breakdown for current weekly basket
-    const prefs = getPrefs(state);
-    const storeCounts = { grocery: 0, asian: 0, italian: 0 };
-    state.cart.forEach(c => {
-      const ing = c.ingredientId ? getIng(c.ingredientId) : null;
-      const stId = ing ? getPrimaryStore(ing, prefs) : 'grocery';
-      if (storeCounts[stId] !== undefined) storeCounts[stId]++;
-    });
-    const storeStops = STORES
-      .map(s => ({ ...s, count: storeCounts[s.id] || 0 }))
-      .filter(s => s.count > 0);
-
     // Variety Score (0-100): distinct count + color spectrum + protein & carb diversity + rotation
     const distinctComponent = Math.min(1, distinctIds.size / 13) * 30;
     const colorComponent = Math.min(1, colorsHit / 4) * 28;
@@ -4548,7 +4126,6 @@
       freshPicks,
       longLastingCartCount,
       lowGiCartCount,
-      storeStops,
       cartTotal: cartWithIds.length
     };
   }
@@ -4587,29 +4164,14 @@
     const lastWeekSet = new Set(state.lastWeekIds || []);
     const checkedCount = state.cart.filter(c => c.checked).length;
 
-    // Group cart items either by Food Group or by Store Trip
-    const cartGroupBy = state.cartGroupBy || 'group';
-    const groupedCart = cartGroupBy === 'store'
-      ? STORES.map(s => ({
-          id: s.id,
-          label: s.label,
-          short: s.short,
-          badge: s.badge,
-          items: state.cart.filter(c => {
-            const ing = c.ingredientId ? getIng(c.ingredientId) : null;
-            return (ing ? getPrimaryStore(ing, prefs) : 'grocery') === s.id;
-          })
-        })).filter(bucket => bucket.items.length > 0)
-      : FOOD_GROUPS.map(g => ({
-          id: g.id,
-          label: g.label,
-          short: g.short,
-          badge: '',
-          items: state.cart.filter(c => {
-            const ing = c.ingredientId ? getIng(c.ingredientId) : null;
-            return (ing ? ing.group : c.group) === g.id;
-          })
-        })).filter(bucket => bucket.items.length > 0);
+    // Group cart items by food group order
+    const groupedCart = FOOD_GROUPS.map(g => ({
+      group: g,
+      items: state.cart.filter(c => {
+        const ing = c.ingredientId ? getIng(c.ingredientId) : null;
+        return (ing ? ing.group : c.group) === g.id;
+      })
+    })).filter(bucket => bucket.items.length > 0);
 
     return `
       <div class="page-head">
@@ -4670,30 +4232,7 @@
           ` : ''}
 
           <div class="pref-panel">
-            <div class="pref-title">My Stores (US Access)</div>
-            <div class="store-toggle-row">
-              ${STORES.map(s => {
-                const on = !!prefs.stores[s.id];
-                return `
-                  <label class="store-chip ${on ? 'on' : ''}" title="${escapeHtml(s.desc)}">
-                    <input type="checkbox" data-pref-store="${s.id}" ${on ? 'checked' : ''} />
-                    <span>${escapeHtml(s.label)}</span>
-                  </label>
-                `;
-              }).join('')}
-            </div>
-            <span class="pref-sub" style="margin-top:-2px">Uncheck a store for weeks you want fewer stops</span>
-          </div>
-
-          <div class="pref-panel">
             <div class="pref-title">Planner Preferences</div>
-            <label class="pref-row">
-              <input type="checkbox" id="prefAvoidHardToFind" ${prefs.avoidHardToFind ? 'checked' : ''} />
-              <span>
-                <strong>Avoid hard-to-find US items</strong>
-                <span class="pref-sub">Skips scarce/regional US picks &amp; favors year-round stock</span>
-              </span>
-            </label>
             <label class="pref-row">
               <input type="checkbox" id="prefAvoidGassy" ${prefs.avoidGassy ? 'checked' : ''} />
               <span>
@@ -4835,10 +4374,6 @@
               <span class="muted">Week-to-Week Rotation</span>
               <strong>${m.freshPicks}/${m.cartTotal} new vs. last week</strong>
             </div>
-            <div class="flex-between">
-              <span class="muted">Store Stops</span>
-              <strong style="text-align:right">${m.storeStops.length ? m.storeStops.map(s => `${s.short} (${s.count})`).join(', ') : 'None yet'}</strong>
-            </div>
           </div>
         </aside>
 
@@ -4851,14 +4386,10 @@
                 <span class="badge badge-neutral">${state.cart.length} items</span>
               </h2>
               <div class="muted" style="font-size:12px;margin-top:2px">
-                Lock favorites, swap any pick for variety, or switch to Store view when shopping.
+                Lock favorites, swap any pick for variety, or check off items as you shop.
               </div>
             </div>
             <div class="flex-row">
-              <div class="seg-toggle" role="group" aria-label="Group basket by">
-                <button class="seg-btn ${cartGroupBy === 'group' ? 'active' : ''}" data-cart-groupby="group">Food Group</button>
-                <button class="seg-btn ${cartGroupBy === 'store' ? 'active' : ''}" data-cart-groupby="store">By Store</button>
-              </div>
               <button class="btn btn-soft btn-sm" id="autoFillGapsBtn">+ Auto-Fill Gaps</button>
               <button class="btn btn-secondary btn-sm" id="checkAllCartBtn">
                 ${checkedCount === state.cart.length && state.cart.length > 0 ? 'Uncheck All' : 'Check All'}
@@ -4866,20 +4397,6 @@
               <button class="btn btn-ghost btn-sm" id="clearCartBtn">Clear</button>
             </div>
           </div>
-
-          ${state.cart.length > 0 && m.storeStops.length > 0 ? `
-            <div class="trip-stops-bar">
-              <div class="flex-row" style="gap:6px">
-                <span class="muted" style="font-weight:600">Trip Stops:</span>
-                ${m.storeStops.map(s => `
-                  <span class="badge ${s.badge}" title="${escapeHtml(s.desc)}">${escapeHtml(s.label)} · ${s.count}</span>
-                `).join('')}
-              </div>
-              ${cartGroupBy === 'group' && m.storeStops.length > 1 ? `
-                <button class="btn btn-ghost btn-xs" data-cart-groupby="store">View by Store →</button>
-              ` : ''}
-            </div>
-          ` : ''}
 
           ${state.cart.length === 0 ? `
             <div class="empty-state">
@@ -4891,7 +4408,7 @@
             <div>
               ${groupedCart.map(bucket => `
                 <div class="cart-group-head">
-                  <span>${escapeHtml(bucket.label)}</span>
+                  <span>${bucket.group.label}</span>
                   <span>${bucket.items.length} ${bucket.items.length === 1 ? 'item' : 'items'}</span>
                 </div>
                 ${bucket.items.map(item => {
@@ -4899,7 +4416,6 @@
                   const name = ing ? ing.name : item.customName;
                   const isRepeat = ing && lastWeekSet.has(ing.id);
                   const primaryPrep = needsPrep(ing) ? ing.prepMethods[0] : null;
-                  const swapLabel = ing ? (GROUP_MAP[ing.group]?.short || ing.group) : bucket.short;
                   return `
                     <div class="cart-row ${item.checked ? 'checked' : ''}">
                       <button class="check-box ${item.checked ? 'checked' : ''}" data-cart-check="${item.id}" aria-label="Check off ${escapeHtml(name)}">✓</button>
@@ -4908,8 +4424,6 @@
                           ${ing ? `<span class="color-dot c-${ing.color}"></span>` : ''}
                           <span class="cart-name">${escapeHtml(name)}</span>
                           ${item.locked ? `<span class="badge badge-neutral">Locked</span>` : ''}
-                          ${ing && cartGroupBy !== 'store' ? renderStoreBadges(ing, false) : ''}
-                          ${ing ? renderAvailabilityBadge(ing, false) : ''}
                           ${ing ? renderGiBadge(ing, true) : ''}
                           ${ing && ing.backup ? `<span class="badge badge-backup">Backup</span>` : ''}
                           ${ing && ing.freezable ? `<span class="badge badge-freeze" title="Freezes well at home">❄️ Freezable</span>` : ''}
@@ -4919,14 +4433,14 @@
                           ${ing && ing.gassy ? `<span class="badge badge-gassy">Gassy</span>` : ''}
                         </div>
                         <div class="cart-meta">
-                          ${ing ? `<span>${escapeHtml(cartGroupBy === 'store' ? `${GROUP_MAP[ing.group]?.short || ing.group} · ${ing.subType}` : ing.subType)}</span>` : '<span>Custom item</span>'}
+                          ${ing ? `<span>${escapeHtml(ing.subType)}</span>` : '<span>Custom item</span>'}
                           ${item.reason ? `<span>· ${escapeHtml(item.reason)}</span>` : ''}
                           ${primaryPrep ? `<span>· Prep: ${escapeHtml(primaryPrep.label)} (${escapeHtml(primaryPrep.time)})</span>` : ''}
                         </div>
                       </div>
                       <input class="qty-input" type="text" value="${escapeHtml(item.qty)}" data-cart-qty="${item.id}" aria-label="Quantity for ${escapeHtml(name)}" />
                       <div class="cart-actions">
-                        ${ing ? `<button class="btn btn-ghost btn-xs" data-cart-swap="${item.id}" title="Swap for another ${escapeHtml(swapLabel)}">⇄ Swap</button>` : ''}
+                        ${ing ? `<button class="btn btn-ghost btn-xs" data-cart-swap="${item.id}" title="Swap for another ${escapeHtml(bucket.group.short)}">⇄ Swap</button>` : ''}
                         <button class="icon-btn ${item.locked ? 'active' : ''}" data-cart-lock="${item.id}" title="${item.locked ? 'Unlock item' : 'Lock item during regeneration'}">
                           ${item.locked ? '🔒' : '🔓'}
                         </button>
@@ -5024,38 +4538,6 @@
       render();
       showToast(msg, true);
     };
-
-    document.querySelectorAll('[data-pref-store]').forEach(chk => {
-      chk.addEventListener('change', (e) => {
-        const sid = chk.dataset.prefStore;
-        const cur = getPrefs();
-        const nextStores = { ...cur.stores, [sid]: e.target.checked };
-        if (!Object.values(nextStores).some(Boolean)) {
-          e.target.checked = true;
-          showToast('Keep at least one store enabled for weekly planning.');
-          return;
-        }
-        undoSnapshot = cloneStateForUndo();
-        state.prefs = { ...cur, stores: nextStores };
-        state.cart = generateWeeklyCart(state, false);
-        saveState();
-        render();
-        const label = STORE_MAP[sid]?.label || sid;
-        showToast(e.target.checked ? `Included ${label} picks in weekly planner.` : `Skipped ${label}-only items for this week.`, true);
-      });
-    });
-
-    document.getElementById('prefAvoidHardToFind')?.addEventListener('change', (e) => {
-      applyPrefChange('avoidHardToFind', e.target.checked, e.target.checked ? 'Skipping hard-to-find US items in unlocked picks.' : 'Hard-to-find US items allowed in planner.');
-    });
-
-    document.querySelectorAll('[data-cart-groupby]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.cartGroupBy = btn.dataset.cartGroupby;
-        saveState({ uiOnly: true });
-        render();
-      });
-    });
 
     document.getElementById('prefAvoidGassy')?.addEventListener('change', (e) => {
       applyPrefChange('avoidGassy', e.target.checked, e.target.checked ? 'Avoiding gassy foods in unlocked picks.' : 'Gassy foods allowed in planner.');
@@ -5247,28 +4729,8 @@
     const lastWeekSet = new Set(state.lastWeekIds || []);
     const allGroupOptions = state.ingredients.filter(i => i.group === currentIng.group && i.id !== currentIng.id && !inCartIds.has(i.id));
     const hiddenGassyCount = prefs.avoidGassy ? allGroupOptions.filter(i => i.gassy).length : 0;
-    const hiddenHardCount = prefs.avoidHardToFind ? allGroupOptions.filter(i => (!prefs.avoidGassy || !i.gassy) && (i.availability || 'everyday') === 'hard').length : 0;
-    const hiddenStoreCount = allGroupOptions.filter(i =>
-      (!prefs.avoidGassy || !i.gassy) &&
-      (!prefs.avoidHardToFind || (i.availability || 'everyday') !== 'hard') &&
-      !isAvailableAtEnabledStores(i, prefs)
-    ).length;
-    const hiddenParts = [];
-    if (hiddenGassyCount) hiddenParts.push(`${hiddenGassyCount} gassy`);
-    if (hiddenHardCount) hiddenParts.push(`${hiddenHardCount} hard-to-find US`);
-    if (hiddenStoreCount) hiddenParts.push(`${hiddenStoreCount} at other stores`);
-
-    const availRank = x => {
-      const av = x.availability || 'everyday';
-      return av === 'everyday' ? 0 : (av === 'seasonal' ? 1 : 2);
-    };
-
     const candidates = allGroupOptions
-      .filter(i =>
-        (!prefs.avoidGassy || !i.gassy) &&
-        (!prefs.avoidHardToFind || (i.availability || 'everyday') !== 'hard') &&
-        isAvailableAtEnabledStores(i, prefs)
-      )
+      .filter(i => !prefs.avoidGassy || !i.gassy)
       .sort((a, b) => {
         // Fresh weekly options before frozen/canned backups
         const aBackup = a.backup ? 1 : 0;
@@ -5277,8 +4739,6 @@
         const aPantry = getPantryEntry(a.id) ? 1 : 0;
         const bPantry = getPantryEntry(b.id) ? 1 : 0;
         if (aPantry !== bPantry) return aPantry - bPantry;
-        // Easy year-round US items before seasonal/hard
-        if (availRank(a) !== availRank(b)) return availRank(a) - availRank(b);
         if (prefs.preferLowGI) {
           const giRank = x => x.gi === 'low' ? 0 : (x.gi === 'medium' ? 1 : 2);
           if (giRank(a) !== giRank(b)) return giRank(a) - giRank(b);
@@ -5300,7 +4760,7 @@
           <h3 style="margin:0;font-size:16px">Swap ${escapeHtml(currentIng.name)}</h3>
           <div class="muted" style="font-size:12px">
             Pick another ${escapeHtml(GROUP_MAP[currentIng.group]?.label || '')} option
-            ${hiddenParts.length ? ` · ${hiddenParts.join(', ')} hidden` : ''}
+            ${hiddenGassyCount ? ` · ${hiddenGassyCount} gassy item${hiddenGassyCount > 1 ? 's' : ''} hidden` : ''}
           </div>
         </div>
         <button class="icon-btn" id="closeModalBtn">✕</button>
@@ -5317,8 +4777,6 @@
                 <div class="flex-row" style="gap:7px">
                   <span class="color-dot c-${c.color}"></span>
                   <strong>${escapeHtml(c.name)}</strong>
-                  ${renderStoreBadges(c, false)}
-                  ${renderAvailabilityBadge(c, false)}
                   ${renderGiBadge(c, true)}
                   ${fillsNuts.length ? `<span class="badge badge-green">+ ${escapeHtml(fillsNuts.slice(0, 2).join(', '))}</span>` : ''}
                   ${c.backup ? `<span class="badge badge-backup">Backup</span>` : ''}
@@ -5862,16 +5320,12 @@
     const filtered = state.ingredients.filter(ing => {
       if (state.dbFilterGroup !== 'all' && ing.group !== state.dbFilterGroup) return false;
       if (state.dbFilterStorage !== 'all' && ing.storage !== state.dbFilterStorage) return false;
-      if (state.dbFilterStore && state.dbFilterStore !== 'all' && !getIngStores(ing).includes(state.dbFilterStore)) return false;
       if (state.dbFilterTrait === 'freezable' && !ing.freezable) return false;
       if (state.dbFilterTrait === 'long_lasting' && ing.rawShelfDays < 14 && !ing.freezable) return false;
       if (state.dbFilterTrait === 'low_gi' && (ing.gi || 'low') !== 'low') return false;
       if (state.dbFilterTrait === 'backup' && !ing.backup) return false;
       if (state.dbFilterTrait === 'gentle' && ing.gassy) return false;
       if (state.dbFilterTrait === 'gassy' && !ing.gassy) return false;
-      if (state.dbFilterTrait === 'avail_everyday' && (ing.availability || 'everyday') !== 'everyday') return false;
-      if (state.dbFilterTrait === 'avail_seasonal' && (ing.availability || 'everyday') !== 'seasonal') return false;
-      if (state.dbFilterTrait === 'avail_hard' && (ing.availability || 'everyday') !== 'hard') return false;
       if (state.dbSearch) {
         const q = state.dbSearch.toLowerCase();
         if (!ing.name.toLowerCase().includes(q) && !ing.subType.toLowerCase().includes(q)) return false;
@@ -5905,15 +5359,8 @@
           }).join('')}
         </div>
         <div class="flex-row">
-          <select class="select select-sm" id="dbStoreFilter">
-            <option value="all" ${(state.dbFilterStore || 'all') === 'all' ? 'selected' : ''}>All Stores</option>
-            ${STORES.map(s => `<option value="${s.id}" ${state.dbFilterStore === s.id ? 'selected' : ''}>${escapeHtml(s.label)}</option>`).join('')}
-          </select>
           <select class="select select-sm" id="dbTraitFilter">
             <option value="all" ${(state.dbFilterTrait || 'all') === 'all' ? 'selected' : ''}>All Traits</option>
-            <option value="avail_everyday" ${state.dbFilterTrait === 'avail_everyday' ? 'selected' : ''}>Easy in US (Year-Round)</option>
-            <option value="avail_seasonal" ${state.dbFilterTrait === 'avail_seasonal' ? 'selected' : ''}>Seasonal in US</option>
-            <option value="avail_hard" ${state.dbFilterTrait === 'avail_hard' ? 'selected' : ''}>Hard to Find in US</option>
             <option value="low_gi" ${state.dbFilterTrait === 'low_gi' ? 'selected' : ''}>Low GI (Lunch-Friendly)</option>
             <option value="gentle" ${state.dbFilterTrait === 'gentle' ? 'selected' : ''}>Gentle (Non-Gassy)</option>
             <option value="freezable" ${state.dbFilterTrait === 'freezable' ? 'selected' : ''}>❄️ Freezer-Friendly</option>
@@ -5958,8 +5405,6 @@
                       <div>
                         <div class="flex-row" style="gap:6px">
                           <strong>${escapeHtml(ing.name)}</strong>
-                          ${renderStoreBadges(ing, false)}
-                          ${renderAvailabilityBadge(ing, false)}
                           ${renderGiBadge(ing, true)}
                           ${ing.backup ? `<span class="badge badge-backup">Backup</span>` : ''}
                           ${ing.gassy ? `<span class="badge badge-gassy">Gassy</span>` : ''}
@@ -6014,12 +5459,6 @@
         saveState({ uiOnly: true });
         render();
       });
-    });
-
-    document.getElementById('dbStoreFilter')?.addEventListener('change', (e) => {
-      state.dbFilterStore = e.target.value;
-      saveState({ uiOnly: true });
-      render();
     });
 
     document.getElementById('dbTraitFilter')?.addEventListener('change', (e) => {
@@ -6122,8 +5561,6 @@
           gassy: false,
           gi: 'low',
           backup: false,
-          stores: ['grocery'],
-          availability: 'everyday',
           nutrients: [],
           notes: '',
           prepMethods: [
@@ -6206,12 +5643,6 @@
           ${ing.freezable ? `<span class="badge badge-freeze">❄️ Freezable</span>` : ''}
           ${ing.backup ? `<span class="badge badge-backup">Backup Reserve</span>` : ''}
           ${ing.gassy ? `<span class="badge badge-gassy">Gassy</span>` : ''}
-        </div>
-
-        <div class="flex-row" style="gap:5px">
-          <span class="muted" style="font-size:11.5px;font-weight:600;margin-right:2px">Where to Buy (US):</span>
-          ${renderStoreBadges(ing, true)}
-          ${renderAvailabilityBadge(ing, true)}
         </div>
 
         ${(ing.nutrients && ing.nutrients.length) ? `
@@ -6415,26 +5846,6 @@
               <option value="high" ${ing.gi === 'high' ? 'selected' : ''}>High GI</option>
             </select>
           </div>
-          <div class="form-field">
-            <label class="form-label">US Availability</label>
-            <select class="select" id="fAvailability">
-              ${AVAILABILITY.map(a => `<option value="${a.id}" ${(ing.availability || 'everyday') === a.id ? 'selected' : ''}>${escapeHtml(a.label)}</option>`).join('')}
-            </select>
-          </div>
-          <div class="form-field full">
-            <label class="form-label">Available Stores (US)</label>
-            <div class="flex-row" style="gap:12px;padding:2px 0">
-              ${STORES.map(s => {
-                const checked = getIngStores(ing).includes(s.id);
-                return `
-                  <label class="pref-row" style="align-items:center;gap:5px">
-                    <input type="checkbox" data-f-store="${s.id}" ${checked ? 'checked' : ''} style="margin-top:0" />
-                    <span>${escapeHtml(s.label)}</span>
-                  </label>
-                `;
-              }).join('')}
-            </div>
-          </div>
           <div class="form-field full" style="flex-direction:row;gap:14px;flex-wrap:wrap;padding:4px 0">
             <label class="pref-row" style="align-items:center">
               <input type="checkbox" id="fFreezable" ${ing.freezable ? 'checked' : ''} style="margin-top:0" />
@@ -6556,9 +5967,6 @@
       editingIng.defaultQty = document.getElementById('fQty').value.trim() || '1';
       editingIng.rawShelfDays = Math.max(1, Number(document.getElementById('fShelf').value) || 7);
       editingIng.gi = document.getElementById('fGi').value || 'low';
-      editingIng.availability = document.getElementById('fAvailability').value || 'everyday';
-      const pickedStores = Array.from(drawer.querySelectorAll('[data-f-store]:checked')).map(el => el.dataset.fStore);
-      editingIng.stores = pickedStores.length ? pickedStores : ['grocery'];
       editingIng.freezable = document.getElementById('fFreezable').checked;
       editingIng.backup = document.getElementById('fBackup').checked;
       editingIng.gassy = document.getElementById('fGassy').checked;
