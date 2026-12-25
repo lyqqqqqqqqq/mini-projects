@@ -30,6 +30,10 @@
     --radius: 12px;
   }
 
+  html {
+    scrollbar-gutter: stable;
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
@@ -42,11 +46,10 @@
   }
 
   header {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr) auto auto;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
     padding: 11px 16px;
     background: rgba(11, 20, 34, 0.9);
     backdrop-filter: blur(12px);
@@ -60,6 +63,12 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .brand-text {
+    min-width: 0;
+    overflow: hidden;
   }
   .brand-logo {
     width: 34px;
@@ -81,36 +90,59 @@
     display: flex;
     align-items: center;
     gap: 7px;
+    white-space: nowrap;
+    overflow: hidden;
+    height: 22px;
+    line-height: 22px;
+  }
+  #brandTitleSub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
   }
   .brand .sub {
     font-size: 11.5px;
     color: var(--text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    height: 17px;
+    line-height: 17px;
   }
 
   .method-switcher {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(3, 134px);
     background: var(--bg-1);
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 3px;
     gap: 4px;
+    flex-shrink: 0;
   }
   .method-btn {
     border: none;
     background: transparent;
     color: var(--text-1);
-    padding: 7px 13px;
+    padding: 0 8px;
+    height: 31px;
+    line-height: 1;
     border-radius: 7px;
     cursor: pointer;
     font-size: 12.5px;
     font-weight: 600;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 7px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     transition: all 0.16s ease;
   }
   .method-btn:hover { background: rgba(255,255,255,0.05); color: var(--text-0); }
-  .method-btn .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .method-btn .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   .method-btn[data-method="snowplow"].active {
     background: rgba(45, 212, 191, 0.18);
     color: #5eead4;
@@ -130,8 +162,9 @@
   .header-params {
     display: flex;
     align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 8px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
   }
   .param-inline {
     display: flex;
@@ -140,9 +173,21 @@
     font-size: 12px;
     color: var(--text-1);
     background: var(--bg-1);
-    padding: 5px 9px;
+    padding: 0 9px;
+    height: 32px;
     border-radius: 8px;
     border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  #lblSlope {
+    display: inline-block;
+    width: 48px;
+    white-space: nowrap;
+  }
+  #lblMass {
+    display: inline-block;
+    width: 48px;
+    white-space: nowrap;
   }
   .param-inline input[type="range"] {
     width: 72px;
@@ -156,11 +201,40 @@
     min-width: 34px;
     text-align: right;
   }
+  #slopeVal { min-width: 28px; }
+  #massVal { min-width: 42px; }
   .slope-badge {
+    display: inline-block;
+    width: 44px;
+    text-align: center;
     font-size: 10.5px;
-    padding: 1px 6px;
+    padding: 1px 4px;
     border-radius: 99px;
     font-weight: 700;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1180px) {
+    header {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .method-switcher {
+      grid-column: 1 / -1;
+      justify-self: center;
+    }
+  }
+  @media (max-width: 760px) {
+    header {
+      grid-template-columns: 1fr;
+    }
+    .method-switcher {
+      width: 100%;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .header-params {
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
   }
 
   .lang-switch {
@@ -191,16 +265,19 @@
   /* Main Workspace */
   .workspace {
     display: grid;
-    grid-template-columns: minmax(290px, 330px) minmax(460px, 1fr) minmax(305px, 360px);
+    grid-template-columns: 324px minmax(460px, 1fr) 348px;
     gap: 12px;
     padding: 12px 16px 16px;
     max-width: 1740px;
     margin: 0 auto;
     align-items: start;
   }
+  .workspace > * {
+    min-width: 0;
+  }
 
   @media (max-width: 1260px) {
-    .workspace { grid-template-columns: 320px 1fr; }
+    .workspace { grid-template-columns: 320px minmax(0, 1fr); }
     .col-right {
       grid-column: 1 / -1;
       display: grid;
@@ -216,6 +293,7 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+    min-width: 0;
   }
 
   .card {
@@ -224,6 +302,7 @@
     border-radius: var(--radius);
     overflow: hidden;
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    min-width: 0;
   }
 
   .card-head {
@@ -231,9 +310,20 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 9px 13px;
+    padding: 0 13px;
+    height: 40px;
     border-bottom: 1px solid var(--border);
     background: rgba(21, 36, 59, 0.55);
+  }
+  .card-head.traj-head {
+    height: 48px;
+  }
+  .card-head-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    flex: 1;
   }
   .card-title {
     font-size: 13px;
@@ -241,11 +331,21 @@
     display: flex;
     align-items: center;
     gap: 7px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 18px;
   }
   .card-hint {
     font-size: 11px;
     color: var(--text-2);
     font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    line-height: 16px;
   }
   .badge-tag {
     font-size: 10.5px;
@@ -255,6 +355,8 @@
     background: rgba(56, 189, 248, 0.15);
     color: #7dd3fc;
     border: 1px solid rgba(56, 189, 248, 0.3);
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .badge-tag.force {
     background: rgba(251, 146, 60, 0.15);
@@ -273,19 +375,29 @@
     color: var(--text-1);
     font-size: 11.5px;
     font-weight: 600;
-    padding: 4px 9px;
+    padding: 0 9px;
+    height: 26px;
+    line-height: 1;
     border-radius: 7px;
     cursor: pointer;
     transition: all 0.15s ease;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .pill:hover { background: rgba(255, 255, 255, 0.08); color: var(--text-0); }
   .pill.active {
     background: rgba(56, 189, 248, 0.18);
     border-color: rgba(56, 189, 248, 0.55);
     color: #bae6fd;
+  }
+  #toggleGhostsBtn {
+    min-width: 104px;
+    flex-shrink: 0;
   }
 
   /* Left Trajectory Panel */
@@ -303,17 +415,47 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 6px;
     padding: 8px 11px;
     border-top: 1px solid var(--border);
     background: rgba(12, 22, 37, 0.72);
   }
+  .traj-toolbar.jump-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  #lblQuickJump {
+    height: 16px;
+    line-height: 16px;
+  }
+  #phaseJumpBtns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+  }
+  .traj-toolbar.color-toolbar {
+    height: 43px;
+  }
+  #lblColorBy {
+    width: 62px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  #trajColorBtns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+  }
   .traj-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 7px 11px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px 8px;
+    padding: 8px 11px;
     font-size: 11px;
     color: var(--text-2);
     border-top: 1px solid var(--border);
@@ -322,15 +464,21 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
+    height: 16px;
+    line-height: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
   .legend-line {
-    width: 14px; height: 3px; border-radius: 2px; display: inline-block;
+    width: 14px; height: 3px; border-radius: 2px; display: inline-block; flex-shrink: 0;
   }
 
   /* Center: Force 3D Panel */
   .view-tabs {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 5px;
     padding: 8px 12px;
     border-bottom: 1px solid var(--border);
@@ -340,11 +488,17 @@
     border: 1px solid var(--border);
     background: rgba(255,255,255,0.03);
     color: var(--text-1);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
-    padding: 5px 10px;
+    padding: 0 5px;
+    height: 29px;
+    line-height: 1;
     border-radius: 7px;
     cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
     transition: all 0.15s ease;
   }
   .view-tab:hover { background: rgba(255,255,255,0.08); color: var(--text-0); }
@@ -356,26 +510,40 @@
 
   .layer-bar {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 5px;
-    padding: 7px 12px;
+    gap: 4px;
+    padding: 0 12px;
+    height: 36px;
     border-bottom: 1px solid var(--border);
     background: rgba(10, 19, 33, 0.6);
     font-size: 11px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .layer-bar::-webkit-scrollbar { display: none; }
+  .layer-bar-label {
+    color: var(--text-2);
+    margin-right: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .layer-chip {
     border: 1px solid var(--border);
     background: transparent;
     color: var(--text-2);
-    padding: 3px 8px;
+    padding: 0 7px;
+    height: 24px;
+    line-height: 1;
     border-radius: 99px;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: all 0.15s ease;
   }
   .layer-chip .sw { width: 8px; height: 8px; border-radius: 50%; }
@@ -391,7 +559,7 @@
   }
   #sceneCanvas {
     width: 100%;
-    height: 390px;
+    height: 435px;
     display: block;
     cursor: grab;
   }
@@ -473,22 +641,31 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 8px;
+    height: 32px;
   }
-  .transport-btns { display: flex; align-items: center; gap: 5px; }
+  @media (max-width: 680px) {
+    .playback-row { flex-wrap: wrap; height: auto; }
+  }
+  .transport-btns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
   .t-btn {
     border: 1px solid var(--border-strong);
     background: var(--bg-2);
     color: var(--text-0);
-    padding: 6px 11px;
+    padding: 0 10px;
+    height: 30px;
+    line-height: 1;
     border-radius: 8px;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
+    white-space: nowrap;
+    min-width: 82px;
     transition: all 0.14s ease;
   }
   .t-btn:hover { background: var(--bg-3); }
@@ -499,10 +676,23 @@
     justify-content: center;
   }
   .t-btn.primary:hover { filter: brightness(1.1); }
+  #speedBtns {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+  .scrubber-head {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: 18px;
+  }
   .frame-readout {
-    font-size: 12px;
+    font-size: 11.5px;
+    line-height: 18px;
     color: var(--text-1);
     font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
   }
   .scrubber-wrap { display: flex; flex-direction: column; gap: 4px; }
   .phase-track {
@@ -524,15 +714,23 @@
     padding: 11px 13px;
     font-size: 12.5px;
     color: var(--text-1);
+    height: 236px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
   }
   .coach-title {
     font-size: 13px;
     font-weight: 700;
     color: var(--text-0);
     margin-bottom: 5px;
+    line-height: 1.35;
+  }
+  #coachText {
+    margin-bottom: 8px;
   }
   .coach-tip {
-    margin-top: 7px;
+    margin-top: auto;
     padding: 7px 9px;
     border-radius: 8px;
     background: rgba(56, 189, 248, 0.09);
@@ -543,7 +741,7 @@
 
   .metrics-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 7px;
     padding: 10px 12px;
   }
@@ -552,35 +750,61 @@
     border: 1px solid var(--border);
     border-radius: 9px;
     padding: 8px 10px;
+    min-width: 0;
   }
   .metric-label {
     font-size: 11px;
     color: var(--text-2);
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    height: 16px;
+    line-height: 16px;
   }
   .metric-value {
     font-size: 17px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     margin-top: 2px;
+    height: 25px;
+    line-height: 25px;
     color: var(--text-0);
+    white-space: nowrap;
   }
   .metric-sub {
     font-size: 10.5px;
     color: var(--text-2);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    height: 16px;
+    line-height: 16px;
   }
 
   .weight-section { padding: 0 12px 11px; }
+  .weight-caption {
+    text-align: center;
+    font-size: 10.5px;
+    color: var(--text-2);
+    height: 15px;
+    line-height: 15px;
+    margin-bottom: 3px;
+    white-space: nowrap;
+  }
   .weight-labels {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     font-size: 11.5px;
+    height: 18px;
     margin-bottom: 5px;
     color: var(--text-1);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .outside-tag {
     font-size: 10px;
@@ -610,9 +834,10 @@
   }
   .force-row {
     display: grid;
-    grid-template-columns: 122px 1fr 62px;
+    grid-template-columns: 132px 1fr 56px;
     align-items: center;
     gap: 8px;
+    height: 18px;
     font-size: 11.5px;
   }
   .force-name {
@@ -627,14 +852,18 @@
   .f-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   .f-bar-bg { height: 7px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden; }
   .f-bar-fill { height: 100%; border-radius: 99px; transition: width 0.06s linear; }
-  .force-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--text-0); }
+  .force-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--text-0); white-space: nowrap; }
   .newton-verify {
     margin-top: 4px;
     padding: 6px 8px;
+    height: 44px;
+    display: flex;
+    align-items: center;
     border-radius: 7px;
     background: rgba(74, 222, 128, 0.08);
     border: 1px solid rgba(74, 222, 128, 0.25);
     font-size: 11px;
+    line-height: 1.4;
     color: #bbf7d0;
     font-variant-numeric: tabular-nums;
   }
@@ -642,12 +871,12 @@
   .chart-wrap { padding: 8px 10px 10px; }
   #chartCanvas { width: 100%; height: 150px; display: block; cursor: pointer; }
   .chart-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 10px;
     font-size: 10.5px;
     color: var(--text-2);
-    margin-top: 4px;
+    margin-top: 6px;
     padding: 0 2px;
   }
 
@@ -662,10 +891,25 @@
     border-radius: var(--radius);
     padding: 11px 16px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
     font-size: 12px;
     color: var(--text-1);
+  }
+  @media (max-width: 1100px) {
+    .formula-card { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .formula-card { grid-template-columns: 1fr; }
+  }
+  .formula-item {
+    display: flex;
+    flex-direction: column;
+    height: 126px;
+    min-width: 0;
+  }
+  @media (max-width: 640px) {
+    .formula-item { height: auto; min-height: 96px; }
   }
   .formula-item strong { color: var(--text-0); display: block; margin-bottom: 2px; font-size: 12.5px; }
   .formula-code {
@@ -676,7 +920,9 @@
     padding: 2px 6px;
     border-radius: 5px;
     display: inline-block;
-    margin-top: 3px;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: auto;
   }
 </style>
 </head>
@@ -685,7 +931,7 @@
 <header>
   <div class="brand">
     <div class="brand-logo">⛷</div>
-    <div>
+    <div class="brand-text">
       <h1>SkiPhysics Lab <span id="brandTitleSub" style="font-weight:400;color:var(--text-2);font-size:13px;"></span></h1>
       <div class="sub" id="brandSub"></div>
     </div>
@@ -725,8 +971,11 @@
 <main class="workspace">
   <!-- LEFT COLUMN: TRAJECTORY MAP -->
   <section class="card">
-    <div class="card-head">
-      <div class="card-title"><span id="trajTitle"></span> <span class="card-hint" id="trajHint"></span></div>
+    <div class="card-head traj-head">
+      <div class="card-head-stack">
+        <div class="card-title"><span id="trajTitle"></span></div>
+        <span class="card-hint" id="trajHint"></span>
+      </div>
       <div class="pill-group">
         <button class="pill active" id="toggleGhostsBtn"></button>
       </div>
@@ -734,7 +983,7 @@
     <div class="traj-wrap">
       <canvas id="trajCanvas"></canvas>
     </div>
-    <div class="traj-toolbar">
+    <div class="traj-toolbar jump-toolbar">
       <span id="lblQuickJump" style="font-size:11px;color:var(--text-2);"></span>
       <div class="pill-group" id="phaseJumpBtns">
         <button class="pill" data-jump="0.16" id="jumpInit"></button>
@@ -743,7 +992,7 @@
         <button class="pill" data-jump="0.50" id="jumpTrans"></button>
       </div>
     </div>
-    <div class="traj-toolbar" style="border-top:1px solid var(--border); padding-top:6px;">
+    <div class="traj-toolbar color-toolbar" style="border-top:1px solid var(--border); padding-top:6px;">
       <span id="lblColorBy" style="font-size:11px;color:var(--text-2);"></span>
       <div class="pill-group" id="trajColorBtns">
         <button class="pill active" data-color="method" id="colMethod"></button>
@@ -774,7 +1023,7 @@
       </div>
 
       <div class="layer-bar" id="forceLayerBar">
-        <span id="lblForceLayers" style="color:var(--text-2);margin-right:2px;"></span>
+        <span id="lblForceLayers" class="layer-bar-label"></span>
         <button class="layer-chip on" data-flayer="grav"><span class="sw" style="background:var(--c-grav)"></span><span id="flGrav"></span></button>
         <button class="layer-chip on" data-flayer="snow"><span class="sw" style="background:var(--c-edge)"></span><span id="flSnow"></span></button>
         <button class="layer-chip on" data-flayer="resultant"><span class="sw" style="background:var(--c-res)"></span><span id="flRes"></span></button>
@@ -799,12 +1048,14 @@
     <section class="card">
       <div class="card-head">
         <div class="card-title"><span id="kinViewTitle"></span> <span class="badge-tag" id="kinViewBadge"></span></div>
-        <div class="pill-group" id="kinLayerBar">
-          <button class="layer-chip on" data-klayer="vel"><span class="sw" style="background:var(--c-vel)"></span><span id="klVel"></span></button>
-          <button class="layer-chip on" data-klayer="acc"><span class="sw" style="background:var(--c-acc)"></span><span id="klAcc"></span></button>
-          <button class="layer-chip on" data-klayer="skid"><span class="sw" style="background:#fb923c"></span><span id="klSkid"></span></button>
-          <button class="layer-chip on" data-klayer="arc"><span class="sw" style="background:#94a3b8"></span><span id="klArc"></span></button>
-        </div>
+        <span class="card-hint" id="kinViewHint"></span>
+      </div>
+      <div class="layer-bar" id="kinLayerBar">
+        <span id="lblKinLayers" class="layer-bar-label"></span>
+        <button class="layer-chip on" data-klayer="vel"><span class="sw" style="background:var(--c-vel)"></span><span id="klVel"></span></button>
+        <button class="layer-chip on" data-klayer="acc"><span class="sw" style="background:var(--c-acc)"></span><span id="klAcc"></span></button>
+        <button class="layer-chip on" data-klayer="skid"><span class="sw" style="background:#fb923c"></span><span id="klSkid"></span></button>
+        <button class="layer-chip on" data-klayer="arc"><span class="sw" style="background:#94a3b8"></span><span id="klArc"></span></button>
       </div>
       <div class="kin-wrap">
         <canvas id="kinCanvas"></canvas>
@@ -826,9 +1077,11 @@
             <button class="pill" data-speed="1">1×</button>
             <button class="pill" data-speed="1.5">1.5×</button>
           </div>
-          <div class="frame-readout" id="frameReadout"></div>
         </div>
         <div class="scrubber-wrap">
+          <div class="scrubber-head">
+            <div class="frame-readout" id="frameReadout"></div>
+          </div>
           <div class="phase-track">
             <div style="flex:1;background:#38bdf8" id="trackTurn1"></div>
             <div style="flex:1;background:#f97316" id="trackTurn2"></div>
@@ -882,9 +1135,9 @@
       </div>
 
       <div class="weight-section">
+        <div class="weight-caption" id="lblWeightDist"></div>
         <div class="weight-labels">
           <span id="leftWeightLabel"></span>
-          <span id="lblWeightDist" style="color:var(--text-2);font-size:10.5px;"></span>
           <span id="rightWeightLabel"></span>
         </div>
         <div class="weight-bar">
@@ -943,9 +1196,9 @@
       pageTitle: 'SkiPhysics Lab — 滑雪物理与动力学可视化',
       brandTitleSub: '滑雪物理与受力可视化',
       brandSub: '点击左侧轨迹任意点或播放连续动画，在上方看 3D 受力与刃角、下方俯视图看速度/加速度/侧滑',
-      snowplow: '犁式 Snowplow',
-      stem: '半犁式 Stem Christie',
-      parallel: '平行式 Parallel',
+      snowplow: '犁式',
+      stem: '半犁式',
+      parallel: '平行式',
       methodShort: { snowplow: '犁式', stem: '半犁式', parallel: '平行式' },
       slope: '坡度 α',
       mass: '质量 m',
@@ -987,6 +1240,8 @@
       orbitHint: '拖拽可旋转 3D 视角 · 滚轮缩放 · 空格播放 / ←→ 逐帧',
       kinViewTitle: '俯视运动学视图 (雪面视角)',
       kinViewBadge: '速度 v · 加速度 a · 侧滑角 γ',
+      kinViewHint: '雪面切平面视角',
+      kinLayers: '运动图层:',
       klVel: '速度 v',
       klAcc: '加速度 a (a_t, a_c)',
       klSkid: '侧滑角 γ',
@@ -1007,6 +1262,7 @@
       comLabel: '重心 COM',
       outEdgeLabel: (deg) => `外板刃角 φ=${deg}°`,
       horizRef: (a, eff) => `水平参考线 (雪道坡度 α=${a}°, 沿航向有效坡度 ${eff}°)`,
+      horizRefFrontal: (isRear, deg, beta) => `沿滚落线${isRear ? '后方' : '前方'}视角 · 坡度 ${deg}° · 航向 β=${beta}° (雪面水平 · G 竖直)`,
       vecG: (n) => `重力 G ${n}N`,
       vecGt: (n) => `下滑分力 G_t ${n}N`,
       vecGp: (n) => `压雪分力 G_⊥ ${n}N`,
@@ -1126,21 +1382,23 @@
       transShort: 'Switch',
       forceViewTitle: '3D Force & Body Balance View',
       forceViewBadge: 'Forces & Posture Only',
-      forceViewHint: 'v, a & skid angle separated to Top-Down panel below',
-      tabRear: 'Rear Chase (COM & Edge)',
-      tabSide: 'Side Profile (Slope & G)',
-      tabFront: 'Front-On (Angulation)',
+      forceViewHint: 'v, a & skid shown below',
+      tabRear: 'Rear (COM & Edge)',
+      tabSide: 'Side (Slope & G)',
+      tabFront: 'Front (Angulation)',
       tabOrbit: 'Free 3D Orbit',
-      forceLayers: 'Force Layers:',
+      forceLayers: 'Layers:',
       flGrav: 'Gravity G',
-      flSnow: 'Normal N & Edge F',
+      flSnow: 'Normal & Edge',
       flRes: 'Resultant R_⊥',
-      flDrag: 'Snow / Air Drag',
+      flDrag: 'Snow/Air Drag',
       flAngles: 'COM & Angles',
       resetCam: 'Reset View',
       orbitHint: 'Drag to orbit 3D · Scroll to zoom · Space play / ←→ step frame',
-      kinViewTitle: 'Top-Down Kinematics View (Slope Plane)',
-      kinViewBadge: 'Velocity v · Accel a · Skid γ',
+      kinViewTitle: 'Top-Down Kinematics View',
+      kinViewBadge: 'v · a · Skid γ',
+      kinViewHint: 'Slope plane view',
+      kinLayers: 'Layers:',
       klVel: 'Velocity v',
       klAcc: 'Accel a (a_t, a_c)',
       klSkid: 'Skid Angle γ',
@@ -1161,6 +1419,7 @@
       comLabel: 'COM',
       outEdgeLabel: (deg) => `Outside Edge φ=${deg}°`,
       horizRef: (a, eff) => `Horizontal Ref (Slope α=${a}°, Effective Path Pitch ${eff}°)`,
+      horizRefFrontal: (isRear, deg, beta) => `Fall-line ${isRear ? 'rear' : 'front'} view · Slope ${deg}° · Heading β=${beta}° (Ground level · G vertical)`,
       vecG: (n) => `Gravity G ${n}N`,
       vecGt: (n) => `Down-slope G_t ${n}N`,
       vecGp: (n) => `Normal G_⊥ ${n}N`,
@@ -1193,11 +1452,11 @@
       metricsCardTitle: 'Live Kinematics & Angles',
       metricsCardHint: 'SI Units',
       lblMetricV: 'Speed v',
-      lblMetricA: 'Total Accel |a|',
-      lblMetricEdge: 'Outside Edge φ',
-      lblMetricCom: 'COM Lean θ_COM',
+      lblMetricA: 'Accel |a|',
+      lblMetricEdge: 'Edge φ',
+      lblMetricCom: 'COM θ',
       headingSub: (deg) => `Heading β = ${deg}°`,
-      angSub: (deg) => `Angulation ${deg}°`,
+      angSub: (deg) => `Ang ${deg}°`,
       edgeLRSub: (l, r) => `L ${l}° · R ${r}°`,
       skidSub: (deg) => `Skid Angle γ = ${deg}°`,
       weightDist: 'Ski Weight Split',
@@ -1227,22 +1486,22 @@
       formulas: [
         {
           t: '1. Gravity on an Inclined Slope',
-          d: 'Gravity accelerates you along the fall line and presses skis into snow:',
+          d: 'Gravity drives downhill motion and presses skis into snow:',
           c: 'G_t = mg·sinα·cosβ  |  G_l = -mg·sinα·sinβ  |  G_⊥ = mg·cosα'
         },
         {
-          t: '2. Edge Force & Fall-Line Asymmetry',
-          d: 'Below the fall line gravity pulls you downhill, so the edge must supply centripetal force AND resist lateral gravity:',
+          t: '2. Edge Force & Fall-Line Load',
+          d: 'Below the fall line, edges supply centripetal force and resist lateral gravity:',
           c: 'F_edge = m·v²/R + mg·sinα·sinβ'
         },
         {
-          t: '3. COM Balance & Hip Angulation',
-          d: 'To stay balanced without tipping, snow resultant R_⊥ must pass through COM; angulation tilts skis steeper than COM:',
+          t: '3. COM Balance & Angulation',
+          d: 'Resultant R_⊥ passes through COM; angulation tilts skis steeper than COM:',
           c: 'θ_COM = arctan(F_edge / N)  |  φ = θ_COM + θ_ang'
         },
         {
-          t: '4. Carving Radius vs Skidding Brake',
-          d: 'Clean carving follows the ski sidecut geometry; snowplow/skidding brakes via drift angle γ:',
+          t: '4. Carving Radius vs Skidding',
+          d: 'Clean carving follows ski sidecut R_sc; skidding brakes via drift angle γ:',
           c: 'R_carve = R_sc·cosφ  |  F_skid ∝ N·sin|γ|·sinφ'
         }
       ]
@@ -1653,23 +1912,25 @@
   }
 
   function buildCamera(viewMode, basis, orbit, w, h) {
-    const target = localToWorld(basis, 0, 0, 0.85);
+    const target = localToWorld(basis, 0, 0, 0.70);
     let camPos, camUp;
-    const distBase = 5.15 / orbit.zoom; // slightly wider breathing room so labels never cramp!
+    const distBase = 6.45 / orbit.zoom; // spacious framing so forces & labels never cramp the skier
 
     if (viewMode === 'rear' && !orbit.customActive) {
-      camPos = vAdd(target, vAdd(vScale(basis.tHat, -distBase), vScale(basis.en, 0.50)));
-      camUp = basis.en;
+      // Face straight downhill along the fall line (ed): ground stays 100% horizontal AND Gravity G stays vertical!
+      camPos = vAdd(target, vAdd(vScale(basis.ed, -distBase), [0, 0, 0.48]));
+      camUp = [0, 0, 1];
     } else if (viewMode === 'front' && !orbit.customActive) {
-      camPos = vAdd(target, vAdd(vScale(basis.tHat, distBase * 0.96), vScale(basis.en, 0.42)));
-      camUp = basis.en;
+      // Face straight uphill along -ed: ground stays 100% horizontal AND Gravity G stays vertical!
+      camPos = vAdd(target, vAdd(vScale(basis.ed, distBase * 0.96), [0, 0, 0.42]));
+      camUp = [0, 0, 1];
     } else if (viewMode === 'side' && !orbit.customActive) {
-      camPos = vAdd(target, vAdd(vScale(basis.lHat, -distBase * 1.05), [0, 0, 0.30]));
+      camPos = vAdd(target, vAdd(vScale(basis.lHat, -distBase * 1.02), [0, 0, 0.28]));
       camUp = [0, 0, 1];
     } else {
       const cy = Math.cos(orbit.yaw), sy = Math.sin(orbit.yaw);
       const cp = Math.cos(orbit.pitch), sp = Math.sin(orbit.pitch);
-      const dir = vAdd(vAdd(vScale(basis.tHat, -cy * cp), vScale(basis.lHat, sy * cp)), vScale(basis.en, sp));
+      const dir = vAdd(vAdd(vScale(basis.ed, -cy * cp), vScale(basis.ex, sy * cp)), vScale(basis.en, sp));
       camPos = vAdd(target, vScale(dir, distBase * 1.02));
       camUp = [0, 0, 1];
     }
@@ -1679,7 +1940,7 @@
     if (vLen(right) < 1e-4) right = vCross(forward, [1, 0, 0]);
     right = vNorm(right);
     const up = vNorm(vCross(right, forward));
-    const focal = Math.min(w, h) * 1.05;
+    const focal = Math.min(w, h) * 0.98;
 
     function project(p) {
       const rel = vSub(p, camPos);
@@ -1730,47 +1991,90 @@
     ctx.closePath();
   }
 
-  // Smart non-overlapping label drawer with subtle leader lines
-  function drawCleanLabels(ctx, labels, W, H) {
-    const placed = [];
+  // Smart non-overlapping label drawer with skier/HUD keep-out zones and edge-anchored leader lines
+  function drawCleanLabels(ctx, labels, W, H, obstacles = []) {
+    const placed = obstacles.map(o => ({ ...o }));
     ctx.save();
     ctx.font = '700 11px -apple-system, sans-serif';
     for (const lb of labels) {
-      const tw = ctx.measureText(lb.text).width + 12;
-      const th = 19;
-      // Push outward along vector direction so label sits off the arrow tip, never on the body
+      const tw = Math.ceil(ctx.measureText(lb.text).width) + 12;
+      const th = 20;
       const dirX = lb.dx ?? 1;
       const dirY = lb.dy ?? 0;
       const mag = Math.hypot(dirX, dirY) || 1;
-      let lx = lb.x + (dirX / mag) * 12 - (dirX < -0.25 ? tw : 0);
-      let ly = lb.y + (dirY / mag) * 10 - th * 0.5;
-      lx = Math.max(8, Math.min(W - tw - 8, lx));
-      ly = Math.max(46, Math.min(H - th - 10, ly));
+      const ux = dirX / mag, uy = dirY / mag;
 
-      for (let tries = 0; tries < 8; tries++) {
-        const clash = placed.some(b => !(lx + tw + 4 < b.x || lx - 4 > b.x + b.w || ly + th + 3 < b.y || ly - 3 > b.y + b.h));
-        if (!clash) break;
-        ly += (tries % 2 === 0 ? 22 : -22 * (Math.floor(tries / 2) + 1));
-        ly = Math.max(46, Math.min(H - th - 10, ly));
+      const clampX = x => Math.max(10, Math.min(W - tw - 10, x));
+      const clampY = y => Math.max(48, Math.min(H - th - 26, y));
+
+      const baseDist = lb.dist ?? 18;
+      const anchorX = lb.x + ux * baseDist;
+      const anchorY = lb.y + uy * baseDist;
+      const alignX = ux < -0.22 ? -tw : (ux > 0.22 ? 0 : -tw * 0.5);
+      const alignY = uy < -0.22 ? -th : (uy > 0.22 ? 0 : -th * 0.5);
+
+      const px0 = clampX(anchorX + alignX);
+      const py0 = clampY(anchorY + alignY);
+
+      const candidates = [
+        [px0, py0],
+        [clampX(anchorX + ux * 18 + alignX), clampY(anchorY + uy * 18 + alignY)],
+        [clampX(px0 - uy * 28), clampY(py0 + ux * 28)],
+        [clampX(px0 + uy * 28), clampY(py0 - ux * 28)]
+      ];
+      const sideSign = lb.preferSide ?? (lb.x < W * 0.5 ? -1 : 1);
+      for (let step = 1; step <= 6; step++) {
+        const dy = step * 25;
+        const dx = step * 36;
+        candidates.push([px0, clampY(py0 - dy)]);
+        candidates.push([px0, clampY(py0 + dy)]);
+        candidates.push([clampX(px0 + sideSign * dx), py0]);
+        candidates.push([clampX(px0 + sideSign * dx), clampY(py0 - dy * 0.65)]);
+        candidates.push([clampX(px0 + sideSign * dx), clampY(py0 + dy * 0.65)]);
+        candidates.push([clampX(px0 - sideSign * dx), py0]);
+      }
+
+      const overlaps = (x, y) => placed.some(b =>
+        !(x + tw + 6 < b.x || x - 6 > b.x + b.w || y + th + 4 < b.y || y - 4 > b.y + b.h)
+      );
+
+      let lx = px0, ly = py0, found = false;
+      for (const [cx, cy] of candidates) {
+        if (!overlaps(cx, cy)) { lx = cx; ly = cy; found = true; break; }
+      }
+      if (!found) {
+        let bestScore = Infinity;
+        for (const [cx, cy] of candidates) {
+          let area = 0;
+          for (const b of placed) {
+            const ox = Math.max(0, Math.min(cx + tw + 5, b.x + b.w) - Math.max(cx - 5, b.x));
+            const oy = Math.max(0, Math.min(cy + th + 4, b.y + b.h) - Math.max(cy - 4, b.y));
+            area += ox * oy;
+          }
+          const distPen = Math.hypot(cx + tw * 0.5 - lb.x, cy + th * 0.5 - lb.y) * 1.8;
+          if (area + distPen < bestScore) { bestScore = area + distPen; lx = cx; ly = cy; }
+        }
       }
       placed.push({ x: lx, y: ly, w: tw, h: th });
 
-      // Tiny leader connector if pushed away from tip
-      const cx = lx + tw * 0.5, cy = ly + th * 0.5;
-      if (Math.hypot(cx - lb.x, cy - lb.y) > 22) {
+      const nearX = Math.max(lx, Math.min(lx + tw, lb.x));
+      const nearY = Math.max(ly, Math.min(ly + th, lb.y));
+      if (Math.hypot(nearX - lb.x, nearY - lb.y) > 8) {
         ctx.strokeStyle = lb.color;
-        ctx.globalAlpha = 0.45;
-        ctx.lineWidth = 1;
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([3, 2]);
         ctx.beginPath();
         ctx.moveTo(lb.x, lb.y);
-        ctx.lineTo(cx, cy);
+        ctx.lineTo(nearX, nearY);
         ctx.stroke();
+        ctx.setLineDash([]);
         ctx.globalAlpha = 1;
       }
 
-      ctx.fillStyle = 'rgba(9, 17, 29, 0.86)';
+      ctx.fillStyle = 'rgba(9, 17, 29, 0.90)';
       ctx.strokeStyle = lb.color;
-      ctx.lineWidth = 1.1;
+      ctx.lineWidth = 1.15;
       roundRect(ctx, lx, ly, tw, th, 5);
       ctx.fill();
       ctx.stroke();
@@ -2037,13 +2341,17 @@
     ctx.fillRect(0, 0, W, H);
 
     const proj = (l, t, n) => cam.project(localToWorld(basis, l, t, n));
+    const projSlope = (x, d, n) => cam.project(vAdd(vAdd(vScale(basis.ex, x), vScale(basis.ed, d)), vScale(basis.en, n)));
     const projW = (p) => cam.project(p);
 
-    // Snow patch
-    const patchSize = 2.6;
+    // Snow patch: aligned with the mountain fall-line (ex, ed) in Rear/Front/Orbit so the ground
+    // stays 100% level left-to-right while the skier carves across it; aligned with path in Side view.
+    const patchSize = 2.7;
+    const useFallLinePatch = !(state.viewMode === 'side' && !state.orbit.customActive);
+    const patchProj = useFallLinePatch ? projSlope : proj;
     const corners = [
-      proj(-patchSize, -patchSize, 0), proj(patchSize, -patchSize, 0),
-      proj(patchSize, patchSize, 0), proj(-patchSize, patchSize, 0)
+      patchProj(-patchSize, -patchSize, 0), patchProj(patchSize, -patchSize, 0),
+      patchProj(patchSize, patchSize, 0), patchProj(-patchSize, patchSize, 0)
     ];
     if (corners.every(Boolean)) {
       ctx.save();
@@ -2059,32 +2367,41 @@
       ctx.strokeStyle = 'rgba(186, 230, 253, 0.26)';
       ctx.lineWidth = 1.2; ctx.stroke();
 
-      const scrollOff = ((f.t * f.v) % 0.65);
+      const gridStep = 0.65;
+      const scrollX = useFallLinePatch ? (((f.x % gridStep) + gridStep) % gridStep) : 0;
+      const scrollD = useFallLinePatch ? (((f.yd % gridStep) + gridStep) % gridStep) : ((f.t * f.v) % gridStep);
       ctx.strokeStyle = 'rgba(186, 230, 253, 0.09)';
       ctx.lineWidth = 1;
-      for (let g = -2.4; g <= 2.41; g += 0.6) {
-        const a1 = proj(g, -patchSize, 0), a2 = proj(g, patchSize, 0);
-        if (a1 && a2) { ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.stroke(); }
-        const tg = g - scrollOff;
-        if (tg >= -patchSize && tg <= patchSize) {
-          const b1 = proj(-patchSize, tg, 0), b2 = proj(patchSize, tg, 0);
+      for (let g = -2.6; g <= 2.61; g += gridStep) {
+        const xg = g - scrollX;
+        if (xg >= -patchSize && xg <= patchSize) {
+          const a1 = patchProj(xg, -patchSize, 0), a2 = patchProj(xg, patchSize, 0);
+          if (a1 && a2) { ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.stroke(); }
+        }
+        const dg = g - scrollD;
+        if (dg >= -patchSize && dg <= patchSize) {
+          const b1 = patchProj(-patchSize, dg, 0), b2 = patchProj(patchSize, dg, 0);
           if (b1 && b2) { ctx.beginPath(); ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.stroke(); }
         }
       }
 
       if (state.viewMode === 'side' && !state.orbit.customActive) {
         const tHoriz = vNorm([basis.tHat[0], basis.tHat[1], 0]);
-        const pH1 = projW(vScale(tHoriz, -2.2)), pH2 = projW(vScale(tHoriz, 2.2));
+        const pH1 = projW(vScale(tHoriz, -2.5)), pH2 = projW(vScale(tHoriz, 2.5));
         if (pH1 && pH2) {
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
-          ctx.setLineDash([5, 4]); ctx.lineWidth = 1.3;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+          ctx.setLineDash([5, 4]); ctx.lineWidth = 1.25;
           ctx.beginPath(); ctx.moveTo(pH1.x, pH1.y); ctx.lineTo(pH2.x, pH2.y); ctx.stroke();
           ctx.setLineDash([]);
-          ctx.fillStyle = 'rgba(226, 232, 240, 0.8)';
-          ctx.font = '600 11px -apple-system, sans-serif';
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.72)';
+          ctx.font = '600 10.5px -apple-system, sans-serif';
           const effSlope = Math.asin(Math.sin(sim.alpha) * Math.cos(f.beta)) * RAD;
-          ctx.fillText(tr.horizRef(state.slopeDeg, effSlope.toFixed(1)), Math.max(12, pH1.x + 6), Math.max(66, pH1.y - 6));
+          ctx.fillText(tr.horizRef(state.slopeDeg, effSlope.toFixed(1)), 12, H - 10);
         }
+      } else if ((state.viewMode === 'rear' || state.viewMode === 'front') && !state.orbit.customActive) {
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.68)';
+        ctx.font = '600 10.5px -apple-system, sans-serif';
+        ctx.fillText(tr.horizRefFrontal(state.viewMode === 'rear', state.slopeDeg, (f.beta * RAD).toFixed(0)), 12, H - 10);
       }
       ctx.restore();
     }
@@ -2192,7 +2509,94 @@
 
     const comWorld = localToWorld(basis, comL, comT, comN);
     const supWorld = localToWorld(basis, supLat, 0, 0);
+    const pCom = projW(comWorld), pSup = projW(supWorld);
+    const labels = [];
 
+    const forceScale = 2.05 / (state.mass * G_ACC);
+    const isFrontal = (state.viewMode === 'rear' || state.viewMode === 'front') && !state.orbit.customActive;
+    const isSide = state.viewMode === 'side' && !state.orbit.customActive;
+
+    function draw3DVec(originW, vecW, color, label, opts = {}) {
+      const { dashed = false, lw = 2.6, alpha = 1, registerLabel = true, preferSide, dist } = opts;
+      if (vLen(vecW) < 0.04) return null;
+      const endW = vAdd(originW, vecW);
+      const p0 = projW(originW), p1 = projW(endW);
+      if (!p0 || !p1) return null;
+      if (Math.hypot(p1.x - p0.x, p1.y - p0.y) < 10) return null;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      if (dashed) ctx.setLineDash([5, 4]);
+      draw2DArrow(ctx, p0.x, p0.y, p1.x, p1.y, color, lw, 8.5);
+      ctx.restore();
+      if (label && registerLabel) {
+        labels.push({ x: p1.x, y: p1.y, dx: p1.x - p0.x, dy: p1.y - p0.y, text: label, color, preferSide, dist });
+      }
+      return { p0, p1, endW };
+    }
+
+    // PASS 1 (BEHIND SKIER): Draw body-crossing vectors (G, N, R_perp) behind the skier so
+    // they originate at exact physical points and extend cleanly past the head & below the snow
+    // without painting heavy lines across the person's torso and face!
+    const vecG = [0, 0, -f.G * forceScale];
+    const vecN = vScale(basis.en, f.N * forceScale);
+    const vecFe = vScale(basis.lHat, f.F_edge * forceScale);
+    const vecR = vAdd(vecN, vecFe);
+
+    // Subtle slope normal guide only when Normal force N is hidden
+    if (state.forceLayers.angles && !state.forceLayers.snow && pSup) {
+      const pNormTop = projW(vAdd(supWorld, vScale(basis.en, 1.85)));
+      if (pNormTop) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 189, 236, 0.42)';
+        ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(pSup.x, pSup.y); ctx.lineTo(pNormTop.x, pNormTop.y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(184, 203, 224, 0.75)';
+        ctx.font = '10px -apple-system, sans-serif';
+        ctx.fillText(tr.snowNormal, pNormTop.x + 6, pNormTop.y);
+        ctx.restore();
+      }
+    }
+
+    // Subtle COM equilibrium line only when Resultant R_perp is hidden
+    if (state.forceLayers.angles && !state.forceLayers.resultant && pCom && pSup) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
+      ctx.setLineDash([3, 3]); ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(pSup.x, pSup.y); ctx.lineTo(pCom.x, pCom.y); ctx.stroke();
+      ctx.restore();
+    }
+
+    // 1. Gravity G & slope decomposition triangle in Side view (below the snow, never on torso!)
+    if (state.forceLayers.grav) {
+      draw3DVec(comWorld, vecG, '#f87171', tr.vecG(f.G.toFixed(0)), { lw: 2.8, dist: 16 });
+      if (isSide) {
+        const vecGp = vScale(basis.en, -f.Gp * forceScale);
+        const gpTipW = vAdd(comWorld, vecGp);
+        draw3DVec(comWorld, vecGp, '#fca5a5', tr.vecGp(f.Gp.toFixed(0)), { dashed: true, lw: 1.8, alpha: 0.9, dist: 18 });
+        draw3DVec(gpTipW, vScale(basis.tHat, f.Gt * forceScale), '#fca5a5', tr.vecGt(f.Gt.toFixed(0)), { dashed: true, lw: 1.9, alpha: 0.95, dist: 18 });
+      }
+    }
+
+    // 2. Normal N (behind skier, emerging clearly above helmet)
+    let resN = null, resR = null;
+    if (state.forceLayers.snow) {
+      resN = draw3DVec(supWorld, vecN, '#4ade80', tr.vecN(f.N.toFixed(0)), { lw: 2.7, dist: 18 });
+    }
+
+    // 3. Resultant Snow Reaction R_perp (behind skier, emerging high above helmet + dashed sum line from N tip)
+    if (state.forceLayers.resultant && !isSide) {
+      resR = draw3DVec(supWorld, vecR, '#fde047', tr.vecR(f.R_perp.toFixed(0), f.gForce.toFixed(2)), { dashed: true, lw: 2.4, dist: 20 });
+      if (state.forceLayers.snow && resN && resR && Math.abs(f.F_edge) > 25) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(251, 146, 60, 0.45)';
+        ctx.setLineDash([4, 3]); ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(resN.p1.x, resN.p1.y); ctx.lineTo(resR.p1.x, resR.p1.y); ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // PASS 2: Articulated Skier (cleanly in front of internal shaft segments!)
     const limbs = [
       { a: handL_pos, b: poleTipL, w: 1.5, col: '#94a3b8' },
       { a: handR_pos, b: poleTipR, w: 1.5, col: '#94a3b8' },
@@ -2210,7 +2614,7 @@
     const jPts = [hipL_pos, hipR_pos, shR_pos, shL_pos].map(projW);
     if (jPts.every(Boolean)) {
       ctx.save();
-      ctx.fillStyle = 'rgba(226, 238, 250, 0.85)';
+      ctx.fillStyle = 'rgba(226, 238, 250, 0.88)';
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
       ctx.lineWidth = 1.4;
       ctx.beginPath();
@@ -2246,133 +2650,114 @@
       ctx.restore();
     }
 
-    // Angle guides & COM equilibrium line
-    const pCom = projW(comWorld), pSup = projW(supWorld);
-    const labels = [];
+    // PASS 3 (IN FRONT OF SKIER): Subtle line-of-action traces + unobstructed outward forces (F_edge, Drag)
+    if (state.forceLayers.grav) {
+      draw3DVec(comWorld, vecG, '#f87171', null, { dashed: true, lw: 1.4, alpha: 0.28, registerLabel: false });
+    }
+    if (state.forceLayers.snow) {
+      draw3DVec(supWorld, vecN, '#4ade80', null, { dashed: true, lw: 1.3, alpha: 0.24, registerLabel: false });
+      if (!isSide && Math.abs(f.F_edge) > 15) {
+        draw3DVec(supWorld, vecFe, '#fb923c', tr.vecFe(Math.abs(f.F_edge).toFixed(0)), { lw: 3.0, dist: 16 });
+      }
+    }
+    if (state.forceLayers.resultant && !isSide) {
+      draw3DVec(supWorld, vecR, '#fde047', null, { dashed: true, lw: 1.3, alpha: 0.26, registerLabel: false });
+    }
 
-    function draw3DVec(originW, vecW, color, label, dashed = false, lw = 2.9) {
-      if (vLen(vecW) < 0.04) return;
-      const endW = vAdd(originW, vecW);
-      const p0 = projW(originW), p1 = projW(endW);
-      if (!p0 || !p1) return;
-      if (Math.hypot(p1.x - p0.x, p1.y - p0.y) < 10) return; // skip severely foreshortened arrows pointing straight at camera!
-      ctx.save();
-      if (dashed) ctx.setLineDash([5, 4]);
-      draw2DArrow(ctx, p0.x, p0.y, p1.x, p1.y, color, lw, 8.5);
-      ctx.restore();
-      if (label) {
-        labels.push({ x: p1.x, y: p1.y, dx: p1.x - p0.x, dy: p1.y - p0.y, text: label, color });
+    // 4. Drag / Braking (clearly visible in Side & Orbit, pointing cleanly behind the skier)
+    if (state.forceLayers.drag && !isFrontal) {
+      const snowBrake = f.F_skid + f.F_glide;
+      draw3DVec(supWorld, vScale(basis.tHat, -snowBrake * forceScale * 1.35), '#f472b6', tr.vecSnowDrag(snowBrake.toFixed(0)), { lw: 2.7, dist: 16 });
+      if (f.F_air > 8) {
+        const airOrigin = vAdd(comWorld, vScale(basis.tHat, -0.22));
+        draw3DVec(airOrigin, vScale(basis.tHat, -f.F_air * forceScale * 2.0), '#f9a8d4', tr.vecAirDrag(f.F_air.toFixed(0)), { dashed: true, lw: 2.0, dist: 16 });
       }
     }
 
+    // Angle arc (θ_COM between slope normal and COM line) + Outside Edge badge routed via drawCleanLabels
     if (state.forceLayers.angles && pCom && pSup) {
-      const pNormTop = projW(vAdd(supWorld, vScale(basis.en, 1.32)));
-      if (pNormTop) {
-        ctx.save();
-        ctx.strokeStyle = 'rgba(148, 189, 236, 0.45)';
-        ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.moveTo(pSup.x, pSup.y); ctx.lineTo(pNormTop.x, pNormTop.y); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = 'rgba(184, 203, 224, 0.75)';
-        ctx.font = '10px -apple-system, sans-serif';
-        ctx.fillText(tr.snowNormal, pNormTop.x + 5, pNormTop.y);
-        ctx.restore();
-      }
-
-      ctx.save();
-      ctx.strokeStyle = 'rgba(250, 204, 21, 0.8)';
-      ctx.setLineDash([3, 3]); ctx.lineWidth = 1.9;
-      ctx.beginPath(); ctx.moveTo(pSup.x, pSup.y); ctx.lineTo(pCom.x, pCom.y); ctx.stroke();
-      ctx.restore();
-
-      if ((state.viewMode === 'rear' || state.viewMode === 'front') && !state.orbit.customActive && Math.abs(f.thetaCom) > 0.04 && pNormTop) {
+      const pNormTop = projW(vAdd(supWorld, vScale(basis.en, 1.85)));
+      if (isFrontal && Math.abs(f.thetaCom) > 0.05 && pNormTop) {
         ctx.save();
         const aNorm = Math.atan2(pNormTop.y - pSup.y, pNormTop.x - pSup.x);
         const aCom  = Math.atan2(pCom.y - pSup.y, pCom.x - pSup.x);
         let diff = aCom - aNorm;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
-        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.arc(pSup.x, pSup.y, 48, aNorm, aNorm + diff, diff < 0); ctx.stroke();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.arc(pSup.x, pSup.y, 44, aNorm, aNorm + diff, diff < 0); ctx.stroke();
         const midA = aNorm + diff * 0.5;
-        ctx.fillStyle = '#fde047'; ctx.font = '700 11px -apple-system, sans-serif';
-        ctx.fillText(`θ=${(Math.abs(f.thetaCom)*RAD).toFixed(1)}°`, pSup.x + Math.cos(midA) * 62 - 18, pSup.y + Math.sin(midA) * 62);
+        ctx.fillStyle = '#fde047'; ctx.font = '700 10.5px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`θ=${(Math.abs(f.thetaCom)*RAD).toFixed(1)}°`, pSup.x + Math.cos(midA) * 58, pSup.y + Math.sin(midA) * 58 + 3);
+        ctx.textAlign = 'left';
         ctx.restore();
       }
 
       const outSki = f.outsideSki === 'left' ? skiLeft : skiRight;
       const pOutBoot = projW(outSki.bootBase);
       if (pOutBoot) {
-        ctx.save();
-        const txt = tr.outEdgeLabel((f.edgeOutRad * RAD).toFixed(1));
-        ctx.font = '700 11px -apple-system, sans-serif';
-        const tw = ctx.measureText(txt).width + 12;
-        const bx = Math.max(8, Math.min(W - tw - 8, pOutBoot.x + (f.outsideSki === 'left' ? -tw - 18 : 18)));
-        const by = Math.min(H - 26, pOutBoot.y + 10);
-        ctx.fillStyle = 'rgba(9, 17, 29, 0.85)';
-        ctx.strokeStyle = 'rgba(251, 146, 60, 0.78)';
-        ctx.lineWidth = 1.1;
-        roundRect(ctx, bx, by, tw, 20, 5); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fdba74';
-        ctx.fillText(txt, bx + 6, by + 14);
-        ctx.restore();
+        // Push outside-edge label toward the outside ski (away from F_edge!)
+        const awayX = pOutBoot.x - pSup.x;
+        const outDirX = Math.abs(awayX) > 2 ? Math.sign(awayX) : (f.outsideSki === 'left' ? -1 : 1);
+        labels.push({
+          x: pOutBoot.x,
+          y: pOutBoot.y,
+          dx: outDirX,
+          dy: 0.35,
+          dist: 24,
+          preferSide: outDirX,
+          text: tr.outEdgeLabel((f.edgeOutRad * RAD).toFixed(1)),
+          color: '#fdba74'
+        });
       }
     }
 
-    // ONLY FORCES in this 3D stage — clean, view-aware, zero v/a cramping!
-    const forceScale = 1.25 / (state.mass * G_ACC);
-    const isFrontal = (state.viewMode === 'rear' || state.viewMode === 'front') && !state.orbit.customActive;
-    const isSide = state.viewMode === 'side' && !state.orbit.customActive;
-
-    // 1. Gravity
-    if (state.forceLayers.grav) {
-      draw3DVec(comWorld, [0, 0, -f.G * forceScale], '#f87171', tr.vecG(f.G.toFixed(0)), false, 3.0);
-      if (isSide) {
-        draw3DVec(comWorld, vScale(basis.tHat, f.Gt * forceScale), '#fca5a5', tr.vecGt(f.Gt.toFixed(0)), true, 1.9);
-        draw3DVec(comWorld, vScale(basis.en, -f.Gp * forceScale), '#fca5a5', tr.vecGp(f.Gp.toFixed(0)), true, 1.9);
-      } else if (isFrontal && Math.abs(f.Gl) > 35) {
-        draw3DVec(comWorld, vScale(basis.lHat, f.Gl * forceScale), '#fca5a5', tr.vecGl(Math.abs(f.Gl).toFixed(0)), true, 1.8);
-      }
-    }
-
-    // 2. Snow Normal N & Lateral Edge Force F_edge
-    if (state.forceLayers.snow) {
-      draw3DVec(supWorld, vScale(basis.en, f.N * forceScale), '#4ade80', tr.vecN(f.N.toFixed(0)), false, 2.8);
-      if (!isSide && Math.abs(f.F_edge) > 15) {
-        draw3DVec(supWorld, vScale(basis.lHat, f.F_edge * forceScale), '#fb923c', tr.vecFe(Math.abs(f.F_edge).toFixed(0)), false, 3.1);
-      }
-    }
-
-    // 3. Resultant Snow Reaction R_perp (shown cleanly in Rear/Front/Orbit where F_edge is visible)
-    if (state.forceLayers.resultant && !isSide) {
-      const vecR = vAdd(vScale(basis.en, f.N * forceScale), vScale(basis.lHat, f.F_edge * forceScale));
-      draw3DVec(supWorld, vecR, '#fde047', tr.vecR(f.R_perp.toFixed(0), f.gForce.toFixed(2)), true, 2.3);
-    }
-
-    // 4. Drag / Braking (clearly visible in Side & Orbit; skipped in straight Rear/Front where it points straight into camera)
-    if (state.forceLayers.drag && !isFrontal) {
-      const snowBrake = f.F_skid + f.F_glide;
-      draw3DVec(supWorld, vScale(basis.tHat, -snowBrake * forceScale * 1.5), '#f472b6', tr.vecSnowDrag(snowBrake.toFixed(0)), false, 2.8);
-      if (f.F_air > 8) {
-        draw3DVec(comWorld, vScale(basis.tHat, -f.F_air * forceScale * 2.2), '#f9a8d4', tr.vecAirDrag(f.F_air.toFixed(0)), true, 1.9);
-      }
-    }
-
-    // Glowing COM Sphere
+    // Glowing COM Sphere & Snow Contact Dot
     if (state.forceLayers.angles && pCom) {
       ctx.save();
-      const glow = ctx.createRadialGradient(pCom.x, pCom.y, 1, pCom.x, pCom.y, 15);
+      const glow = ctx.createRadialGradient(pCom.x, pCom.y, 1, pCom.x, pCom.y, 13);
       glow.addColorStop(0, 'rgba(250, 204, 21, 0.95)');
       glow.addColorStop(0.45, 'rgba(250, 204, 21, 0.35)');
       glow.addColorStop(1, 'rgba(250, 204, 21, 0)');
       ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(pCom.x, pCom.y, 15, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#09111d'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(pCom.x, pCom.y, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(pCom.x, pCom.y, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#09111d'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(pCom.x, pCom.y, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    if (pSup) {
+      ctx.save();
+      ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#09111d'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(pSup.x, pSup.y, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
     }
 
-    drawCleanLabels(ctx, labels, W, H);
+    // Compute skier 2D bounding box + HUD keep-out zones so NO label ever overlaps the person or HUD
+    const bodyPts = [head_pos, shL_pos, shR_pos, handL_pos, handR_pos, hipL_pos, hipR_pos, kneeL_pos, kneeR_pos, skiLeft.bootBase, skiRight.bootBase]
+      .map(projW).filter(Boolean);
+    const obstacles = [
+      { x: 0, y: 0, w: Math.min(310, W * 0.52), h: 66 }, // top-left HUD pills
+      { x: W - 110, y: 0, w: 110, h: 42 },               // top-right Reset button
+      { x: W - 290, y: H - 30, w: 290, h: 30 }           // bottom-right orbit hint
+    ];
+    if (bodyPts.length) {
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const bp of bodyPts) {
+        if (bp.x < minX) minX = bp.x;
+        if (bp.x > maxX) maxX = bp.x;
+        if (bp.y < minY) minY = bp.y;
+        if (bp.y > maxY) maxY = bp.y;
+      }
+      obstacles.push({
+        x: minX - 16,
+        y: minY - 18,
+        w: (maxX - minX) + 32,
+        h: (maxY - minY) + 28
+      });
+    }
+
+    drawCleanLabels(ctx, labels, W, H, obstacles);
 
     // HUD
     const turnDir = f.turnSign < 0 ? tr.rightTurn : tr.leftTurn;
@@ -2895,7 +3280,9 @@
     document.title = tr.pageTitle;
     document.documentElement.lang = state.lang === 'en' ? 'en' : 'zh-CN';
     document.getElementById('brandTitleSub').textContent = tr.brandTitleSub;
-    document.getElementById('brandSub').textContent = tr.brandSub;
+    const brandSubEl = document.getElementById('brandSub');
+    brandSubEl.textContent = tr.brandSub;
+    brandSubEl.title = tr.brandSub;
     document.getElementById('btnSnowplow').textContent = tr.snowplow;
     document.getElementById('btnStem').textContent = tr.stem;
     document.getElementById('btnParallel').textContent = tr.parallel;
@@ -2936,6 +3323,8 @@
 
     document.getElementById('kinViewTitle').textContent = tr.kinViewTitle;
     document.getElementById('kinViewBadge').textContent = tr.kinViewBadge;
+    document.getElementById('kinViewHint').textContent = tr.kinViewHint;
+    document.getElementById('lblKinLayers').textContent = tr.kinLayers;
     document.getElementById('klVel').textContent = tr.klVel;
     document.getElementById('klAcc').textContent = tr.klAcc;
     document.getElementById('klSkid').textContent = tr.klSkid;
@@ -3161,9 +3550,10 @@
     sceneDrag = true; lastMX = e.clientX; lastMY = e.clientY;
     sceneCanvas.setPointerCapture(e.pointerId);
     if (!state.orbit.customActive) {
+      const fCur = state.sims[state.method].frames[state.frameIdx];
       if (state.viewMode === 'rear') { state.orbit.yaw = 0; state.orbit.pitch = 0.14; }
       else if (state.viewMode === 'front') { state.orbit.yaw = Math.PI; state.orbit.pitch = 0.12; }
-      else if (state.viewMode === 'side') { state.orbit.yaw = -Math.PI * 0.5; state.orbit.pitch = 0.10; }
+      else if (state.viewMode === 'side') { state.orbit.yaw = -Math.PI * 0.5 + fCur.beta; state.orbit.pitch = 0.10; }
     }
   });
   sceneCanvas.addEventListener('pointermove', e => {
